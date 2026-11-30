@@ -199,7 +199,7 @@
       <label id="adl" hidden="">Indirizzo di consegna<input name="a" autocomplete="street-address"></label>
       <label>Orario<select name="h" id="oh"><option>Prima possibile</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select></label>
       <label>Note (allergie, intolleranze…)<textarea name="o" rows="2"></textarea></label>
-      <label>Pagamento<select name="pg"><option>Carta online</option><option>Contanti alla consegna o al ritiro</option></select></label>
+      <label>Pagamento<select name="pg"><option value="Pagamento al ritiro o alla consegna">Pagamento al ritiro o alla consegna</option></select></label>
       <p class="note">Costo di consegna: da definire.</p>
       <button class="btn" type="submit" style="width:100%">CONFERMA E PAGA</button>
     </form>
@@ -215,7 +215,13 @@
   <a href="./index.html#info"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg>Info</a>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
+// Connessione Supabase pubblica: usare esclusivamente la publishable key.
+const SUPABASE_URL = "https://zycjsrdarogtbuxodncr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_7oekxPgXs1VUnPLdgN7NGw_AxOyxoK_";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // Traduzioni globali per l'app
 const T = {
@@ -244,13 +250,13 @@ const T = {
     infoCardTitle: "Homelywood Pub & Restaurant",
     infoCardText: "Livigno (SO) · dal 2003",
     infoOrariTitle: "ORARI",
-    infoNote: "Prototipo: ordini, prenotazioni e pagamenti sono simulati e non sono ancora collegati a Bacco né a un provider di pagamento. Bevi responsabilmente.",
+    infoNote: "Le richieste di ordine e prenotazione vengono inviate al nostro sistema e attendono conferma dello staff. I pagamenti online non sono ancora disponibili.",
     cartTitle: "IL TUO ORDINE",
     cartOptions: {
       asporto: "Asporto",
       consegna: "Consegna a Livigno"
     },
-    cartSubmit: "CONFERMA E PAGA",
+    cartSubmit: "INVIA ORDINE",
     borsaOpenAll: "APRI TUTTE LE BIRRE & IMPOSTA ALERT ★",
     angusText: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
     legendTitle: "LEGENDA ALLERGENI E NOTE INFORMATIVE (REG. UE 1169/2011)",
@@ -287,13 +293,13 @@ const T = {
     infoCardTitle: "Homelywood Pub & Restaurant",
     infoCardText: "Livigno (SO) · since 2003",
     infoOrariTitle: "HOURS",
-    infoNote: "Demo: orders, reservations and payments are simulated and not yet connected to Bacco or any payment provider. Drink responsibly.",
+    infoNote: "Order and reservation requests are sent to our system and await staff confirmation. Online payments are not yet available.",
     cartTitle: "YOUR ORDER",
     cartOptions: {
       asporto: "Takeaway",
       consegna: "Delivery to Livigno"
     },
-    cartSubmit: "CONFIRM AND PAY",
+    cartSubmit: "SEND ORDER",
     borsaOpenAll: "OPEN ALL BEERS & SET ALERT ★",
     angusText: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
     legendTitle: "ALLERGENS AND INFORMATION NOTES (REG. EU 1169/2011)",
@@ -330,13 +336,13 @@ const T = {
     infoCardTitle: "Homelywood Pub & Restaurant",
     infoCardText: "Livigno (SO) · seit 2003",
     infoOrariTitle: "ÖFFNUNGSZEITEN",
-    infoNote: "Demo: Bestellungen, Reservierungen und Zahlungen sind simuliert und noch nicht mit Bacco oder einem Zahlungsanbieter verbunden. Trinken Sie verantwortungsvoll.",
+    infoNote: "Bestell- und Reservierungsanfragen werden an unser System gesendet und müssen vom Personal bestätigt werden. Online-Zahlungen sind noch nicht verfügbar.",
     cartTitle: "IHR BESTELLUNG",
     cartOptions: {
       asporto: "Takeaway",
       consegna: "Lieferung nach Livigno"
     },
-    cartSubmit: "BESTÄTIGEN UND ZAHLEN",
+    cartSubmit: "BESTELLUNG SENDEN",
     borsaOpenAll: "ALLE BIERE ÖFFNEN & ALERT EINSTELLEN ★",
     angusText: "100% australisches Black Angus, frisch zubereitetes Nudelteig, Ofenspezialitäten, Grill-Churrasco und Craft-Bier mit Echtzeitpreisen.",
     legendTitle: "ALLERGENE UND INFORMATIONSHINWEISEN (REG. EU 1169/2011)",
@@ -776,9 +782,56 @@ $("#rh").innerHTML=slots(12,21.5);$("#oh").innerHTML="<option>Prima possibile</o
 $("[name=p]").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i?"persone":"persona"}</option>`).join("");
 $("[name=d]").min=new Date().toISOString().slice(0,10);
 $$("[name=tp]").forEach(r=>r.onchange=()=>{const c=$("[name=tp]:checked").value=="Consegna";$("#adl").hidden=!c;$("[name=a]").required=c});
-const code=p=>p+"-"+(1000+Math.floor(Math.random()*9000)),dm='<p class="note">Demo: non è ancora collegato a Bacco né a un provider di pagamento, quindi nulla viene realmente inviato.</p>';
-$("#resf").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=code("HW-T");sv("hw_res",(sv("hw_res")||[]).concat({c,...f}));$("#resok").innerHTML=`<div class="ok"><h2>RICHIESTA INVIATA</h2><p>${esc(f.n)}, ${f.p} persone il ${esc(f.d)} alle ${f.h}. Codice <b>${c}</b>. Ti confermiamo al ${esc(f.t)}.</p>${dm}</div>`;e.target.reset()};
-$("#ordf").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=code("HW-O"),t=Object.values(cart).reduce((s,i)=>s+i.p*i.q,0);sv("hw_ord",(sv("hw_ord")||[]).concat({c,t,items:cart,...f}));cart={};rCart();$("#cartb").hidden=true;$("#ordok").innerHTML=`<div class="ok"><h2>ORDINE RICEVUTO</h2><p>Ordine <b>${c}</b> · ${esc(f.tp)} · ${esc(f.h)} · ${eu(t)} (${esc(f.pg)}).</p>${dm}</div>`;e.target.reset()};
+const code=p=>p+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+$("#resf").onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.target, f=Object.fromEntries(new FormData(form)), c=code("HW-T");
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=true; submit.textContent="INVIO IN CORSO…";
+  try{
+    const {error}=await supabaseClient.from("reservations").insert({
+      reservation_code:c,reservation_date:f.d,reservation_time:f.h,
+      party_size:Number(f.p),customer_name:f.n.trim(),phone:f.t.trim(),notes:f.o||null
+    });
+    if(error) throw error;
+    $("#resok").innerHTML='<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. Codice <b>'+c+'</b>. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
+    form.reset();
+  }catch(err){
+    console.error("Errore invio prenotazione:",err);
+    $("#resok").innerHTML='<p class="note">Non siamo riusciti a inviare la richiesta. Controlla la connessione e riprova, oppure chiamaci al +39 342 997 890.</p>';
+  }finally{submit.disabled=false;submit.textContent=T[lang]?.prenotaLabels?.submit||"RICHIEDI PRENOTAZIONE"}
+};
+$("#ordf").onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.target, f=Object.fromEntries(new FormData(form)), entries=Object.entries(cart);
+  if(!entries.length)return;
+  const total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0);
+  const c=code("HW-O"), orderId=crypto.randomUUID();
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=true;submit.textContent="INVIO IN CORSO…";
+  try{
+    const orderType=f.tp==="Consegna"?"delivery":"takeaway";
+    const {error:orderError}=await supabaseClient.from("customer_orders").insert({
+      id:orderId,order_code:c,order_type:orderType,requested_time:f.h,
+      customer_name:f.n.trim(),phone:f.t.trim(),
+      delivery_address:orderType==="delivery"?f.a.trim():null,
+      notes:f.o||null,payment_method:"Pagamento al ritiro o alla consegna",
+      payment_status:"unpaid",order_status:"pending",total:Number(total.toFixed(2))
+    });
+    if(orderError)throw orderError;
+    const items=entries.map(([,item])=>({
+      order_id:orderId,product_name:item.n,quantity:item.q,
+      unit_price:Number(item.p.toFixed(2)),line_total:Number((item.p*item.q).toFixed(2))
+    }));
+    const {error:itemError}=await supabaseClient.from("customer_order_items").insert(items);
+    if(itemError)throw itemError;
+    $("#ordok").innerHTML='<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+c+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>';
+    cart={};rCart();form.reset();
+  }catch(err){
+    console.error("Errore invio ordine:",err);
+    $("#ordok").innerHTML='<p class="note">Non siamo riusciti a completare l’invio. Il tuo ordine potrebbe essere stato registrato solo in parte: contatta il locale al +39 342 997 890 prima di riprovare.</p>';
+  }finally{submit.disabled=false;submit.textContent=T[lang]?.cartSubmit||"INVIA ORDINE"}
+};
 
 $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
 addEventListener("click",e=>{
