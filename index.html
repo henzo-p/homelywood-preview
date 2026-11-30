@@ -802,8 +802,25 @@ $("#resf").onsubmit=async e=>{
     $("#resok").innerHTML='<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
     form.reset();
   }catch(err){
-    console.error("Errore invio prenotazione:",err);
-    $("#resok").innerHTML='<p class="note">Non siamo riusciti a inviare la richiesta. Controlla la connessione e riprova, oppure chiamaci al +39 342 997 890.</p>';
+    console.error("Errore invio prenotazione:", {
+      message: err?.message,
+      details: err?.details,
+      hint: err?.hint,
+      code: err?.code,
+      status: err?.status,
+      error: err
+    });
+    const diagnostic = [
+      err?.message,
+      err?.details,
+      err?.hint,
+      err?.code ? "Codice: " + err.code : "",
+      err?.status ? "HTTP: " + err.status : ""
+    ].filter(Boolean).join(" · ") || String(err);
+    $("#resok").innerHTML =
+      '<div class="note"><strong>Invio non riuscito.</strong><br>' +
+      'Dettaglio tecnico: ' + esc(diagnostic) +
+      '<br>Controlla la connessione e riprova, oppure chiamaci al +39 342 997 890.</div>';
   }finally{submit.disabled=false;submit.textContent=T[lang]?.prenotaLabels?.submit||"RICHIEDI PRENOTAZIONE"}
 };
 $("#ordf").onsubmit=async e=>{
