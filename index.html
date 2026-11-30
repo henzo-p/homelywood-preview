@@ -785,16 +785,21 @@ $$("[name=tp]").forEach(r=>r.onchange=()=>{const c=$("[name=tp]:checked").value=
 const code=p=>p+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 $("#resf").onsubmit=async e=>{
   e.preventDefault();
-  const form=e.target, f=Object.fromEntries(new FormData(form)), c=code("HW-T");
+  const form=e.target, f=Object.fromEntries(new FormData(form));
   const submit=form.querySelector('button[type="submit"]');
   submit.disabled=true; submit.textContent="INVIO IN CORSO…";
   try{
     const {error}=await supabaseClient.from("reservations").insert({
-      reservation_code:c,reservation_date:f.d,reservation_time:f.h,
-      party_size:Number(f.p),customer_name:f.n.trim(),phone:f.t.trim(),notes:f.o||null
+      customer_name:f.n.trim(),
+      customer_phone:f.t.trim(),
+      reservation_date:f.d,
+      reservation_time:f.h,
+      party_size:Number(f.p),
+      notes:f.o||null,
+      language:lang||"it"
     });
     if(error) throw error;
-    $("#resok").innerHTML='<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. Codice <b>'+c+'</b>. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
+    $("#resok").innerHTML='<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
     form.reset();
   }catch(err){
     console.error("Errore invio prenotazione:",err);
