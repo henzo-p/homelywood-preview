@@ -207,6 +207,27 @@
   </div>
 </div>
 
+<div id="customizer" class="customizer" hidden aria-hidden="true">
+  <button class="customizer-backdrop" type="button" data-customizer-close aria-label="Chiudi personalizzazione"></button>
+  <section class="customizer-panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title">
+    <div class="customizer-head">
+      <div><span class="customizer-kicker">HOMELYWOOD · PERSONALIZZA</span><h2 id="customizer-title">Il tuo prodotto</h2><p id="customizer-description"></p></div>
+      <button class="add" type="button" data-customizer-close aria-label="Chiudi">×</button>
+    </div>
+    <div class="customizer-scroll">
+      <div class="customizer-base"><span>Prezzo base</span><strong id="customizer-base-price">0,00 €</strong></div>
+      <h3>Ingredienti, aggiunte e modifiche</h3>
+      <p class="customizer-help">Seleziona le opzioni disponibili per questo prodotto. I supplementi aggiornano il prezzo in tempo reale.</p>
+      <div id="customizer-options"></div>
+    </div>
+    <div class="customizer-foot">
+      <div class="customizer-quantity"><span>Quantità</span><div><button type="button" class="add s" data-customizer-qty="-1" aria-label="Diminuisci quantità">−</button><strong id="customizer-qty">1</strong><button type="button" class="add s" data-customizer-qty="1" aria-label="Aumenta quantità">+</button></div></div>
+      <div class="customizer-total"><span>Totale</span><strong id="customizer-total">0,00 €</strong></div>
+      <button type="button" class="btn customizer-submit" id="customizer-add">AGGIUNGI AL CARRELLO</button>
+    </div>
+  </section>
+</div>
+
 <nav class="bt" aria-label="Navigazione principale">
   <a href="./index.html#home" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"></path></svg>Home</a>
   <a href="./index.html#menu" class=""><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"></path></svg>Menù</a>
@@ -618,8 +639,9 @@ function renderItem(x,catIdx,itemIdx,isBeer){
   const desc=lang==='it'?x[2]:lang==='de'?(x[7]||x[3]):x[3];
   const price=x[4],alg=x[5],tags=x[6],mods=x[9]||[];
   if(isBeer)return `<div class="row"><div><div class="nm">${esc(mainName)}</div><div class="ds">${esc(desc)}</div></div><div class="pr">${eu(price)}</div></div>`;
-  const modifierHtml=mods.length?`<div class="variation-note"><span class="variation-title">Opzioni Bacco:</span> ${mods.map(v=>`<span class="variation-item">${esc(v.label)}${v.price?` (${v.price>0?'+':''}${eu(v.price)})`:''}</span>`).join(' · ')}</div>`:'';
-  return `<div class="row"><div><div class="nm">${esc(mainName)}${tagHtml(tags)}</div><div class="ds">${esc(desc)}</div>${modifierHtml}${alg?`<div class="meta"><span class="alg">Allergeni: ${esc(alg)}</span></div>`:''}</div><div class="pr"><div class="vr"><span>${eu(Number(price)||0)}</span><button class="add" data-add="${catIdx}.${itemIdx}.0" aria-label="Aggiungi ${esc(x[0])} al carrello">+</button></div></div></div>`;
+  const action=mods.length?`data-customize="${catIdx}.${itemIdx}"`:`data-add="${catIdx}.${itemIdx}.0"`;
+  const label=mods.length?'Personalizza e aggiungi':'Aggiungi al carrello';
+  return `<div class="row"><div class="item-copy"><div class="nm">${esc(mainName)}${tagHtml(tags)}</div><div class="ds">${esc(desc)}</div>${alg?`<div class="meta"><span class="alg">Allergeni: ${esc(alg)}</span></div>`:''}</div><div class="pr"><div class="vr"><span>${eu(Number(price)||0)}</span><button class="add" ${action} aria-label="${label}: ${esc(x[0])}">+</button></div></div></div>`;
 }
 function rMenu(){
   if(!M.length){$("#chips").innerHTML="";$("#mi").innerHTML='<p class="note">Caricamento menu da Bacco…</p>';return;}
@@ -657,6 +679,49 @@ function add(k){
   cart[k]=cart[k]||{n:x[0]+(v[0]?" ("+v[0]+")":""),p:v[1],q:0};
   cart[k].q++;
   rCart();
+}
+let activeCustomization=null,customizerSelected=new Set(),customizerQty=1;
+function closeCustomizer(){
+  const el=$("#customizer");if(!el)return;
+  el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;customizerSelected.clear();customizerQty=1;
+}
+function customizationPrice(){
+  if(!activeCustomization)return 0;
+  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];
+  return (Number(item[4])||0)+item[9].filter(v=>customizerSelected.has(v.code)).reduce((sum,v)=>sum+(Number(v.price)||0),0);
+}
+function renderCustomizer(){
+  if(!activeCustomization)return;
+  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b],mods=item[9]||[];
+  $("#customizer-title").textContent=item[0];
+  $("#customizer-description").textContent=item[2]||"";
+  $("#customizer-base-price").textContent=eu(Number(item[4])||0);
+  $("#customizer-qty").textContent=customizerQty;
+  $("#customizer-options").innerHTML=mods.map(v=>{
+    const selected=customizerSelected.has(v.code);
+    const delta=Number(v.price)||0;
+    const price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";
+    return `<button type="button" class="customizer-option${selected?" selected":""}" data-toggle-mod="${v.code}" aria-pressed="${selected}"><span class="customizer-check">${selected?"✓":""}</span><span class="customizer-option-name">${esc(v.label)}</span><strong>${price}</strong></button>`;
+  }).join("");
+  $("#customizer-total").textContent=eu(Math.max(0,customizationPrice())*customizerQty);
+}
+function openCustomizer(key){
+  const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
+  if(!(item[9]||[]).length){add(key+".0");return;}
+  activeCustomization=key;customizerSelected=new Set();customizerQty=1;
+  const el=$("#customizer");el.hidden=false;el.setAttribute("aria-hidden","false");renderCustomizer();
+}
+function addCustomizedToCart(){
+  if(!activeCustomization)return;
+  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];
+  const selected=(item[9]||[]).filter(v=>customizerSelected.has(v.code));
+  const codes=selected.map(v=>v.code).sort((x,y)=>x-y);
+  const key=a+"."+b+"."+codes.join("-");
+  const suffix=selected.length?" · "+selected.map(v=>v.label).join(", "):"";
+  const name=item[0]+suffix,price=Math.max(0,customizationPrice());
+  cart[key]=cart[key]||{n:name,p:price,q:0,productCode:item[8],variationCodes:codes};
+  cart[key].q+=customizerQty;
+  rCart();closeCustomizer();
 }
 function rCart(){
   const e=Object.entries(cart),t=e.reduce((s,[,i])=>s+i.p*i.q,0),q=e.reduce((s,[,i])=>s+i.q,0);
@@ -773,15 +838,19 @@ $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
 addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
   if(d.cat!==undefined){cat=+d.cat;qStr="";$("#msearch").value="";rMenu()}
-  else if(d.lang){lang=d.lang;$$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem('hw_lang',lang)}
+  else if(d.lang){lang=d.lang;$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem('hw_lang',lang)}
+  else if(d.customize){openCustomizer(d.customize)}
+  else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code);renderCustomizer()}
+  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
+  else if(d.addCustomized!==undefined){addCustomizedToCart()}
   else if(d.add){add(d.add)}
   else if(d.inc){cart[d.inc].q++;rCart()}
   else if(d.dec){if(--cart[d.dec].q<1)delete cart[d.dec];rCart()}
   else if(d.fav){fav.has(d.fav)?fav.delete(d.fav):(fav.size>=3&&fav.delete([...fav][0]),fav.add(d.fav));sv("hw_fav",[...fav]);beep();rB()}
-  else if(t.id=="cartb")op(1);else if(t.id=="dc")op(0);
+  else if(t.id=="cartb")op(1);else if(t.id=="dc")op(0);else if(t.id=="customizer-add")addCustomizedToCart();else if(d.customizerClose!==undefined)closeCustomizer();
   else if(t.id=="sim"){const f=bs.filter(b=>!b.cu&&fav.has(b.n)),a=f.length?f:bs.filter(b=>!b.cu);if(a.length)crash(a[Math.floor(Math.random()*a.length)]);rB()}
 });
-addEventListener("keydown",e=>{if(e.key=="Escape")op(0)});
+addEventListener("keydown",e=>{if(e.key=="Escape"){closeCustomizer();op(0)}});
 const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
 addEventListener("hashchange",route);route();rB();loadMenuFromSupabase();setInterval(tick,7000);setInterval(sec,1000);
