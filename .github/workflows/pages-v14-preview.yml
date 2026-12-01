@@ -39,10 +39,10 @@ jobs:
           const key = keyMatch && keyMatch[1];
           if (!url || !key) throw new Error('Supabase public configuration missing');
           (async () => {
-            const headers = { apikey: key, Authorization: 'Bearer ' + key };
+            const headers = { apikey: key };
             for (const [table, query] of [['categories','select=id,bacco_code&active=eq.true'],['products','select=id,bacco_code&available=eq.true'],['variations','select=bacco_code'],['bacco_product_variations','select=product_code&limit=1'],['bacco_group_variations','select=group_code&limit=1']]) {
               const response = await fetch(url + '/rest/v1/' + table + '?' + query, { headers });
-              if (!response.ok) throw new Error(table + ': HTTP ' + response.status);
+              if (!response.ok) throw new Error(table + ': HTTP ' + response.status + ' - ' + (await response.text()).slice(0, 300));
               const rows = await response.json();
               console.log(table + ': ' + rows.length + ' row(s) readable');
               if (['categories','products'].includes(table) && rows.length === 0) throw new Error(table + ': no public rows returned');
