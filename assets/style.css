@@ -161,3 +161,19 @@ nav.bt a.on{color:var(--go)}
  .customizer-foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
  @keyframes customizer-up{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
 }
+
+/* Homelywood v14.2 · cart row layout */
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:3px;padding:10px 0}
+.cr-info{min-width:0;align-self:center}
+.cr-name{font-size:15px;line-height:1.28;font-weight:600;color:var(--tx);overflow-wrap:anywhere}
+.cr-options{margin-top:3px;font-size:11px;line-height:1.35;color:var(--mt);font-weight:400;overflow-wrap:anywhere}
+.cr-qty{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0}
+.cr-qty>span{min-width:12px;text-align:center;font-size:14px;font-weight:600}
+.cr-price{min-width:64px;text-align:right;white-space:nowrap;font-size:15px;align-self:center}
+.cr-qty .add.s{min-width:30px;width:30px;height:30px;flex:0 0 30px}
+@media(max-width:390px){
+ .cr{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+ .cr-info{grid-column:1;grid-row:1}
+ .cr-qty{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:3px}
+ .cr-price{grid-column:2;grid-row:1 / span 2}
+}
