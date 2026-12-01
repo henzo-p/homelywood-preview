@@ -6,6 +6,7 @@ on:
       - 'index.html'
       - 'staff.html'
       - 'account-test.html'
+      - 'account-preview.html'
       - 'assets/style.css'
       - '.github/workflows/pages-v14-preview.yml'
   workflow_dispatch:
