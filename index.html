@@ -676,7 +676,7 @@ function rMenu(){
 
 function add(k){
   const[a,b,c]=k.split(".").map(Number),x=M[a].i[b],v=Array.isArray(x[4])?x[4][c]:["",x[4]];
-  cart[k]=cart[k]||{n:x[0]+(v[0]?" ("+v[0]+")":""),p:v[1],q:0};
+  cart[k]=cart[k]||{n:x[0]+(v[0]?" ("+v[0]+")":""),p:v[1],q:0,productCode:x[8]||null,options:[],selectedOptions:[],variationCodes:[]};
   cart[k].q++;
   rCart();
 }
@@ -724,11 +724,12 @@ function addCustomizedToCart(){
   const codes=selected.map(v=>v.code).sort((x,y)=>x-y);
   const key=a+"."+b+"."+codes.join("-");
   const labels=selected.map(v=>v.label);
+  const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,price_delta:Number(v.price)||0}));
   const price=Math.max(0,customizationPrice());
   const quantity=activeEditCartKey&&cart[activeEditCartKey]?cart[activeEditCartKey].q:customizerQty;
   if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
-  if(!cart[key])cart[key]={n:item[0],options:labels,p:price,q:0,productCode:item[8],variationCodes:codes};
-  cart[key].options=labels;cart[key].p=price;cart[key].q+=quantity;
+  if(!cart[key])cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:0,productCode:item[8],variationCodes:codes};
+  cart[key].options=labels;cart[key].selectedOptions=selectedOptions;cart[key].p=price;cart[key].q+=quantity;
   rCart();closeCustomizer();
 }
 function rCart(){
@@ -829,8 +830,14 @@ $("#ordf").onsubmit=async e=>{
     });
     if(orderError)throw orderError;
     const items=entries.map(([,item])=>({
-      order_id:orderId,product_name:item.n,quantity:item.q,
-      unit_price:Number(item.p.toFixed(2)),line_total:Number((item.p*item.q).toFixed(2))
+      order_id:orderId,
+      bacco_product_code:item.productCode||null,
+      product_name:item.n,
+      variant_label:item.options?.length?item.options.join(" · "):null,
+      selected_options:item.selectedOptions||[],
+      quantity:item.q,
+      unit_price:Number(item.p.toFixed(2)),
+      line_total:Number((item.p*item.q).toFixed(2))
     }));
     const {error:itemError}=await supabaseClient.from("customer_order_items").insert(items);
     if(itemError)throw itemError;
