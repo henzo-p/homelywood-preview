@@ -84,3 +84,38 @@ Completata il 2 dicembre 2026:
 - Verifica contenuti post-commit: `index.html`, `account.html` e `staff.html` non contengono più il ref del progetto produzione; tutti puntano al ref staging.
 
 Non è ancora stato eseguito un test browser end-to-end né pubblicato un deploy Pages separato. La Kitchen Dashboard mantiene per ora il controllo ruoli kitchen/manager; non è ancora l'hub multi-ruolo definitivo.
+
+
+## Allineamento Kitchen Dashboard — 2 dicembre 2026
+
+Interventi completati sul solo branch `staging/role-experience-v1` e sul solo progetto Supabase `homelywood-staging`:
+
+- La struttura HTML, il CSS e il linguaggio visivo della Kitchen Dashboard sono rimasti invariati rispetto alla versione `menu-v14-preview`. Sono stati mantenuti banner ambra, campanella animata, card lampeggiante, toggle audio e suono a due note.
+- La dashboard legge ora entrambi i flussi:
+  - `customer_orders` + `customer_order_items` per asporto e consegna;
+  - `orders` + `order_items` per le comande `dine_in` create dalla sala.
+- Le comande dei due flussi vengono normalizzate nella stessa lista, ordinate per data e con dettagli/varianti.
+- Gli stati vengono aggiornati tramite le RPC già presenti e protette:
+  - `staff_update_customer_order_status`;
+  - `staff_update_table_order_status`.
+  Non vengono eseguiti UPDATE diretti dalle schermate e non viene chiamato Bacco.
+- Il pulsante locale `PRESA VISIONE` chiude l'evidenza della nuova comanda su quella sessione senza cambiare lo stato persistente dell'ordine.
+- La dashboard si iscrive a Supabase Realtime per le quattro tabelle ordini/articoli. È mantenuto un controllo periodico di recupero ogni 5 secondi.
+- La migrazione staging `20261202_kitchen_orders_realtime` aggiunge le quattro tabelle alla publication `supabase_realtime`; le policy RLS esistenti continuano a limitare le righe leggibili.
+- Homelywood ID ora instrada il ruolo `kitchen` verso `staff.html`; `manager` e gli account con flag manager/admin verso `manager-preview.html`. I ruoli `waiter`, `cashier` e `delivery` vengono riconosciuti ma restano in attesa delle rispettive dashboard operative.
+- La pagina Manager utilizza il medesimo ingresso Homelywood ID (`account.html`).
+
+### Verifiche eseguite
+
+- Parsing sintattico JavaScript: OK per `staff.html`, `account.html` e `manager-preview.html`.
+- Confronto CSS `staff.html` con `menu-v14-preview`: identico.
+- Verifica SQL publication: tutte e quattro le tabelle sono presenti in `supabase_realtime`.
+- Verifica migrazioni: `20261202_kitchen_orders_realtime` registrata nel progetto staging.
+- Le RPC di avanzamento stato sono eseguibili da `authenticated` e non da `anon`; i controlli di ruolo sono eseguiti nel corpo delle funzioni.
+
+### Limiti ancora aperti
+
+- Non sono presenti account staging con ruolo `kitchen`, `waiter`, `cashier`, `manager` o `admin`; non è quindi possibile completare un test browser end-to-end con identità operative reali.
+- Non è stato eseguito un test browser automatizzato né pubblicato un deploy GitHub Pages separato per questo branch.
+- I warning Supabase preesistenti relativi a funzioni `SECURITY DEFINER` e policy permissive multiple restano da sottoporre a revisione dedicata; non sono stati modificati in questa attività.
+- Nessun merge, nessuna modifica a produzione, nessuna chiamata a Bacco, stampa o pagamento reale.
