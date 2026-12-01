@@ -49,15 +49,6 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 <h1 class="mgr-title">CLIENTI <span>& COMMUNITY.</span></h1>
 <p class="mgr-intro">Console riservata per la gestione della community Homelywood. Accesso consentito esclusivamente a Manager e Admin autorizzati.</p>
 <div id="mgrMessage" class="mgr-message" role="status" aria-live="polite"></div>
-<section id="loginPanel" class="mgr-card mgr-login">
-<h2>ACCESSO RISERVATO</h2>
-<p class="mgr-intro">Accedi con il tuo account Homelywood autorizzato.</p>
-<form id="mgrLoginForm">
-<label for="mgrEmail">Email</label><input id="mgrEmail" type="email" autocomplete="username" required>
-<label for="mgrPassword">Password</label><input id="mgrPassword" type="password" autocomplete="current-password" required>
-<button class="btn mgr-btn" type="submit">ACCEDI</button>
-</form>
-</section>
 <section id="dashboard" class="mgr-hidden">
 <div class="mgr-topline"><p class="mgr-intro" id="signedInAs">Sessione manager autorizzata.</p><button id="mgrLogout" class="mgr-logout" type="button">ESCI</button></div>
 <div class="mgr-stats">
@@ -105,7 +96,7 @@ async function initSupabase(){
 }
 function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmtDate(value){if(!value)return "—";return new Date(value).toLocaleDateString("it-IT")}
-function setView(authorized){$("loginPanel").classList.toggle("mgr-hidden",authorized);$("dashboard").classList.toggle("mgr-hidden",!authorized)}
+function setView(authorized){$("dashboard").classList.toggle("mgr-hidden",!authorized)}
 async function loadDashboard(user){
  const [{data:manager,error:mErr},{data:admin,error:aErr}]=await Promise.all([
   sb.rpc("is_homelywood_manager"),sb.rpc("is_homelywood_admin")
@@ -137,13 +128,7 @@ function renderCustomers(){
 function renderStaff(){
  $("staffBody").innerHTML=staff.length?staff.map(s=>'<tr><td><span class="mgr-user">'+safe(s.full_name||"Staff")+'</span><span class="mgr-sub">'+safe(s.email)+'</span></td><td>'+safe(s.operational_role)+'</td><td><span class="mgr-status '+(s.account_active?"":"off")+'">'+(s.account_active?"Attivo":"Disattivo")+'</span></td><td><label><input class="mgr-toggle" type="checkbox" data-staff-id="'+safe(s.user_id)+'" '+(s.manager_enabled?"checked":"")+' '+(!s.account_active?"disabled":"")+' aria-label="Permesso manager per '+safe(s.full_name)+'"></label></td></tr>').join(""):'<tr><td colspan="4" class="mgr-empty">Nessun membro staff registrato.</td></tr>';
 }
-$("mgrLoginForm").addEventListener("submit",async e=>{
- e.preventDefault();clearMessage();const btn=e.currentTarget.querySelector("button");btn.disabled=true;btn.textContent="ACCESSO…";
- try{await initSupabase();const {data,error}=await sb.auth.signInWithPassword({email:$("mgrEmail").value.trim(),password:$("mgrPassword").value});if(error)throw error;await loadDashboard(data.user)}
- catch(err){console.error(err);await sb?.auth.signOut();setView(false);showMessage(err.message==="Il tuo account non è autorizzato alla Dashboard Manager."?err.message:"Accesso non riuscito. Verifica le credenziali e le autorizzazioni.",true)}
- finally{btn.disabled=false;btn.textContent="ACCEDI"}
-});
-$("mgrLogout").onclick=async()=>{await sb?.auth.signOut();customers=[];staff=[];setView(false);clearMessage()};
+$("mgrLogout").onclick=async()=>{await sb?.auth.signOut();customers=[];staff=[];location.replace("./account-preview.html")};
 $("searchUser").addEventListener("input",renderCustomers);$("marketingFilter").addEventListener("change",renderCustomers);
 $("customersTab").onclick=()=>{$("customersTab").classList.add("active");$("staffTab").classList.remove("active");$("customersSection").classList.remove("mgr-hidden");$("staffSection").classList.add("mgr-hidden")};
 $("staffTab").onclick=()=>{$("staffTab").classList.add("active");$("customersTab").classList.remove("active");$("staffSection").classList.remove("mgr-hidden");$("customersSection").classList.add("mgr-hidden")};
@@ -154,7 +139,18 @@ $("staffBody").addEventListener("change",async e=>{
  catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}
 });
 (async()=>{
- try{await initSupabase();const {data:{session}}=await sb.auth.getSession();if(session?.user){try{await loadDashboard(session.user)}catch(e){await sb.auth.signOut();setView(false);showMessage(e.message,true)}}}
- catch(e){showMessage("Servizio account non disponibile. Ricarica la pagina.",true)}
+ try{
+  await initSupabase();
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.user){location.replace("./account-preview.html?next=manager-preview.html");return}
+  try{await loadDashboard(session.user)}
+  catch(e){
+   setView(false);
+   showMessage(e.message==="Il tuo account non è autorizzato alla Dashboard Manager."
+     ?"Accesso non autorizzato. Torna all’Area Homelywood ID."
+     :"Non è stato possibile caricare la dashboard. Riprova.",true);
+   console.error(e);
+  }
+ }catch(e){showMessage("Servizio account non disponibile. Ricarica la pagina.",true);console.error(e)}
 })();
 </script></body></html>
