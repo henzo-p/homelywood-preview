@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'staff.html'
+      - 'account-test.html'
       - 'assets/style.css'
       - '.github/workflows/pages-v14-preview.yml'
   workflow_dispatch:
