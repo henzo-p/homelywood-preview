@@ -183,6 +183,13 @@ body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px 
 <p class="note" style="margin-top:16px">Area personale in anteprima. Saldo, punti, premi, ordini e prenotazioni saranno collegati ai rispettivi servizi quando verranno attivati.</p>
 <button class="primary" id="logoutBtn" type="button">ESCI DALL’ACCOUNT</button>
 </section>
+<section class="account-panel account-hidden" id="staffAccessPanel">
+  <span class="account-kicker">HOMELYWOOD STAFF</span>
+  <h2 class="account-welcome">AREA OPERATIVA</h2>
+  <p class="account-intro" id="staffAccessMessage">Verifica autorizzazioni…</p>
+  <p class="note">Il tuo ruolo operativo è distinto dai permessi Manager. In questa preview non sono ancora abilitate le console operative.</p>
+  <button class="primary" id="staffLogoutBtn" type="button">ESCI DALL’ACCOUNT</button>
+</section>
 <p class="note">Homelywood ID · versione di test collegata esclusivamente all’ambiente staging.</p>
 </main>
 <footer class="account-footer">HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
@@ -217,9 +224,6 @@ async function ensureSupabase(){
   supabaseInitPromise=(async()=>{
     const sdk=await loadSupabaseSdk();
     supabase=sdk.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-    supabase.auth.onAuthStateChange(async(event,session)=>{
-      if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery")) await renderAccount(session.user);
-    });
     return supabase;
   })().catch(error=>{supabaseInitPromise=null;throw error});
   return supabaseInitPromise;
@@ -230,7 +234,30 @@ function message(text,error=false){$("message").textContent=text;$("message").cl
 function clearMessage(){$("message").style.display="none"}
 function showForm(which){forms.forEach(id=>$(id).classList.toggle("account-hidden",id!==which));$("loginTab").classList.toggle("active",which==="loginForm");$("signupTab").classList.toggle("active",which==="signupForm");clearMessage()}
 function busy(form,on,text){const b=form.querySelector('button[type="submit"]');if(!b)return;b.disabled=on;if(on){b.dataset.label=b.textContent;b.textContent=text}else{b.textContent=b.dataset.label||b.textContent}}
+async function resolveAccess(user){
+  const {data:profile,error}=await supabase.from("profiles")
+    .select("role,active,is_manager,is_admin")
+    .eq("id",user.id).maybeSingle();
+  if(error) throw error;
+  if(!profile||!profile.active) throw new Error("account_inactive_or_profile_missing");
+  if(profile.is_admin||profile.is_manager){
+    location.replace("./manager-preview.html");
+    return "redirect";
+  }
+  const staffRoles=["waiter","cashier","manager","delivery","kitchen"];
+  if(staffRoles.includes(profile.role)){
+    $("authPanel").classList.add("account-hidden");
+    $("accountPanel").classList.add("account-hidden");
+    $("staffAccessPanel").classList.remove("account-hidden");
+    $("staffAccessMessage").textContent="Account riconosciuto · ruolo operativo: "+profile.role+". L’area operativa dedicata sarà resa disponibile in questa fase di sviluppo.";
+    return "staff";
+  }
+  return "customer";
+}
 async function renderAccount(user){
+  const access=await resolveAccess(user);
+  if(access!=="customer") return;
+  $("staffAccessPanel").classList.add("account-hidden");
   $("authPanel").classList.add("account-hidden");$("accountPanel").classList.remove("account-hidden");
   $("welcome").textContent="Ciao, "+(user.user_metadata?.first_name||"bentornato")+"!";
   $("accountEmail").textContent=user.email||"";
@@ -305,6 +332,7 @@ $("newPasswordForm").onsubmit=async e=>{
   finally{busy(f,false)}
 };
 $("logoutBtn").onclick=async()=>{try{await ensureSupabase();await supabase.auth.signOut();$("accountPanel").classList.add("account-hidden");$("authPanel").classList.remove("account-hidden");showForm("loginForm")}catch(error){message("Non è stato possibile uscire dall’account.",true);console.error(error)}};
+$("staffLogoutBtn").onclick=async()=>{try{await ensureSupabase();await supabase.auth.signOut();$("staffAccessPanel").classList.add("account-hidden");$("authPanel").classList.remove("account-hidden");showForm("loginForm")}catch(error){message("Non è stato possibile uscire dall’account.",true);console.error(error)}};
 
 document.querySelectorAll("[data-customer-tab]").forEach(button=>{
   button.addEventListener("click",()=>{
