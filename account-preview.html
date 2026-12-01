@@ -28,6 +28,74 @@ body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px 
 .account-welcome{font:400 clamp(28px,6vw,36px)/1 "Bebas Neue",Impact,sans-serif;margin:14px 0;color:var(--tx)}
 .account-footer{text-align:center;color:#888;font-size:11px;padding:20px 16px 30px;border-top:1px solid var(--ln)}.account-hidden{display:none!important}
 @media(max-width:440px){.account-panel{padding:18px 15px}.account-grid{grid-template-columns:1fr}.account-main{margin-top:26px}}
+
+/* Account preview · visual alignment with the Homelywood PWA */
+.account-panel form label:not(.account-check):not(.check){display:block}
+.account-panel label.account-check,
+.account-panel label.check{
+  display:flex;align-items:flex-start;gap:10px;
+  margin:15px 0;color:var(--mt);
+  font:400 12px/1.5 Barlow,system-ui,sans-serif;
+}
+.account-panel label.account-check input,
+.account-panel label.check input{
+  appearance:auto;-webkit-appearance:checkbox;
+  display:block;width:17px;height:17px;min-width:17px;
+  flex:0 0 17px;margin:1px 0 0;padding:0;
+  accent-color:var(--go);border:0;box-shadow:none;
+}
+.account-panel label.account-check span,
+.account-panel label.check span{flex:1;min-width:0}
+.account-panel input:not([type=checkbox]):not([type=radio]){
+  display:block;width:100%;min-width:0;min-height:46px;
+  margin:5px 0 0;padding:11px 13px;
+  background:var(--cd);border:1px solid var(--ln);
+  border-radius:8px;color:var(--tx);
+  font:16px/1.3 Barlow,system-ui,sans-serif;
+}
+.account-panel .primary,
+.account-panel .btn.account-primary{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:48px;margin-top:16px;padding:12px 16px;
+  border:1px solid var(--go);border-radius:8px;
+  background:var(--go);color:#111;
+  font:400 20px/1 "Bebas Neue",Impact,sans-serif;
+  letter-spacing:.04em;cursor:pointer;
+  transition:background .15s,transform .12s,opacity .15s;
+}
+.account-panel .primary:hover,
+.account-panel .btn.account-primary:hover{background:#ffba1a}
+.account-panel .primary:active,
+.account-panel .btn.account-primary:active{transform:scale(.99)}
+.account-panel button:disabled{opacity:.6;cursor:wait}
+.account-panel .linkbtn,
+.account-panel .account-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;margin-top:10px;padding:4px 0;
+  border:0;background:transparent;color:var(--go);
+  font:600 13px/1.4 Barlow,system-ui,sans-serif;cursor:pointer;
+}
+.account-panel .linkbtn:hover,
+.account-panel .account-link:hover{text-decoration:underline;text-underline-offset:3px}
+.account-panel .intro{color:var(--mt);font-size:14px;line-height:1.5}
+.account-panel .note{font-size:12px;line-height:1.5}
+.account-panel .account-grid>div{min-width:0}
+.account-panel .account-grid label{margin-top:13px}
+.account-panel .account-message{overflow-wrap:anywhere}
+.account-main>.note{max-width:620px;margin:18px auto 0}
+.home-text-link{white-space:nowrap}
+@media(max-width:440px){
+  .hdr{gap:8px;padding:8px 12px}
+  .hdr-brand{gap:7px;min-width:0}
+  .hdr .bb{font-size:19px!important}
+  .hdr-tag{font-size:10px}
+  .hdr .home-text-link{font-size:13px}
+  .account-main{width:min(100% - 24px,620px);margin-top:22px}
+  .account-title{font-size:clamp(34px,10vw,46px)}
+  .account-intro{font-size:14px;margin-bottom:18px}
+  .account-panel{padding:18px 15px;border-radius:10px}
+}
+
 </style>
 </head>
 <body>
@@ -53,13 +121,13 @@ body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px 
 <label class="account-check"><input id="terms" type="checkbox" required><span>Accetto i <strong>Termini e condizioni</strong> (documento definitivo da pubblicare prima dell’apertura al pubblico).</span></label>
 <label class="check"><input id="privacy" type="checkbox" required><span>Dichiaro di aver letto l’<strong>Informativa privacy</strong> (documento definitivo da pubblicare prima dell’apertura al pubblico).</span></label>
 <label class="check"><input id="marketing" type="checkbox"><span>Acconsento a ricevere comunicazioni promozionali e novità Homelywood. Facoltativo, revocabile in qualsiasi momento.</span></label>
-<button class="primary" type="submit">CREA IL MIO HOMELYWOOD ID</button>
+<button class="btn account-primary" type="submit">CREA IL MIO HOMELYWOOD ID</button>
 <p class="account-note">La data di nascita non è richiesta. L’ID viene assegnato automaticamente dopo la registrazione. Il consenso marketing non è necessario per creare l’account.</p>
 </form>
 <form id="resetForm" class="account-hidden">
 <label for="resetEmail">Email del tuo account</label><input id="resetEmail" type="email" autocomplete="email" required>
 <button class="primary" type="submit">INVIA LINK DI RECUPERO</button>
-<button class="linkbtn" id="backLogin" type="button">Torna all’accesso</button>
+<button class="account-link" id="backLogin" type="button">Torna all’accesso</button>
 </form>
 <form id="newPasswordForm" class="account-hidden">
 <label for="newPassword">Nuova password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
