@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11130f">
 <title>Homelywood ID · Account</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+
 <style>
 :root{color-scheme:dark;--bg:#11130f;--panel:#1b2018;--line:#394235;--text:#f4f4ed;--muted:#a9b09f;--go:#a5e65a;--danger:#ff8b8b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273020 0,#11130f 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -84,21 +84,38 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg
 const POLICY_VERSION = "v1.0-draft";
 let supabase = null;
 let supabaseInitPromise = null;
+async function loadSupabaseSdk(){
+  if(window.supabase?.createClient) return window.supabase;
+  const cdns=[
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://unpkg.com/@supabase/supabase-js@2"
+  ];
+  const errors=[];
+  for(const src of cdns){
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        const timeout=setTimeout(()=>{script.remove();reject(new Error("Timeout caricamento CDN"))},12000);
+        script.src=src;
+        script.async=true;
+        script.onload=()=>{clearTimeout(timeout);window.supabase?.createClient?resolve():reject(new Error("SDK caricato senza createClient"))};
+        script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error("CDN non raggiungibile"))};
+        document.head.appendChild(script);
+      });
+      if(window.supabase?.createClient) return window.supabase;
+    }catch(error){
+      errors.push(src+" — "+error.message);
+      console.warn("Homelywood SDK CDN failure",src,error);
+    }
+  }
+  throw new Error("Libreria Supabase non disponibile. Tentativi: "+errors.join(" | "));
+}
 async function ensureSupabase(){
   if(supabase) return supabase;
   if(supabaseInitPromise) return supabaseInitPromise;
-  supabaseInitPromise = (async()=>{
-    if(!window.supabase?.createClient){
-      await new Promise((resolve,reject)=>{
-        const s=document.createElement("script");
-        s.src="https://unpkg.com/@supabase/supabase-js@2";
-        s.onload=resolve;
-        s.onerror=()=>reject(new Error("Libreria Supabase non raggiungibile"));
-        document.head.appendChild(s);
-      });
-    }
-    if(!window.supabase?.createClient) throw new Error("Libreria Supabase non disponibile");
-    supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  supabaseInitPromise=(async()=>{
+    const sdk=await loadSupabaseSdk();
+    supabase=sdk.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
     supabase.auth.onAuthStateChange(async(event,session)=>{
       if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery")) await renderAccount(session.user);
     });
