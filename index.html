@@ -622,6 +622,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
   return `<div class="row"><div><div class="nm">${esc(mainName)}${tagHtml(tags)}</div><div class="ds">${esc(desc)}</div>${modifierHtml}${alg?`<div class="meta"><span class="alg">Allergeni: ${esc(alg)}</span></div>`:''}</div><div class="pr"><div class="vr"><span>${eu(Number(price)||0)}</span><button class="add" data-add="${catIdx}.${itemIdx}.0" aria-label="Aggiungi ${esc(x[0])} al carrello">+</button></div></div></div>`;
 }
 function rMenu(){
+  if(!M.length){$("#chips").innerHTML="";$("#mi").innerHTML='<p class="note">Caricamento menu da Bacco…</p>';return;}
   $("#chips").innerHTML=M.map((c,i)=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${esc(lang==="it"?c.t:lang==="de"?c.de:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
   if(qStr.trim()){
     const q=qStr.trim().toLowerCase();
