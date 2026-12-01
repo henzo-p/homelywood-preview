@@ -163,7 +163,12 @@ $("signupForm").onsubmit=async e=>{
     if(error)throw error;
     if(data.session?.user){await renderAccount(data.session.user);message("Account creato. Il tuo Homelywood ID è pronto.")}
     else{showForm("loginForm");message("Registrazione ricevuta! Controlla la tua email e conferma l’indirizzo per attivare l’accesso.")}
-  }catch(err){message(err.message==="User already registered"?"Esiste già un account con questa email. Prova ad accedere.":"Non è stato possibile completare la registrazione. Controlla i dati e riprova.",true);console.error(err)}
+  }catch(err){
+    console.error("HOMELYWOOD SIGNUP ERROR",err);
+    const detail=[err?.message,err?.code?("codice "+err.code):"",err?.status?("HTTP "+err.status):""].filter(Boolean).join(" · ");
+    const known=err?.message==="User already registered"||err?.code==="user_already_exists";
+    message(known?"Esiste già un account con questa email. Prova ad accedere.":"Registrazione non riuscita"+(detail?". Dettaglio: "+detail:". Nessun dettaglio tecnico restituito dal servizio."),true);
+  }
   finally{busy(f,false)}
 };
 $("resetForm").onsubmit=async e=>{
