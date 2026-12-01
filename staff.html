@@ -28,7 +28,7 @@
     .order-code{font-size:19px;font-weight:850}.pill{font-size:12px;padding:5px 9px;border-radius:99px;background:#343b30;color:var(--lime);white-space:nowrap}
     .order-body{padding:16px}.items{list-style:none;padding:0;margin:0;display:grid;gap:10px}
     .items li{display:flex;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding-bottom:9px}
-    .qty{font-weight:900;color:var(--lime);min-width:34px}.item-name{flex:1}.variant{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+    .qty{font-weight:900;color:var(--lime);min-width:34px;padding-top:1px}.item-name{flex:1;min-width:0}.variant-list{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:6px}.variant-row{display:block;width:100%;padding:4px 8px;border-left:2px solid #657052;background:#20271d;border-radius:4px;color:#d0d6c8;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
     .details{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:14px}
     .notes{margin-top:12px;padding:10px 12px;border-left:3px solid var(--amber);background:#29271e;border-radius:6px}
     .empty{text-align:center;padding:50px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
@@ -226,14 +226,21 @@
           const list=byOrder.get(order.id)||[];
           const type=order.order_type==="delivery"?"Consegna":"Asporto";
           const itemHtml=list.length?list.map(item=>{
-            const options=(item.variant_label || (Array.isArray(item.selected_options)?item.selected_options.map(x=>x.label).filter(Boolean).join(" · "):""));
-            return '<li><span class="qty">×'+esc(item.quantity)+'</span><span class="item-name"><b>'+esc(item.product_name)+'</b>'+(options?'<span class="variant">'+esc(options)+'</span>':'')+'</span><b>'+money(item.line_total)+'</b></li>';
+            let options=[];
+            if(Array.isArray(item.selected_options)){
+              options=item.selected_options.map(option=>typeof option==="string"?option:(option?.label||option?.name||option?.description||"")).filter(Boolean);
+            }
+            if(!options.length && item.variant_label){
+              options=String(item.variant_label).split(/\\s*[·•]\\s*|\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+            }
+            const optionsHtml=options.length?'<div class="variant-list">'+options.map(option=>'<div class="variant-row">'+esc(option)+'</div>').join("")+'</div>':'';
+            return '<li><span class="qty">×'+esc(item.quantity)+'</span><span class="item-name"><b>'+esc(item.product_name)+'</b>'+optionsHtml+'</span><b>'+money(item.line_total)+'</b></li>';
           }).join(""):'<li class="muted">Dettaglio articoli non disponibile</li>';
           const isNew=pendingNewOrderIds.has(order.id)&&!acknowledgedOrderIds.has(order.id)&&order.order_status==="pending";
           const newLabel=isNew?'<div class="new-tag"><span class="new-dot"></span> NUOVO ORDINE · DA VISIONARE</div>':"";
           const nextAction={pending:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.order_status];
           const statusAction=nextAction?'<div class="status-actions"><button class="status-btn" type="button" data-order-status="'+esc(nextAction.value)+'" data-order-id="'+esc(order.id)+'">'+esc(nextAction.label)+'</button></div>':(order.order_status==="ready"?'<div class="status-note">Ordine pronto · in attesa di ritiro o consegna</div>':"");
-          return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.order_code)+'</div><div class="muted">'+esc(order.customer_name)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.order_status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.created_at))+'</span><span>Richiesto: '+esc(order.requested_time)+'</span><span>Pagamento: '+esc(order.payment_status)+'</span><b>Totale: '+money(order.total)+'</b></div>'+(order.delivery_address?'<div class="details"><span>Indirizzo: '+esc(order.delivery_address)+'</span></div>':'')+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':'')+statusAction+'</div></article>''</div></article>';
+          return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.order_code)+'</div><div class="muted">'+esc(order.customer_name)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.order_status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.created_at))+'</span><span>Richiesto: '+esc(order.requested_time)+'</span><span>Pagamento: '+esc(order.payment_status)+'</span><b>Totale: '+money(order.total)+'</b></div>'+(order.delivery_address?'<div class="details"><span>Indirizzo: '+esc(order.delivery_address)+'</span></div>':'')+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':'')+statusAction+'</div></article>';
         }).join("");
       }
       updateNewOrderAlert();
