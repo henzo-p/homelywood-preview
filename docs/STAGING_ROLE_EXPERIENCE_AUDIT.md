@@ -119,3 +119,26 @@ Interventi completati sul solo branch `staging/role-experience-v1` e sul solo pr
 - Non è stato eseguito un test browser automatizzato né pubblicato un deploy GitHub Pages separato per questo branch.
 - I warning Supabase preesistenti relativi a funzioni `SECURITY DEFINER` e policy permissive multiple restano da sottoporre a revisione dedicata; non sono stati modificati in questa attività.
 - Nessun merge, nessuna modifica a produzione, nessuna chiamata a Bacco, stampa o pagamento reale.
+
+
+## Collaudo database cucina — 2 dicembre 2026
+
+Eseguito su `homelywood-staging` con fixture temporanee e transazione esplicitamente annullata (`ROLLBACK`):
+
+- Profilo tecnico temporaneamente portato a `role=kitchen` solo all'interno della transazione; nessuna modifica persistente al profilo.
+- Inserita una comanda fittizia `dine_in` con un articolo e opzione selezionata.
+- Inserito un ordine cliente fittizio `takeaway` con un articolo e variante.
+- Simulato il contesto JWT autenticato e verificato accesso RLS:
+  - `orders`: 1 riga visibile;
+  - `order_items`: 1 riga visibile;
+  - `customer_orders`: 1 riga visibile;
+  - `customer_order_items`: 1 riga visibile.
+- Eseguite entrambe le RPC per la sequenza `accepted → preparing → ready`; entrambe le comande hanno raggiunto `ready`.
+- Verificato che il profilo customer non soddisfa `has_kitchen_role()`; il flag admin continua invece a soddisfare `is_homelywood_manager()`.
+- Verifica post-test: profilo ripristinato a `role=customer`, `active=true`; zero ordini fittizi residui in entrambe le tabelle.
+
+### Limiti del collaudo
+
+- Non è stato creato un nuovo utente Auth: gli strumenti disponibili in questa sessione non espongono l'operazione amministrativa Supabase Auth per creare/invitare utenti. Nessuna password o credenziale è stata inventata o salvata.
+- Non è stato possibile aprire la dashboard in un browser autenticato, quindi non sono certificati il rendering effettivo, il trigger sonoro su dispositivo, la ricezione Realtime dal browser o il flusso di login reale.
+- Il controllo audio è stato verificato solo a livello di codice e sintassi; richiede una prova browser su dispositivo con audio abilitato e un'interazione iniziale dell'utente per sbloccare l'audio del browser.
