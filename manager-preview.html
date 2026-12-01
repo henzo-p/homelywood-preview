@@ -43,7 +43,7 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 @media(max-width:440px){.mgr-main{width:calc(100% - 24px);margin-top:22px}.mgr-stats{gap:8px}.mgr-stat{padding:13px}.mgr-card{padding:14px}}
 </style></head>
 <body>
-<header class="hdr"><a class="hdr-brand" href="./index.html#home"><img class="lg" alt="Homelywood" src="./assets/logo-header.png"><div><div class="bb" style="font-size:22px;line-height:1">HOMELYWOOD</div><div class="hdr-tag">Pub &amp; Restaurant · Livigno</div></div></a><a class="home-text-link" href="./account-preview.html">AREA ID →</a></header>
+<header class="hdr"><a class="hdr-brand" href="./index.html#home"><img class="lg" alt="Homelywood" src="./assets/logo-header.png"><div><div class="bb" style="font-size:22px;line-height:1">HOMELYWOOD</div><div class="hdr-tag">Pub &amp; Restaurant · Livigno</div></div></a><a class="home-text-link" href="./account.html">AREA ID →</a></header>
 <main class="mgr-main">
 <div class="mgr-kicker">CONTROL ROOM · HOMELYWOOD ID</div>
 <h1 class="mgr-title">CLIENTI <span>& COMMUNITY.</span></h1>
@@ -128,7 +128,7 @@ function renderCustomers(){
 function renderStaff(){
  $("staffBody").innerHTML=staff.length?staff.map(s=>'<tr><td><span class="mgr-user">'+safe(s.full_name||"Staff")+'</span><span class="mgr-sub">'+safe(s.email)+'</span></td><td>'+safe(s.operational_role)+'</td><td><span class="mgr-status '+(s.account_active?"":"off")+'">'+(s.account_active?"Attivo":"Disattivo")+'</span></td><td><label><input class="mgr-toggle" type="checkbox" data-staff-id="'+safe(s.user_id)+'" '+(s.manager_enabled?"checked":"")+' '+(!s.account_active?"disabled":"")+' aria-label="Permesso manager per '+safe(s.full_name)+'"></label></td></tr>').join(""):'<tr><td colspan="4" class="mgr-empty">Nessun membro staff registrato.</td></tr>';
 }
-$("mgrLogout").onclick=async()=>{await sb?.auth.signOut();customers=[];staff=[];location.replace("./account-preview.html")};
+$("mgrLogout").onclick=async()=>{await sb?.auth.signOut();customers=[];staff=[];location.replace("./account.html")};
 $("searchUser").addEventListener("input",renderCustomers);$("marketingFilter").addEventListener("change",renderCustomers);
 $("customersTab").onclick=()=>{$("customersTab").classList.add("active");$("staffTab").classList.remove("active");$("customersSection").classList.remove("mgr-hidden");$("staffSection").classList.add("mgr-hidden")};
 $("staffTab").onclick=()=>{$("staffTab").classList.add("active");$("customersTab").classList.remove("active");$("staffSection").classList.remove("mgr-hidden");$("customersSection").classList.add("mgr-hidden")};
@@ -142,7 +142,7 @@ $("staffBody").addEventListener("change",async e=>{
  try{
   await initSupabase();
   const {data:{session}}=await sb.auth.getSession();
-  if(!session?.user){location.replace("./account-preview.html?next=manager-preview.html");return}
+  if(!session?.user){location.replace("./account.html?next=manager-preview.html");return}
   try{await loadDashboard(session.user)}
   catch(e){
    setView(false);
