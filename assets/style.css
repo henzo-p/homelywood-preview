@@ -177,3 +177,7 @@ nav.bt a.on{color:var(--go)}
  .cr-qty{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:3px}
  .cr-price{grid-column:2;grid-row:1 / span 2}
 }
+
+/* Homelywood v14.3 · edit cart customizations */
+.cr-edit{display:inline-block;margin-top:5px;padding:2px 0;border:0;background:transparent;color:var(--go);font:inherit;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.cr-edit:hover{color:#ffd36b}
