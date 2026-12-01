@@ -142,3 +142,5 @@ Eseguito su `homelywood-staging` con fixture temporanee e transazione esplicitam
 - Non è stato creato un nuovo utente Auth: gli strumenti disponibili in questa sessione non espongono l'operazione amministrativa Supabase Auth per creare/invitare utenti. Nessuna password o credenziale è stata inventata o salvata.
 - Non è stato possibile aprire la dashboard in un browser autenticato, quindi non sono certificati il rendering effettivo, il trigger sonoro su dispositivo, la ricezione Realtime dal browser o il flusso di login reale.
 - Il controllo audio è stato verificato solo a livello di codice e sintassi; richiede una prova browser su dispositivo con audio abilitato e un'interazione iniziale dell'utente per sbloccare l'audio del browser.
+
+- Test negativo RPC: con il profilo nel ruolo customer, la chiamata a `staff_update_customer_order_status` è stata rifiutata con `insufficient_privilege` (esito atteso); anche questo test è stato eseguito in transazione annullata.
