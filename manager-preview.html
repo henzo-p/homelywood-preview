@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111"><title>Homelywood · Manager ID</title>
+<link rel="stylesheet" href="./assets/style.css">
+<style>
+body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px auto 55px}
+.mgr-kicker{color:var(--go);font:700 11px Barlow,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.mgr-title{font:400 clamp(38px,7vw,58px)/.95 "Bebas Neue",Impact,sans-serif;margin:8px 0;color:var(--tx)}
+.mgr-title span{color:var(--go)}.mgr-intro{max-width:680px;color:var(--mt);font-size:14px;line-height:1.55}
+.mgr-banner{margin:18px 0;padding:12px 14px;border:1px solid #8a6100;background:#f2a90012;border-radius:8px;color:var(--tx);font-size:12px;line-height:1.5}
+.mgr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.mgr-stat,.mgr-card{background:linear-gradient(145deg,#242424,#171717);border:1px solid var(--ln);border-radius:11px;padding:17px}
+.mgr-stat small{display:block;color:var(--mt);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.mgr-stat strong{display:block;color:var(--go);font:34px/1.1 "Bebas Neue",Impact,sans-serif;margin:7px 0 3px}
+.mgr-stat span{font-size:11px;color:var(--mt)}
+.mgr-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,.8fr);gap:14px}
+.mgr-card h2{font:26px/1 "Bebas Neue",Impact,sans-serif;margin:0 0 14px}
+.mgr-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mgr-tools input,.mgr-tools select{min-height:42px;background:var(--cd);border:1px solid var(--ln);border-radius:7px;color:var(--tx);padding:9px 11px;font:14px Barlow,system-ui,sans-serif}
+.mgr-tools input{flex:1;min-width:180px}.mgr-tools select{min-width:130px}
+.mgr-table-wrap{overflow:auto}
+.mgr-table{width:100%;border-collapse:collapse;min-width:520px;font-size:12px}
+.mgr-table th{text-align:left;color:var(--mt);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--ln)}
+.mgr-table td{padding:12px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.mgr-user{font-weight:700}.mgr-sub{display:block;color:var(--mt);font-size:10px;margin-top:3px}
+.mgr-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#1d382b;color:#8ee0ae;font-size:10px}
+.mgr-status.pending{background:#463611;color:#ffd47a}
+.mgr-action{background:none;border:1px solid var(--ln);border-radius:6px;color:var(--go);padding:6px 9px;font:16px "Bebas Neue",Impact,sans-serif;cursor:pointer}
+.mgr-side-list{display:grid;gap:12px}.mgr-side-item{display:flex;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--ln);font-size:12px}
+.mgr-side-item span{color:var(--mt)}
+.mgr-footnote{font-size:11px;color:var(--mt);line-height:1.5;margin-top:14px}
+.mgr-empty{padding:24px;text-align:center;color:var(--mt);font-size:12px}
+.mgr-modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;padding:18px;align-items:center;justify-content:center}
+.mgr-modal.open{display:flex}.mgr-dialog{width:min(100%,480px);background:#202020;border:1px solid var(--ln);border-radius:12px;padding:20px}
+.mgr-dialog h2{font:28px "Bebas Neue",Impact,sans-serif;margin:0 0 12px}.mgr-dialog p{font-size:13px;color:var(--mt);line-height:1.5}
+.mgr-close{float:right;background:none;border:0;color:var(--tx);font-size:22px;cursor:pointer}
+@media(max-width:800px){.mgr-stats{grid-template-columns:repeat(2,1fr)}.mgr-grid{grid-template-columns:1fr}}
+@media(max-width:440px){.mgr-main{width:calc(100% - 24px);margin-top:22px}.mgr-stats{gap:8px}.mgr-stat{padding:13px}.mgr-card{padding:14px}}
+</style></head>
+<body>
+<header class="hdr"><a class="hdr-brand" href="./index.html#home"><img class="lg" alt="Homelywood" src="./assets/logo-header.png"><div><div class="bb" style="font-size:22px;line-height:1">HOMELYWOOD</div><div class="hdr-tag">Pub &amp; Restaurant · Livigno</div></div></a><a class="home-text-link" href="./account-preview.html">AREA ID →</a></header>
+<main class="mgr-main">
+<div class="mgr-kicker">CONTROL ROOM · HOMELYWOOD ID</div>
+<h1 class="mgr-title">CLIENTI <span>& COMMUNITY.</span></h1>
+<p class="mgr-intro">La console manager per conoscere la community Homelywood: registrazioni, profili, consensi e attività dei clienti.</p>
+<div class="mgr-banner"><strong>ANTEPRIMA INTERFACCIA — DATI DIMOSTRATIVI.</strong> Questa pagina non legge ancora l’anagrafica reale e non consente operazioni sugli account. L’accesso manager sarà abilitato solo dopo l’implementazione dei ruoli e delle autorizzazioni lato server.</div>
+<section class="mgr-stats">
+<div class="mgr-stat"><small>Utenti registrati</small><strong>—</strong><span>Totale account</span></div>
+<div class="mgr-stat"><small>Nuovi iscritti</small><strong>—</strong><span>Ultimi 30 giorni</span></div>
+<div class="mgr-stat"><small>Utenti attivi</small><strong>—</strong><span>Periodo selezionato</span></div>
+<div class="mgr-stat"><small>Consenso marketing</small><strong>—</strong><span>Percentuale sul totale</span></div>
+</section>
+<div class="mgr-grid">
+<section class="mgr-card">
+<h2>UTENTI REGISTRATI</h2>
+<div class="mgr-tools">
+<input id="searchUser" type="search" placeholder="Cerca ID, nome o email…" aria-label="Cerca utenti">
+<select id="statusFilter" aria-label="Filtra per stato"><option value="all">Tutti gli stati</option><option value="active">Attivo</option><option value="pending">Da verificare</option><option value="suspended">Sospeso</option></select>
+<select id="marketingFilter" aria-label="Filtra consenso marketing"><option value="all">Marketing: tutti</option><option value="yes">Consenso sì</option><option value="no">Consenso no</option></select>
+</div>
+<div class="mgr-table-wrap"><table class="mgr-table"><thead><tr><th>CLIENTE</th><th>REGISTRAZIONE</th><th>STATO</th><th>MARKETING</th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div>
+<p class="mgr-footnote">La tabella sarà alimentata dai profili registrati in Supabase. Email e dati personali saranno visibili esclusivamente ai ruoli autorizzati.</p>
+</section>
+<aside class="mgr-card">
+<h2>STRUMENTI MANAGER</h2>
+<div class="mgr-side-list">
+<div class="mgr-side-item"><strong>Profili cliente</strong><span>Consultazione</span></div>
+<div class="mgr-side-item"><strong>Consensi & privacy</strong><span>Storico</span></div>
+<div class="mgr-side-item"><strong>Ordini e prenotazioni</strong><span>Attività</span></div>
+<div class="mgr-side-item"><strong>Wallet & Loyalty</strong><span>Saldo e movimenti</span></div>
+<div class="mgr-side-item"><strong>Esportazione</strong><span>CSV autorizzato</span></div>
+<div class="mgr-side-item"><strong>Ruoli e permessi</strong><span>Solo Admin</span></div>
+</div>
+<p class="mgr-footnote">Le azioni sensibili saranno registrate in un audit log. I consensi del cliente non saranno modificabili dal manager.</p>
+</aside>
+</div>
+</main>
+<div class="mgr-modal" id="userModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="mgr-dialog"><button class="mgr-close" id="closeModal" aria-label="Chiudi">×</button><div class="mgr-kicker">SCHEDA CLIENTE · ANTEPRIMA</div><h2 id="modalTitle">Profilo cliente</h2><p id="modalText">La scheda cliente mostrerà i dati del profilo, lo stato dell’account, i consensi e lo storico delle interazioni.</p><p><strong>Nota:</strong> i dati di questa anteprima sono dimostrativi e non provengono da account reali.</p></div>
+</div>
+<footer class="account-footer">HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
+<script>
+const demoUsers=[
+{id:"HW-000001",name:"Cliente demo",email:"cliente@example.test",date:"—",status:"active",marketing:"no"}
+];
+const body=document.getElementById("usersBody");
+function renderUsers(){
+ const q=document.getElementById("searchUser").value.trim().toLowerCase();
+ const st=document.getElementById("statusFilter").value, mk=document.getElementById("marketingFilter").value;
+ const rows=demoUsers.filter(u=>(!q||[u.id,u.name,u.email].some(v=>v.toLowerCase().includes(q)))&&(st==="all"||u.status===st)&&(mk==="all"||u.marketing===(mk==="yes"?"yes":"no")));
+ body.innerHTML=rows.length?rows.map((u,i)=>'<tr><td><span class="mgr-user">'+u.name+'</span><span class="mgr-sub">'+u.id+' · '+u.email+'</span></td><td>'+u.date+'</td><td><span class="mgr-status '+(u.status==="active"?"":"pending")+'">'+(u.status==="active"?"Attivo":"Da verificare")+'</span></td><td>'+(u.marketing==="yes"?"Sì":"No")+'</td><td><button class="mgr-action" data-user="'+i+'">APRI</button></td></tr>').join(""):'<tr><td colspan="5" class="mgr-empty">Nessun risultato per i filtri selezionati.</td></tr>';
+}
+["searchUser","statusFilter","marketingFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="searchUser"?"input":"change",renderUsers));
+body.addEventListener("click",e=>{const b=e.target.closest("[data-user]");if(!b)return;const u=demoUsers[Number(b.dataset.user)];document.getElementById("modalTitle").textContent=u.name;document.getElementById("modalText").textContent=u.id+" · "+u.email+" · Stato: "+u.status;document.getElementById("userModal").classList.add("open")});
+document.getElementById("closeModal").onclick=()=>document.getElementById("userModal").classList.remove("open");
+document.getElementById("userModal").addEventListener("click",e=>{if(e.target.id==="userModal")e.currentTarget.classList.remove("open")});
+renderUsers();
+</script></body></html>
