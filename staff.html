@@ -42,7 +42,7 @@
     .new-tag{display:inline-flex;align-items:center;gap:6px;color:#ffc15a;font-size:12px;font-weight:900;letter-spacing:.08em;margin-bottom:5px}
     .new-dot{width:8px;height:8px;background:#ffb52e;border-radius:50%;box-shadow:0 0 0 0 #ffb52e99;animation:dot-pulse 1.4s infinite}
     .order-actions{display:flex;justify-content:flex-end;margin-top:14px}
-    .ack-btn{border:1px solid #bd862f;background:#382b19;color:#ffcf79;border-radius:9px;padding:9px 12px;font-weight:800}
+    .ack-btn{border:1px solid #bd862f;background:#382b19;color:#ffcf79;border-radius:9px;padding:9px 12px;font-weight:800}.status-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}.status-btn{border:1px solid var(--lime);background:var(--lime);color:#182012;border-radius:9px;padding:10px 14px;font-weight:900}.status-btn:disabled{opacity:.55;cursor:wait}.status-note{font-size:12px;color:var(--muted);margin-top:8px;text-align:right}
     .sound-on{border-color:var(--lime);color:var(--lime)}
     @keyframes order-arrival{0%,100%{box-shadow:0 0 0 1px #e8a52b22,0 0 12px #e8a52b22}50%{box-shadow:0 0 0 3px #e8a52b55,0 0 28px #e8a52b66}}
     @keyframes dot-pulse{0%{box-shadow:0 0 0 0 #ffb52e99}70%{box-shadow:0 0 0 8px #ffb52e00}100%{box-shadow:0 0 0 0 #ffb52e00}}
@@ -89,7 +89,7 @@
         <div><strong>NUOVO ORDINE IN CUCINA</strong><span id="new-order-alert-text">Controlla la nuova comanda.</span></div>
       </div>
       <div id="orders" class="orders"><div class="empty">Caricamento…</div></div>
-      <p class="foot">Aggiornamento automatico ogni 15 secondi. Questa prima versione è in sola lettura: non modifica lo stato degli ordini e non invia comande a Bacco.</p>
+      <p class="foot">Aggiornamento automatico ogni 15 secondi. La cucina può aggiornare lo stato fino a “Pronto”. Le modifiche non inviano ancora comande a Bacco.</p>
     </main>
     <p id="global-error" class="error" role="alert"></p>
   </div>
@@ -231,8 +231,9 @@
           }).join(""):'<li class="muted">Dettaglio articoli non disponibile</li>';
           const isNew=pendingNewOrderIds.has(order.id)&&!acknowledgedOrderIds.has(order.id)&&order.order_status==="pending";
           const newLabel=isNew?'<div class="new-tag"><span class="new-dot"></span> NUOVO ORDINE · DA VISIONARE</div>':"";
-          const ackAction=isNew?'<div class="order-actions"><button class="ack-btn" type="button" data-ack-order="'+esc(order.id)+'">PRESA VISIONE</button></div>':"";
-          return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.order_code)+'</div><div class="muted">'+esc(order.customer_name)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.order_status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.created_at))+'</span><span>Richiesto: '+esc(order.requested_time)+'</span><span>Pagamento: '+esc(order.payment_status)+'</span><b>Totale: '+money(order.total)+'</b></div>'+(order.delivery_address?'<div class="details"><span>Indirizzo: '+esc(order.delivery_address)+'</span></div>':'')+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':'')+ackAction+'</div></article>';
+          const nextAction={pending:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.order_status];
+          const statusAction=nextAction?'<div class="status-actions"><button class="status-btn" type="button" data-order-status="'+esc(nextAction.value)+'" data-order-id="'+esc(order.id)+'">'+esc(nextAction.label)+'</button></div>':(order.order_status==="ready"?'<div class="status-note">Ordine pronto · in attesa di ritiro o consegna</div>':"");
+          return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.order_code)+'</div><div class="muted">'+esc(order.customer_name)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.order_status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.created_at))+'</span><span>Richiesto: '+esc(order.requested_time)+'</span><span>Pagamento: '+esc(order.payment_status)+'</span><b>Totale: '+money(order.total)+'</b></div>'+(order.delivery_address?'<div class="details"><span>Indirizzo: '+esc(order.delivery_address)+'</span></div>':'')+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':'')+statusAction+'</div></article>''</div></article>';
         }).join("");
       }
       updateNewOrderAlert();
@@ -292,15 +293,26 @@
       $("sound-toggle").setAttribute("aria-pressed","false");
     }
   });
-  $("orders").addEventListener("click",event=>{
-    const button=event.target.closest("[data-ack-order]");
+  $("orders").addEventListener("click",async event=>{
+    const button=event.target.closest("[data-order-status]");
     if(!button)return;
-    const id=button.dataset.ackOrder;
-    acknowledgedOrderIds.add(id);
-    pendingNewOrderIds.delete(id);
-    const card=button.closest(".order");
-    if(card)card.classList.remove("is-new");
-    loadOrders();
+    const id=button.dataset.orderId;
+    const nextStatus=button.dataset.orderStatus;
+    if(!id||!nextStatus||button.disabled)return;
+    button.disabled=true;
+    button.textContent="AGGIORNAMENTO…";
+    try{
+      const {error}=await db.from("customer_orders").update({order_status:nextStatus}).eq("id",id);
+      if(error)throw error;
+      pendingNewOrderIds.delete(id);
+      acknowledgedOrderIds.add(id);
+      await loadOrders();
+    }catch(error){
+      console.error("Aggiornamento stato ordine:",error);
+      $("global-error").textContent="Non è stato possibile aggiornare l'ordine: "+(error.message||String(error));
+      button.disabled=false;
+      button.textContent=nextStatus==="accepted"?"ACCETTA ORDINE":nextStatus==="preparing"?"INIZIA PREPARAZIONE":"SEGNA PRONTO";
+    }
   });
   db.auth.onAuthStateChange((_event,session)=>{
     if(!session){if(refreshTimer)clearInterval(refreshTimer);refreshTimer=null;currentProfile=null;showLogin();}
