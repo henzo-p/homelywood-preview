@@ -4,6 +4,7 @@ on:
     branches: [menu-v14-preview]
     paths:
       - 'index.html'
+      - 'kitchen.html'
       - 'assets/style.css'
       - '.github/workflows/pages-v14-preview.yml'
   workflow_dispatch:
@@ -28,11 +29,13 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline JavaScript found');
-          scripts.forEach((match, index) => new vm.Script(match[1], { filename: 'inline-' + (index + 1) + '.js' }));
-          console.log('JavaScript syntax OK (' + scripts.length + ' inline script block(s))');
+          for (const file of ['index.html', 'kitchen.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            if (!scripts.length) throw new Error('No inline JavaScript found in ' + file);
+            scripts.forEach((match, index) => new vm.Script(match[1], { filename: file + ':inline-' + (index + 1) + '.js' }));
+            console.log(file + ': JavaScript syntax OK (' + scripts.length + ' inline script block(s))');
+          }
           const urlMatch = html.match(/const SUPABASE_URL\s*=\s*['"]([^'"]+)['"]/);
           const keyMatch = html.match(/const SUPABASE_ANON_KEY\s*=\s*['"]([^'"]+)['"]/);
           const url = urlMatch && urlMatch[1];

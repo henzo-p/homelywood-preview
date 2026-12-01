@@ -1,0 +1,32 @@
+name: Validate Homelywood Kitchen Dashboard
+on:
+  push:
+    branches: [kitchen-dashboard-v1]
+    paths:
+      - 'kitchen.html'
+      - '.github/workflows/kitchen-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-kitchen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate customer and kitchen JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          for (const file of ['index.html', 'kitchen.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+            if (!scripts.length) throw new Error('No inline JavaScript found in ' + file);
+            scripts.forEach((match, index) => new vm.Script(match[1], { filename: file + ':inline-' + (index + 1) + '.js' }));
+            console.log(file + ': JavaScript syntax OK');
+          }
+          const kitchen = fs.readFileSync('kitchen.html', 'utf8');
+          if (kitchen.includes('sb_publishable_x')) throw new Error('Placeholder Supabase key found');
+          if (!kitchen.includes('staff_update_customer_order_status')) throw new Error('Status RPC missing');
+          console.log('Kitchen configuration checks OK');
+          NODE
