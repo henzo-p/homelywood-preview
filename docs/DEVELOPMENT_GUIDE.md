@@ -159,3 +159,17 @@ Un messaggio come “continua” autorizza il passo operativo appena concordato,
 ---
 
 **Regola conclusiva:** in caso di dubbio fermarsi, verificare e chiedere conferma. La continuità del servizio pubblico, la sicurezza dei dati e la tracciabilità delle modifiche hanno priorità sulla velocità di sviluppo.
+
+## 9. Autenticazione unica e instradamento per ruolo
+
+- Homelywood utilizza un solo punto di accesso per clienti, staff, Manager e Admin.
+- L'autenticazione è gestita da Supabase Auth; dopo il login l'applicazione legge i privilegi dal profilo Supabase.
+- Il routing non si basa sull'indirizzo email, su `user_metadata` o su valori controllabili dal browser.
+- Il cliente accede alla propria Area Personale Homelywood ID.
+- Manager e Admin accedono alla Dashboard Manager; le funzioni Admin aggiuntive sono mostrate solo agli Admin.
+- Lo staff mantiene il proprio ruolo operativo (waiter, cashier, kitchen, delivery o altro ruolo configurato) e non ottiene automaticamente accesso ai dati dei clienti.
+- Le pagine riservate non devono contenere un secondo form di login: se manca una sessione, rimandano al login unico; se la sessione esiste, verificano nuovamente i permessi lato server/database.
+- Nascondere una sezione nell'interfaccia non sostituisce RLS e controlli server-side.
+- La sessione deve essere condivisa tra le pagine dello stesso origin e dello stesso progetto Supabase.
+- Le console operative per i singoli ruoli staff vanno collegate solo quando i rispettivi moduli sono stati approvati e verificati. Fino ad allora lo staff autenticato non deve essere mostrato come cliente né ottenere accesso alla Dashboard Manager.
+- Le preview correnti usano `account-preview.html` come login unico e `manager-preview.html` come area riservata senza autenticazione duplicata.
