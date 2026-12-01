@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelywood · Kitchen Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--line:#343434;--gold:#f5ad18;--text:#f4f1e9;--muted:#aaa69e;--green:#57c58a;--red:#e46d63}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif}
+header{height:68px;border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#080808;position:sticky;top:0;z-index:2}
+.brand{font:800 26px 'Barlow Condensed',sans-serif;letter-spacing:.5px}.brand span{color:var(--gold)}.sub{font-size:11px;color:var(--muted);letter-spacing:1.2px}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#222;color:var(--text);font-weight:700}button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--gold);border-color:var(--gold);color:#17120a}.danger{border-color:#713b37;color:#ffaaa2}.quiet{background:transparent}
+main{max-width:1180px;margin:0 auto;padding:24px 18px 70px}
+.login{max-width:420px;margin:9vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0}h1{font-size:38px}h2{font-size:25px}p{color:var(--muted);line-height:1.5}
+label{display:block;color:var(--muted);font-size:13px;margin:16px 0 7px}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#101010;color:var(--text)}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:20px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filters button.active{border-color:var(--gold);color:var(--gold)}
+#orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.order{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;display:flex;flex-direction:column;gap:12px}
+.order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.code{font:700 22px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.status{font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.7px;padding:6px 9px;border-radius:20px;background:#34302a;color:#ffd47d}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted);font-size:13px}.meta b{display:block;color:var(--text);font-size:14px;margin-top:3px}
+.items{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:11px}
+.item{display:grid;grid-template-columns:32px 1fr auto;gap:9px;align-items:start}.qty{font-weight:800;color:var(--gold);font-size:18px}.item-name{font-weight:700}.mods{font-size:12px;color:var(--gold);line-height:1.5;margin-top:4px}.item-price{font-weight:700;white-space:nowrap}
+.notes{background:#24211a;border-left:3px solid var(--gold);padding:9px 11px;font-size:13px;color:#ddd}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:17px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+#alert{margin:10px 0;color:#ffaaa2;min-height:20px;font-size:13px}
+.hidden{display:none!important}
+@media(max-width:520px){header{padding:0 14px}.brand{font-size:22px}main{padding:18px 12px}.order{padding:14px}.meta{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">HOMELY<span>WOOD</span></div><div class="sub">KITCHEN OPERATIONS</div></div><div><button id="refresh" class="quiet hidden">AGGIORNA</button> <button id="logout" class="quiet hidden">ESCI</button></div></header>
+<main>
+<section id="login" class="login">
+<h1>Kitchen Dashboard</h1><p>Accedi con l'account staff Homelywood.</p>
+<form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div style="margin-top:18px"><button class="primary" type="submit" style="width:100%">ACCEDI</button></div></form><div id="login-error"></div>
+</section>
+<section id="board" class="hidden">
+<div class="toolbar"><div><h1>Ordini in cucina</h1><p style="margin:5px 0 0">Ordini cliente · aggiornamento automatico ogni 10 secondi</p></div><div id="last-update" class="sub"></div></div>
+<div class="filters" id="filters"><button class="active" data-filter="active">ATTIVI</button><button data-filter="pending">IN ATTESA</button><button data-filter="all">TUTTI</button></div>
+<div id="alert" role="status"></div><div id="orders"><div class="empty">Caricamento ordini…</div></div>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://zycjsrdarogtbuxodncr.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s), money=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(n||0));
+const labels={pending:"In attesa",accepted:"Accettato",preparing:"In preparazione",ready:"Pronto",completed:"Completato",rejected:"Rifiutato"};
+let orders=[],filter="active",poll=null;
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showBoard(){ $("#login").classList.add("hidden");$("#board").classList.remove("hidden");$("#refresh").classList.remove("hidden");$("#logout").classList.remove("hidden");loadOrders();clearInterval(poll);poll=setInterval(loadOrders,10000)}
+function showLogin(){clearInterval(poll);$("#board").classList.add("hidden");$("#login").classList.remove("hidden");$("#refresh").classList.add("hidden");$("#logout").classList.add("hidden")}
+async function checkStaff(){
+ const {data:{user}}=await sb.auth.getUser();if(!user){showLogin();return}
+ const {data:profile,error}=await sb.from("profiles").select("role,active").eq("id",user.id).maybeSingle();
+ if(error||!profile||!profile.active||!["waiter","cashier","manager","delivery","kitchen"].includes(profile.role)){await sb.auth.signOut();showLogin();$("#login-error").textContent="Account non abilitato allo staff.";return}
+ showBoard();
+}
+async function loadOrders(){
+ if(! (await sb.auth.getSession()).data.session)return;
+ const {data,error}=await sb.from("customer_orders").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("#alert").textContent="Errore caricamento ordini: "+error.message;return}
+ const ids=(data||[]).map(o=>o.id);let items=[];
+ if(ids.length){const res=await sb.from("customer_order_items").select("*").in("order_id",ids);if(res.error){$("#alert").textContent="Errore righe ordine: "+res.error.message;return}items=res.data||[]}
+ orders=(data||[]).map(o=>({...o,items:items.filter(i=>i.order_id===o.id)}));
+ $("#last-update").textContent="AGGIORNATO "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ $("#alert").textContent="";render();
+}
+function render(){
+ let list=orders;
+ if(filter==="active")list=list.filter(o=>!["completed","rejected"].includes(o.order_status));
+ if(filter==="pending")list=list.filter(o=>o.order_status==="pending");
+ $("#orders").innerHTML=list.length?list.map(o=>{
+  const dt=new Date(o.created_at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  const items=o.items.map(i=>'<div class="item"><div class="qty">'+safe(i.quantity)+'×</div><div><div class="item-name">'+safe(i.product_name)+'</div>'+(i.selected_options?.length?'<div class="mods">'+i.selected_options.map(x=>safe(x.label)+(Number(x.price_delta)>0?' (+'+money(x.price_delta)+')':'')).join(' · ')+'</div>':i.variant_label?'<div class="mods">'+safe(i.variant_label)+'</div>':'')+'<div class="sub">Cod. Bacco: '+safe(i.bacco_product_code||"—")+'</div></div><div class="item-price">'+money(i.line_total)+'</div></div>').join("");
+  const next={pending:[["ACCETTA","accepted","primary"],["RIFIUTA","rejected","danger"]],accepted:[["IN PREPARAZIONE","preparing","primary"]],preparing:[["SEGNA PRONTO","ready","primary"]],ready:[["COMPLETATO","completed","primary"]]}[o.order_status]||[];
+  return '<article class="order"><div class="order-top"><div><div class="code">'+safe(o.order_code)+'</div><div class="sub">'+dt+'</div></div><span class="status">'+safe(labels[o.order_status]||o.order_status)+'</span></div><div class="meta"><div>CLIENTE<b>'+safe(o.customer_name)+'</b></div><div>TELEFONO<b>'+safe(o.phone)+'</b></div><div>TIPO<b>'+ (o.order_type==="delivery"?"Consegna":"Asporto")+'</b></div><div>ORARIO<b>'+safe(o.requested_time)+'</b></div>'+(o.delivery_address?'<div style="grid-column:1/-1">INDIRIZZO<b>'+safe(o.delivery_address)+'</b></div>':'')+'</div><div class="items">'+items+'</div>'+(o.notes?'<div class="notes">NOTE: '+safe(o.notes)+'</div>':'')+'<div class="total"><span>TOTALE</span><span>'+money(o.total)+'</span></div><div class="actions">'+next.map(a=>'<button class="'+a[2]+'" data-order="'+safe(o.id)+'" data-status="'+a[1]+'">'+a[0]+'</button>').join("")+'</div></article>'
+ }).join(""):'<div class="empty">Nessun ordine in questa vista.</div>';
+}
+async function changeStatus(id,status,button){
+ button.disabled=true;const {error}=await sb.rpc("staff_update_customer_order_status",{p_order_id:id,p_status:status});
+ if(error){$("#alert").textContent="Aggiornamento non riuscito: "+error.message;button.disabled=false;return}
+ await loadOrders();
+}
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$("#login-error").textContent="";const {error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});b.disabled=false;if(error){$("#login-error").textContent="Accesso non riuscito: "+error.message;return}await checkStaff()});
+$("#logout").onclick=async()=>{await sb.auth.signOut();showLogin()};
+$("#refresh").onclick=loadOrders;
+$("#filters").onclick=e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;$("#filters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));render()};
+$("#orders").onclick=e=>{const b=e.target.closest("button[data-order]");if(b)changeStatus(b.dataset.order,b.dataset.status,b)};
+sb.auth.onAuthStateChange((_event,session)=>{if(session)checkStaff();else showLogin()});
+checkStaff();
+</script>
+</body></html>
