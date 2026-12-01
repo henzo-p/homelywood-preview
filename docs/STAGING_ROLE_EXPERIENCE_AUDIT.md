@@ -61,3 +61,15 @@ Al momento dell'audit, `profiles` contiene un solo profilo attivo con ruolo `cus
 - Nessun pagamento SumUp live o rimborso.
 - Nessuna modifica allo schema produzione.
 - Nessun dato personale reale nei test.
+
+
+## Approfondimento permessi e flussi (verifica read-only)
+- `profiles.role` non contiene `admin`: il privilegio admin è gestito da `is_admin=true`. Manager è gestito da `is_manager=true` oppure `is_admin=true`. L'interfaccia deve calcolare il profilo effettivo con questi flag, senza inventare un ruolo admin nell'enum.
+- `has_staff_role()` include waiter, cashier, manager, delivery e kitchen; `has_kitchen_role()` include soltanto kitchen e manager.
+- `create_staff_table_order_atomic()` richiede un utente autenticato con ruolo waiter/cashier/manager (o manager abilitato) e crea evento `sent_to_kitchen`.
+- `staff_update_customer_order_status()` richiede kitchen/manager e applica transizioni di stato controllate.
+- `manager_list_customers()` verifica esplicitamente `is_homelywood_manager()`; `admin_list_staff()` verifica esplicitamente `is_homelywood_admin()`.
+- Le funzioni SECURITY DEFINER analizzate verificano l'identità e/o il ruolo nel corpo funzione; il warning Supabase sui permessi EXECUTE va comunque chiuso con una revisione puntuale e una matrice di test.
+- `customer_orders` non ha una colonna `customer_id` e non ha una policy SELECT per il cliente. È quindi un flusso ordini ospite/staff, non ancora un archivio ordini personale collegato a Homelywood ID. Non promettere al cliente uno storico personale finché non viene progettato e protetto questo collegamento.
+- Le policy attuali consentono INSERT anonimo/autenticato su `customer_orders`, `customer_order_items` e `reservations`; validare i payload lato funzione/server e non esporre letture pubbliche.
+- Il profilo staging presente è customer; non è stato creato o promosso alcun account staff/admin durante l'audit.
