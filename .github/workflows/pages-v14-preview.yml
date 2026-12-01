@@ -29,12 +29,14 @@ jobs:
           const fs = require('node:fs');
           const vm = require('node:vm');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
           if (!scripts.length) throw new Error('No inline JavaScript found');
           scripts.forEach((match, index) => new vm.Script(match[1], { filename: `inline-${index + 1}.js` }));
           console.log(`JavaScript syntax OK (${scripts.length} inline script block(s))`);
-          const url = html.match(/const SUPABASE_URL\s*=\s*['\"]([^'\"]+)['\"]/);
-          const key = html.match(/const SUPABASE_ANON_KEY\s*=\s*['\"]([^'\"]+)['\"]/);
+          const urlMatch = html.match(/const SUPABASE_URL\\s*=\\s*['"]([^'"]+)['"]/);
+          const keyMatch = html.match(/const SUPABASE_ANON_KEY\\s*=\\s*['"]([^'"]+)['"]/);
+          const url = urlMatch?.[1];
+          const key = keyMatch?.[1];
           if (!url || !key) throw new Error('Supabase public configuration missing');
           (async () => {
             const headers = { apikey: key, Authorization: `Bearer ${key}` };
