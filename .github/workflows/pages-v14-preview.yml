@@ -1,0 +1,58 @@
+name: Validate and deploy Homelywood v14 preview
+on:
+  push:
+    branches: [menu-v14-preview]
+    paths:
+      - 'index.html'
+      - 'assets/style.css'
+      - '.github/workflows/pages-v14-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: homelywood-v14-preview
+  cancel-in-progress: true
+jobs:
+  validate-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error('No inline JavaScript found');
+          scripts.forEach((match, index) => new vm.Script(match[1], { filename: `inline-${index + 1}.js` }));
+          console.log(`JavaScript syntax OK (${scripts.length} inline script block(s))`);
+          const url = html.match(/const SUPABASE_URL\\s*=\\s*['\"]([^'\"]+)['\"]/);
+          const key = html.match(/const SUPABASE_ANON_KEY\\s*=\\s*['\"]([^'\"]+)['\"]/);
+          if (!url || !key) throw new Error('Supabase public configuration missing');
+          (async () => {
+            const headers = { apikey: key, Authorization: `Bearer ${key}` };
+            for (const [table, query] of [['categories','select=id,bacco_code&active=eq.true'],['products','select=id,bacco_code&available=eq.true'],['variations','select=bacco_code'],['bacco_product_variations','select=product_code&limit=1'],['bacco_group_variations','select=group_code&limit=1']]) {
+              const response = await fetch(`${url}/rest/v1/${table}?${query}`, { headers });
+              if (!response.ok) throw new Error(`${table}: HTTP ${response.status}`);
+              const rows = await response.json();
+              console.log(`${table}: ${rows.length} row(s) readable`);
+              if (['categories','products'].includes(table) && rows.length === 0) throw new Error(`${table}: no public rows returned`);
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload preview artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy v14 preview
+        id: deployment
+        uses: actions/deploy-pages@v4
