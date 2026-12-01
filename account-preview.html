@@ -96,6 +96,25 @@ body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px 
   .account-panel{padding:18px 15px;border-radius:10px}
 }
 
+
+/* Customer hub modules */
+.customer-hub{display:grid;gap:14px;margin-top:20px}
+.customer-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.customer-stat{padding:14px 10px;background:#111;border:1px solid var(--ln);border-radius:9px}
+.customer-stat small{display:block;color:var(--mt);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.customer-stat strong{display:block;color:var(--go);font:28px/1.1 "Bebas Neue",Impact,sans-serif;margin-top:5px}
+.customer-section{padding:16px;background:#111;border:1px solid var(--ln);border-radius:10px}
+.customer-section h3{margin:0 0 12px;font:24px/1 "Bebas Neue",Impact,sans-serif;color:var(--tx)}
+.customer-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.customer-row:last-child{border:0}.customer-row span{color:var(--mt)}
+.customer-pills{display:flex;flex-wrap:wrap;gap:7px}
+.customer-pill{border:1px solid var(--ln);border-radius:20px;padding:7px 10px;color:var(--mt);font-size:11px}
+.customer-empty{color:var(--mt);font-size:12px;line-height:1.5;margin:0}
+.customer-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:4px}
+.customer-tabs button{white-space:nowrap;background:#111;border:1px solid var(--ln);color:var(--mt);border-radius:7px;padding:9px 12px;font:18px "Bebas Neue",Impact,sans-serif}
+.customer-tabs button.active{background:var(--go);border-color:var(--go);color:#111}
+@media(max-width:440px){.customer-stats{grid-template-columns:1fr 1fr}.customer-stat:last-child{grid-column:span 2}}
+
 </style>
 </head>
 <body>
@@ -135,10 +154,33 @@ body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px 
 </form>
 </section>
 <section class="account-panel account-hidden" id="accountPanel">
-<span class="account-kicker">AREA PERSONALE</span><h2 class="account-welcome" id="welcome">Bentornato</h2>
-<p class="intro">Il tuo account Homelywood è attivo.</p>
+<span class="account-kicker">LA TUA AREA PERSONALE</span><h2 class="account-welcome" id="welcome">Bentornato</h2>
+<p class="intro">Tutto il tuo mondo Homelywood, in un unico posto.</p>
 <div class="account-idbox"><span class="account-kicker">IL TUO HOMELYWOOD ID</span><div class="account-idcode" id="publicCode">In caricamento…</div><p class="note">Codice personale permanente</p></div>
-<p id="accountEmail" class="note"></p>
+<div class="customer-hub">
+<div class="customer-stats">
+<div class="customer-stat"><small>Saldo Wallet</small><strong>— €</strong></div>
+<div class="customer-stat"><small>Punti</small><strong>—</strong></div>
+<div class="customer-stat"><small>Premi disponibili</small><strong>—</strong></div>
+</div>
+<div class="customer-section"><h3>IL MIO PROFILO</h3>
+<div class="customer-row"><span>Email</span><strong id="accountEmail">—</strong></div>
+<div class="customer-row"><span>Nome</span><strong id="accountName">—</strong></div>
+<div class="customer-row"><span>Telefono</span><strong id="accountPhone">—</strong></div>
+<div class="customer-row"><span>Lingua</span><strong id="accountLanguage">—</strong></div>
+</div>
+<div class="customer-tabs" role="tablist" aria-label="Sezioni area personale">
+<button class="active" type="button" data-customer-tab="orders">ORDINI</button>
+<button type="button" data-customer-tab="reservations">PRENOTAZIONI</button>
+<button type="button" data-customer-tab="wallet">WALLET</button>
+<button type="button" data-customer-tab="rewards">PUNTI & PREMI</button>
+</div>
+<div class="customer-section" id="customerTabContent">
+<h3>I MIEI ORDINI</h3><p class="customer-empty">Qui troverai lo storico dei tuoi ordini Homelywood, i dettagli e lo stato di ciascun ordine. La connessione ai dati sarà attivata nella fase dedicata.</p>
+</div>
+<div class="customer-section"><h3>CONSENSI E PRIVACY</h3><p class="customer-empty">Potrai consultare le tue preferenze e gestire il consenso marketing. Le registrazioni dei consensi resteranno tracciabili.</p></div>
+</div>
+<p class="note" style="margin-top:16px">Area personale in anteprima. Saldo, punti, premi, ordini e prenotazioni saranno collegati ai rispettivi servizi quando verranno attivati.</p>
 <button class="primary" id="logoutBtn" type="button">ESCI DALL’ACCOUNT</button>
 </section>
 <p class="note">Homelywood ID · versione di test collegata esclusivamente all’ambiente staging.</p>
@@ -192,6 +234,9 @@ async function renderAccount(user){
   $("authPanel").classList.add("account-hidden");$("accountPanel").classList.remove("account-hidden");
   $("welcome").textContent="Ciao, "+(user.user_metadata?.first_name||"bentornato")+"!";
   $("accountEmail").textContent=user.email||"";
+  $("accountName").textContent=[user.user_metadata?.first_name,user.user_metadata?.last_name].filter(Boolean).join(" ")||"—";
+  $("accountPhone").textContent=user.user_metadata?.phone||"—";
+  $("accountLanguage").textContent=user.user_metadata?.preferred_language||"Italiano";
   const {data,error}=await supabase.from("homelywood_ids").select("public_code,status").eq("user_id",user.id).maybeSingle();
   if(error){$("publicCode").textContent="ID non disponibile";console.error(error);return}
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
@@ -260,6 +305,21 @@ $("newPasswordForm").onsubmit=async e=>{
   finally{busy(f,false)}
 };
 $("logoutBtn").onclick=async()=>{try{await ensureSupabase();await supabase.auth.signOut();$("accountPanel").classList.add("account-hidden");$("authPanel").classList.remove("account-hidden");showForm("loginForm")}catch(error){message("Non è stato possibile uscire dall’account.",true);console.error(error)}};
+
+document.querySelectorAll("[data-customer-tab]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-customer-tab]").forEach(item=>item.classList.toggle("active",item===button));
+    const content=$("customerTabContent"),tab=button.dataset.customerTab;
+    const views={
+      orders:["I MIEI ORDINI","Qui troverai lo storico dei tuoi ordini Homelywood, i dettagli, gli importi e lo stato di ciascun ordine."],
+      reservations:["LE MIE PRENOTAZIONI","Qui potrai consultare le prenotazioni, gli orari, il numero di ospiti e lo stato di conferma."],
+      wallet:["HOMELYWOOD WALLET","Qui vedrai il saldo disponibile, i movimenti, le ricariche e i pagamenti. Il Wallet sarà attivato con il relativo registro transazioni."],
+      rewards:["PUNTI & PREMI","Qui vedrai il saldo punti, i movimenti, i premi disponibili e quelli già riscattati."]
+    };
+    content.innerHTML="<h3>"+views[tab][0]+"</h3><p class='customer-empty'>"+views[tab][1]+" I dati saranno collegati quando verranno attivati i rispettivi servizi.</p>";
+  });
+});
+
 checkSession();
 </script>
 </body></html>
