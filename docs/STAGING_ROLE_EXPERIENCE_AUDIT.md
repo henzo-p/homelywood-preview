@@ -73,3 +73,14 @@ Al momento dell'audit, `profiles` contiene un solo profilo attivo con ruolo `cus
 - `customer_orders` non ha una colonna `customer_id` e non ha una policy SELECT per il cliente. È quindi un flusso ordini ospite/staff, non ancora un archivio ordini personale collegato a Homelywood ID. Non promettere al cliente uno storico personale finché non viene progettato e protetto questo collegamento.
 - Le policy attuali consentono INSERT anonimo/autenticato su `customer_orders`, `customer_order_items` e `reservations`; validare i payload lato funzione/server e non esporre letture pubbliche.
 - Il profilo staging presente è customer; non è stato creato o promosso alcun account staff/admin durante l'audit.
+
+
+## Implementazione iniziale su branch staging/role-experience-v1
+Completata il 2 dicembre 2026:
+- Creato il branch `staging/role-experience-v1` partendo da `menu-v14-preview`; nessun merge su main o sul branch v14.
+- Copiata `account.html` da `feature/homelywood-id-auth-v1`; la pagina utilizza il progetto `homelywood-staging`.
+- Aggiornato `index.html`: il menu e le prenotazioni puntano al progetto staging e il riquadro Homelywood ID apre `account.html`.
+- Aggiornato `staff.html`: la Kitchen Dashboard punta al progetto staging, non più a `homelywood-digital`.
+- Verifica contenuti post-commit: `index.html`, `account.html` e `staff.html` non contengono più il ref del progetto produzione; tutti puntano al ref staging.
+
+Non è ancora stato eseguito un test browser end-to-end né pubblicato un deploy Pages separato. La Kitchen Dashboard mantiene per ora il controllo ruoli kitchen/manager; non è ancora l'hub multi-ruolo definitivo.
