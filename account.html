@@ -98,10 +98,10 @@ async function renderAccount(user){
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
 }
 async function checkSession(){
+  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
   const {data:{session}}=await supabase.auth.getSession();
   if(session?.user){await renderAccount(session.user);return}
-  if(location.hash.includes("type=recovery"))showForm("newPasswordForm");
-  else showForm("loginForm");
+  showForm("loginForm");
 }
 $("loginTab").onclick=()=>showForm("loginForm");
 $("signupTab").onclick=()=>showForm("signupForm");
@@ -148,7 +148,7 @@ $("newPasswordForm").onsubmit=async e=>{
   finally{busy(f,false)}
 };
 $("logoutBtn").onclick=async()=>{await supabase.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user)await renderAccount(session.user)});
+supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
 checkSession();
 </script>
 </body></html>
