@@ -56,12 +56,12 @@ body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px 
 <button class="primary" type="submit">CREA IL MIO HOMELYWOOD ID</button>
 <p class="account-note">La data di nascita non è richiesta. L’ID viene assegnato automaticamente dopo la registrazione. Il consenso marketing non è necessario per creare l’account.</p>
 </form>
-<form id="resetForm" class="hidden">
+<form id="resetForm" class="account-hidden">
 <label for="resetEmail">Email del tuo account</label><input id="resetEmail" type="email" autocomplete="email" required>
 <button class="primary" type="submit">INVIA LINK DI RECUPERO</button>
 <button class="linkbtn" id="backLogin" type="button">Torna all’accesso</button>
 </form>
-<form id="newPasswordForm" class="hidden">
+<form id="newPasswordForm" class="account-hidden">
 <label for="newPassword">Nuova password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
 <button class="primary" type="submit">SALVA NUOVA PASSWORD</button>
 </form>
@@ -191,7 +191,7 @@ $("newPasswordForm").onsubmit=async e=>{
   catch(err){message("Non è stato possibile aggiornare la password. Richiedi un nuovo link di recupero.",true);console.error(err)}
   finally{busy(f,false)}
 };
-$("logoutBtn").onclick=async()=>{try{await ensureSupabase();await supabase.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")}catch(error){message("Non è stato possibile uscire dall’account.",true);console.error(error)}};
+$("logoutBtn").onclick=async()=>{try{await ensureSupabase();await supabase.auth.signOut();$("accountPanel").classList.add("account-hidden");$("authPanel").classList.remove("account-hidden");showForm("loginForm")}catch(error){message("Non è stato possibile uscire dall’account.",true);console.error(error)}};
 checkSession();
 </script>
 </body></html>
