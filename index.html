@@ -680,10 +680,10 @@ function add(k){
   cart[k].q++;
   rCart();
 }
-let activeCustomization=null,customizerSelected=new Set(),customizerQty=1;
+let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),customizerQty=1;
 function closeCustomizer(){
   const el=$("#customizer");if(!el)return;
-  el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;customizerSelected.clear();customizerQty=1;
+  el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;activeEditCartKey=null;customizerSelected.clear();customizerQty=1;
 }
 function customizationPrice(){
   if(!activeCustomization)return 0;
@@ -705,10 +705,16 @@ function renderCustomizer(){
   }).join("");
   $("#customizer-total").textContent=eu(Math.max(0,customizationPrice())*customizerQty);
 }
-function openCustomizer(key){
+function openCustomizer(key,editCartKey=null){
   const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
-  if(!(item[9]||[]).length){add(key+".0");return;}
-  activeCustomization=key;customizerSelected=new Set();customizerQty=1;
+  if(!(item[9]||[]).length){if(!editCartKey)add(key+".0");return;}
+  activeCustomization=key;activeEditCartKey=editCartKey;customizerSelected=new Set();customizerQty=1;
+  if(editCartKey&&cart[editCartKey]){
+    const existing=cart[editCartKey];
+    (existing.variationCodes||[]).forEach(code=>customizerSelected.add(Number(code)));
+    customizerQty=existing.q||1;
+  }
+  $("#customizer-add").textContent=editCartKey?"SALVA MODIFICHE":"AGGIUNGI AL CARRELLO";
   const el=$("#customizer");el.hidden=false;el.setAttribute("aria-hidden","false");renderCustomizer();
 }
 function addCustomizedToCart(){
@@ -719,14 +725,16 @@ function addCustomizedToCart(){
   const key=a+"."+b+"."+codes.join("-");
   const labels=selected.map(v=>v.label);
   const price=Math.max(0,customizationPrice());
-  cart[key]=cart[key]||{n:item[0],options:labels,p:price,q:0,productCode:item[8],variationCodes:codes};
-  cart[key].q+=customizerQty;
+  const quantity=activeEditCartKey&&cart[activeEditCartKey]?cart[activeEditCartKey].q:customizerQty;
+  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
+  if(!cart[key])cart[key]={n:item[0],options:labels,p:price,q:0,productCode:item[8],variationCodes:codes};
+  cart[key].options=labels;cart[key].p=price;cart[key].q+=quantity;
   rCart();closeCustomizer();
 }
 function rCart(){
   const e=Object.entries(cart),t=e.reduce((s,[,i])=>s+i.p*i.q,0),q=e.reduce((s,[,i])=>s+i.q,0);
   $("#cq").textContent=q;$("#cartb").hidden=!q;
-  $("#cl").innerHTML=e.length?e.map(([k,i])=>`<div class="cr"><div class="cr-info"><div class="cr-name">${esc(i.n)}</div>${i.options?.length?`<div class="cr-options">${i.options.map(esc).join(" · ")}</div>`:''}</div><div class="cr-qty"><button class="add s" data-dec="${k}" aria-label="Togli uno">−</button><span>${i.q}</span><button class="add s" data-inc="${k}" aria-label="Aggiungi uno">+</button></div><b class="cr-price">${eu(i.p*i.q)}</b></div>`).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
+  $("#cl").innerHTML=e.length?e.map(([k,i])=>`<div class="cr"><div class="cr-info"><div class="cr-name">${esc(i.n)}</div>${i.options?.length?`<div class="cr-options">${i.options.map(esc).join(" · ")}</div><button type="button" class="cr-edit" data-edit-cart="${k}" aria-label="Modifica aggiunte di ${esc(i.n)}">Modifica aggiunte</button>`:''}</div><div class="cr-qty"><button class="add s" data-dec="${k}" aria-label="Togli uno">−</button><span>${i.q}</span><button class="add s" data-inc="${k}" aria-label="Aggiungi uno">+</button></div><b class="cr-price">${eu(i.p*i.q)}</b></div>`).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
   $("#tot").textContent=eu(t);$("#ordf").hidden=!e.length;
 }
 const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
@@ -840,6 +848,7 @@ addEventListener("click",e=>{
   if(d.cat!==undefined){cat=+d.cat;qStr="";$("#msearch").value="";rMenu()}
   else if(d.lang){lang=d.lang;$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem('hw_lang',lang)}
   else if(d.customize){openCustomizer(d.customize)}
+  else if(d.editCart){const parts=d.editCart.split(".");openCustomizer(parts[0]+"."+parts[1],d.editCart)}
   else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code);renderCustomizer()}
   else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
   else if(d.addCustomized!==undefined){addCustomizedToCart()}
