@@ -85,30 +85,23 @@ const POLICY_VERSION = "v1.0-draft";
 let supabase = null;
 let supabaseInitPromise = null;
 async function loadSupabaseSdk(){
-  if(window.supabase?.createClient) return window.supabase;
-  const cdns=[
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-    "https://unpkg.com/@supabase/supabase-js@2"
+  // Import ESM: non dipende da window.supabase né da una build UMD globale.
+  const moduleUrls = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+    "https://esm.sh/@supabase/supabase-js@2"
   ];
-  const errors=[];
-  for(const src of cdns){
-    try{
-      await new Promise((resolve,reject)=>{
-        const script=document.createElement("script");
-        const timeout=setTimeout(()=>{script.remove();reject(new Error("Timeout caricamento CDN"))},12000);
-        script.src=src;
-        script.async=true;
-        script.onload=()=>{clearTimeout(timeout);window.supabase?.createClient?resolve():reject(new Error("SDK caricato senza createClient"))};
-        script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error("CDN non raggiungibile"))};
-        document.head.appendChild(script);
-      });
-      if(window.supabase?.createClient) return window.supabase;
-    }catch(error){
-      errors.push(src+" — "+error.message);
-      console.warn("Homelywood SDK CDN failure",src,error);
+  const errors = [];
+  for (const url of moduleUrls) {
+    try {
+      const sdk = await import(url);
+      if (typeof sdk.createClient === "function") return sdk;
+      throw new Error("Modulo caricato ma createClient non esportato");
+    } catch (error) {
+      errors.push(url + " — " + (error?.message || String(error)));
+      console.error("Homelywood SDK module failure", url, error);
     }
   }
-  throw new Error("Libreria Supabase non disponibile. Tentativi: "+errors.join(" | "));
+  throw new Error("Impossibile caricare il modulo Supabase. Tentativi: " + errors.join(" | "));
 }
 async function ensureSupabase(){
   if(supabase) return supabase;
