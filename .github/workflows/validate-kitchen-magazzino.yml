@@ -1,0 +1,29 @@
+name: Validate Kitchen Magazzino
+on:
+  pull_request:
+    branches: [menu-v14-preview]
+    paths:
+      - 'staff.html'
+      - '.github/workflows/validate-kitchen-magazzino.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          for (const file of ['index.html', 'staff.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            if (!scripts.length) throw new Error(file + ': no inline JavaScript found');
+            scripts.forEach((match, index) => new vm.Script(match[1], { filename: file + ':inline-' + (index + 1) }));
+            console.log(file + ': JavaScript syntax OK (' + scripts.length + ' block(s))');
+          }
+          NODE
