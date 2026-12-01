@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Homelywood ID · Account</title>
+
+<link rel="stylesheet" href="./assets/style.css">
+<style>
+body{padding-bottom:24px}.account-main{width:min(100% - 32px,620px);margin:34px auto 54px}
+.account-kicker{display:block;color:var(--go);font:700 12px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.account-title{font:400 clamp(36px,8vw,54px)/.98 "Bebas Neue",Impact,sans-serif;letter-spacing:.025em;margin:0 0 12px;color:var(--tx)}.account-title span{color:var(--go)}
+.account-intro{color:var(--mt);font-size:15px;line-height:1.55;margin:0 0 22px;max-width:570px}
+.account-panel{background:linear-gradient(145deg,#242424,#171717);border:1px solid var(--ln);border-radius:12px;padding:22px 20px;margin:18px 0;box-shadow:0 12px 32px #0006}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.account-tab{min-height:44px;background:transparent;color:var(--mt);border:1px solid var(--ln);border-radius:8px;font:400 19px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.04em;cursor:pointer}.account-tab.active{background:var(--go);border-color:var(--go);color:#111}
+.account-panel form label:not(.account-check){display:block;font:600 13px/1.3 Barlow,system-ui,sans-serif;color:var(--mt);margin:13px 0 6px}
+.account-panel input:not([type=checkbox]){width:100%;margin-top:5px;background:var(--cd);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:12px;font:16px Barlow,system-ui,sans-serif}
+.account-panel input:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 2px #f2a90022}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.account-check{display:flex;align-items:flex-start;gap:9px;color:var(--mt);font:400 12px/1.45 Barlow,system-ui,sans-serif;margin:15px 0}.account-check input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:var(--go)}
+.account-primary{width:100%;margin-top:14px}.account-link{display:inline-block;margin-top:12px;padding:0;border:0;background:none;color:var(--go);font:600 13px Barlow,system-ui,sans-serif;cursor:pointer}
+.account-message{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--go);border-left:3px solid var(--go);border-radius:0 8px 8px 0;background:#f2a90014;color:var(--tx);font-size:13px}.account-message.error{background:#ff7d9514;border-color:var(--dn);color:var(--tx)}
+.account-note{font-size:12px;line-height:1.5;color:var(--mt);margin-top:16px}
+.account-idbox{margin:20px 0;padding:22px 16px;text-align:center;background:linear-gradient(145deg,#3b2b0b,#1b1b1b 78%);border:1px solid #8a6100;border-radius:10px}
+.account-idcode{font:400 clamp(32px,8vw,46px)/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.08em;color:var(--go);margin:12px 0}
+.account-welcome{font:400 clamp(28px,6vw,36px)/1 "Bebas Neue",Impact,sans-serif;margin:14px 0;color:var(--tx)}
+.account-footer{text-align:center;color:#888;font-size:11px;padding:20px 16px 30px;border-top:1px solid var(--ln)}.account-hidden{display:none!important}
+@media(max-width:440px){.account-panel{padding:18px 15px}.account-grid{grid-template-columns:1fr}.account-main{margin-top:26px}}
+</style>
+</head>
+<body>
+<header class="hdr"><a class="hdr-brand" href="./index.html#home"><img class="lg" alt="Homelywood" src="./assets/logo-header.png"><div><div class="bb" style="font-size:22px;line-height:1">HOMELYWOOD</div><div class="hdr-tag">Pub &amp; Restaurant · Livigno</div></div></a><a class="home-text-link" href="./index.html#home">← TORNA AL MENÙ</a></header>
+<main class="account-main">
+<span class="account-kicker">YOUR HOMELYWOOD WORLD</span>
+<h1 class="account-title">IL TUO <span>HOMELYWOOD ID.</span></h1>
+<p class="account-intro">Un’identità personale, permanente e gratuita. Registrarsi è facoltativo: puoi continuare a consultare il menù, prenotare e ordinare anche senza account.</p>
+<div id="message" class="account-message" role="status" aria-live="polite"></div>
+<section class="account-panel" id="authPanel">
+<div class="account-tabs"><button class="account-tab active" id="loginTab" type="button">ACCEDI</button><button class="account-tab" id="signupTab" type="button">REGISTRATI</button></div>
+<form id="loginForm">
+<label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" required>
+<label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+<button class="btn account-primary" type="submit">ACCEDI</button>
+<button class="account-link" id="forgotBtn" type="button">Hai dimenticato la password?</button>
+</form>
+<form id="signupForm" class="account-hidden">
+<div class="account-grid"><div><label for="firstName">Nome</label><input id="firstName" autocomplete="given-name" required maxlength="80"></div><div><label for="lastName">Cognome</label><input id="lastName" autocomplete="family-name" required maxlength="80"></div></div>
+<label for="phone">Telefono (facoltativo)</label><input id="phone" type="tel" autocomplete="tel" maxlength="30">
+<label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" required>
+<label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label class="account-check"><input id="terms" type="checkbox" required><span>Accetto i <strong>Termini e condizioni</strong> (documento definitivo da pubblicare prima dell’apertura al pubblico).</span></label>
+<label class="check"><input id="privacy" type="checkbox" required><span>Dichiaro di aver letto l’<strong>Informativa privacy</strong> (documento definitivo da pubblicare prima dell’apertura al pubblico).</span></label>
+<label class="check"><input id="marketing" type="checkbox"><span>Acconsento a ricevere comunicazioni promozionali e novità Homelywood. Facoltativo, revocabile in qualsiasi momento.</span></label>
+<button class="primary" type="submit">CREA IL MIO HOMELYWOOD ID</button>
+<p class="account-note">La data di nascita non è richiesta. L’ID viene assegnato automaticamente dopo la registrazione. Il consenso marketing non è necessario per creare l’account.</p>
+</form>
+<form id="resetForm" class="hidden">
+<label for="resetEmail">Email del tuo account</label><input id="resetEmail" type="email" autocomplete="email" required>
+<button class="primary" type="submit">INVIA LINK DI RECUPERO</button>
+<button class="linkbtn" id="backLogin" type="button">Torna all’accesso</button>
+</form>
+<form id="newPasswordForm" class="hidden">
+<label for="newPassword">Nuova password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+<button class="primary" type="submit">SALVA NUOVA PASSWORD</button>
+</form>
+</section>
+<section class="account-panel account-hidden" id="accountPanel">
+<span class="account-kicker">AREA PERSONALE</span><h2 class="account-welcome" id="welcome">Bentornato</h2>
+<p class="intro">Il tuo account Homelywood è attivo.</p>
+<div class="account-idbox"><span class="account-kicker">IL TUO HOMELYWOOD ID</span><div class="account-idcode" id="publicCode">In caricamento…</div><p class="note">Codice personale permanente</p></div>
+<p id="accountEmail" class="note"></p>
+<button class="primary" id="logoutBtn" type="button">ESCI DALL’ACCOUNT</button>
+</section>
+<p class="note">Homelywood ID · versione di test collegata esclusivamente all’ambiente staging.</p>
+</main>
+<footer class="account-footer">HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
+<script>
+const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
+const POLICY_VERSION = "v1.0-draft";
+let supabase = null;
+let supabaseInitPromise = null;
+async function loadSupabaseSdk(){
+  // Import ESM: non dipende da window.supabase né da una build UMD globale.
+  const moduleUrls = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+    "https://esm.sh/@supabase/supabase-js@2"
+  ];
+  const errors = [];
+  for (const url of moduleUrls) {
+    try {
+      const sdk = await import(url);
+      if (typeof sdk.createClient === "function") return sdk;
+      throw new Error("Modulo caricato ma createClient non esportato");
+    } catch (error) {
+      errors.push(url + " — " + (error?.message || String(error)));
+      console.error("Homelywood SDK module failure", url, error);
+    }
+  }
+  throw new Error("Impossibile caricare il modulo Supabase. Tentativi: " + errors.join(" | "));
+}
+async function ensureSupabase(){
+  if(supabase) return supabase;
+  if(supabaseInitPromise) return supabaseInitPromise;
+  supabaseInitPromise=(async()=>{
+    const sdk=await loadSupabaseSdk();
+    supabase=sdk.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    supabase.auth.onAuthStateChange(async(event,session)=>{
+      if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery")) await renderAccount(session.user);
+    });
+    return supabase;
+  })().catch(error=>{supabaseInitPromise=null;throw error});
+  return supabaseInitPromise;
+}
+const $ = id => document.getElementById(id);
+const forms = ["loginForm","signupForm","resetForm","newPasswordForm"];
+function message(text,error=false){$("message").textContent=text;$("message").classList.toggle("error",error);$("message").style.display="block"}
+function clearMessage(){$("message").style.display="none"}
+function showForm(which){forms.forEach(id=>$(id).classList.toggle("account-hidden",id!==which));$("loginTab").classList.toggle("active",which==="loginForm");$("signupTab").classList.toggle("active",which==="signupForm");clearMessage()}
+function busy(form,on,text){const b=form.querySelector('button[type="submit"]');if(!b)return;b.disabled=on;if(on){b.dataset.label=b.textContent;b.textContent=text}else{b.textContent=b.dataset.label||b.textContent}}
+async function renderAccount(user){
+  $("authPanel").classList.add("account-hidden");$("accountPanel").classList.remove("account-hidden");
+  $("welcome").textContent="Ciao, "+(user.user_metadata?.first_name||"bentornato")+"!";
+  $("accountEmail").textContent=user.email||"";
+  const {data,error}=await supabase.from("homelywood_ids").select("public_code,status").eq("user_id",user.id).maybeSingle();
+  if(error){$("publicCode").textContent="ID non disponibile";console.error(error);return}
+  $("publicCode").textContent=data?.public_code||"In assegnazione…";
+}
+async function checkSession(){
+  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
+  try{
+    await ensureSupabase();
+    const {data:{session}}=await supabase.auth.getSession();
+    if(session?.user){await renderAccount(session.user);return}
+    showForm("loginForm");
+  }catch(error){
+    showForm("loginForm");
+    message("Servizio account in caricamento non riuscito. Controlla la connessione e ricarica la pagina.",true);
+    console.error(error);
+  }
+}
+$("loginTab").onclick=()=>showForm("loginForm");
+$("signupTab").onclick=()=>showForm("signupForm");
+$("forgotBtn").onclick=()=>showForm("resetForm");
+$("backLogin").onclick=()=>showForm("loginForm");
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"ACCESSO…");
+  try{await ensureSupabase();const {data,error}=await supabase.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await renderAccount(data.user)}
+  catch(err){message("Accesso non riuscito. Verifica email e password e riprova.",true);console.error(err)}
+  finally{busy(f,false)}
+};
+$("signupForm").onsubmit=async e=>{
+  e.preventDefault();clearMessage();const f=e.currentTarget;
+  if(!$("terms").checked||!$("privacy").checked){message("Per continuare devi accettare i termini e confermare di aver letto l’informativa.",true);return}
+  busy(f,true,"CREAZIONE ACCOUNT…");
+  try{
+    await ensureSupabase();
+    const first=$("firstName").value.trim(),last=$("lastName").value.trim();
+    const {data,error}=await supabase.auth.signUp({
+      email:$("signupEmail").value.trim(),
+      password:$("signupPassword").value,
+      options:{emailRedirectTo:location.origin+location.pathname+"?mode=login&verified=1",data:{
+        first_name:first,last_name:last,full_name:first+" "+last,phone:$("phone").value.trim()||null,
+        preferred_language:(navigator.language||"it").slice(0,2).match(/^(it|en|de)$/)?.[0]||"it",
+        terms_accepted:true,privacy_notice_acknowledged:true,marketing_accepted:$("marketing").checked,
+        policy_version:POLICY_VERSION
+      }}
+    });
+    if(error)throw error;
+    if(data.session?.user){await renderAccount(data.session.user);message("Account creato. Il tuo Homelywood ID è pronto.")}
+    else{showForm("loginForm");message("Registrazione ricevuta! Controlla la tua email e conferma l’indirizzo per attivare l’accesso.")}
+  }catch(err){
+    console.error("HOMELYWOOD SIGNUP ERROR",err);
+    const detail=[err?.message,err?.code?("codice "+err.code):"",err?.status?("HTTP "+err.status):""].filter(Boolean).join(" · ");
+    const known=err?.message==="User already registered"||err?.code==="user_already_exists";
+    message(known?"Esiste già un account con questa email. Prova ad accedere.":"Registrazione non riuscita"+(detail?". Dettaglio: "+detail:". Nessun dettaglio tecnico restituito dal servizio."),true);
+  }
+  finally{busy(f,false)}
+};
+$("resetForm").onsubmit=async e=>{
+  e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"INVIO…");
+  try{await ensureSupabase();const {error}=await supabase.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:location.origin+location.pathname+"?mode=reset"});if(error)throw error;message("Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password.")}
+  catch(err){message("Non è stato possibile inviare il link. Riprova più tardi.",true);console.error(err)}
+  finally{busy(f,false)}
+};
+$("newPasswordForm").onsubmit=async e=>{
+  e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"SALVATAGGIO…");
+  try{await ensureSupabase();const {error}=await supabase.auth.updateUser({password:$("newPassword").value});if(error)throw error;message("Password aggiornata. Ora puoi accedere.");history.replaceState(null,"",location.pathname);showForm("loginForm")}
+  catch(err){message("Non è stato possibile aggiornare la password. Richiedi un nuovo link di recupero.",true);console.error(err)}
+  finally{busy(f,false)}
+};
+$("logoutBtn").onclick=async()=>{try{await ensureSupabase();await supabase.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")}catch(error){message("Non è stato possibile uscire dall’account.",true);console.error(error)}};
+checkSession();
+</script>
+</body></html>
