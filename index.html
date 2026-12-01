@@ -717,16 +717,16 @@ function addCustomizedToCart(){
   const selected=(item[9]||[]).filter(v=>customizerSelected.has(v.code));
   const codes=selected.map(v=>v.code).sort((x,y)=>x-y);
   const key=a+"."+b+"."+codes.join("-");
-  const suffix=selected.length?" · "+selected.map(v=>v.label).join(", "):"";
-  const name=item[0]+suffix,price=Math.max(0,customizationPrice());
-  cart[key]=cart[key]||{n:name,p:price,q:0,productCode:item[8],variationCodes:codes};
+  const labels=selected.map(v=>v.label);
+  const price=Math.max(0,customizationPrice());
+  cart[key]=cart[key]||{n:item[0],options:labels,p:price,q:0,productCode:item[8],variationCodes:codes};
   cart[key].q+=customizerQty;
   rCart();closeCustomizer();
 }
 function rCart(){
   const e=Object.entries(cart),t=e.reduce((s,[,i])=>s+i.p*i.q,0),q=e.reduce((s,[,i])=>s+i.q,0);
   $("#cq").textContent=q;$("#cartb").hidden=!q;
-  $("#cl").innerHTML=e.length?e.map(([k,i])=>`<div class="cr"><span>${esc(i.n)}</span><span><button class="add s" data-dec="${k}" aria-label="Togli uno">−</button> ${i.q} <button class="add s" data-inc="${k}" aria-label="Aggiungi uno">+</button></span><b>${eu(i.p*i.q)}</b></div>`).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
+  $("#cl").innerHTML=e.length?e.map(([k,i])=>`<div class="cr"><div class="cr-info"><div class="cr-name">${esc(i.n)}</div>${i.options?.length?`<div class="cr-options">${i.options.map(esc).join(" · ")}</div>`:''}</div><div class="cr-qty"><button class="add s" data-dec="${k}" aria-label="Togli uno">−</button><span>${i.q}</span><button class="add s" data-inc="${k}" aria-label="Aggiungi uno">+</button></div><b class="cr-price">${eu(i.p*i.q)}</b></div>`).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
   $("#tot").textContent=eu(t);$("#ordf").hidden=!e.length;
 }
 const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
