@@ -123,3 +123,5 @@ nav.bt a.on{color:var(--go)}
   .home-tile strong{font-size:22px}
   .home-tile>span:not(.tile-kicker):not(.tile-arrow):not(.tile-soon){font-size:12px}
 }
+
+.variation-note{margin-top:7px;font-size:12px;line-height:1.55;color:var(--muted,#aaa)}.variation-title{font-weight:700;color:var(--go,#f2a900)}.variation-item{white-space:normal}
