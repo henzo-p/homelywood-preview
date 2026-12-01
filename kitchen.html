@@ -96,7 +96,6 @@ $("#logout").onclick=async()=>{await sb.auth.signOut();showLogin()};
 $("#refresh").onclick=loadOrders;
 $("#filters").onclick=e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;$("#filters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));render()};
 $("#orders").onclick=e=>{const b=e.target.closest("button[data-order]");if(b)changeStatus(b.dataset.order,b.dataset.status,b)};
-sb.auth.onAuthStateChange((_event,session)=>{if(session)checkStaff();else showLogin()});
 checkStaff();
 </script>
 </body></html>
