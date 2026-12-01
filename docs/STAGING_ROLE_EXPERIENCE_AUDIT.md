@@ -115,7 +115,7 @@ Interventi completati sul solo branch `staging/role-experience-v1` e sul solo pr
 
 ### Limiti ancora aperti
 
-- Non sono presenti account staging con ruolo `kitchen`, `waiter`, `cashier`, `manager` o `admin`; non è quindi possibile completare un test browser end-to-end con identità operative reali.
+- È presente un solo profilo staging: `role=customer`, `active=true`, `is_admin=true`. Non sono presenti profili con ruolo operativo `kitchen`, `waiter`, `cashier`, `manager` o `delivery`; non è quindi possibile completare un test end-to-end della cucina con un’identità operativa dedicata.
 - Non è stato eseguito un test browser automatizzato né pubblicato un deploy GitHub Pages separato per questo branch.
 - I warning Supabase preesistenti relativi a funzioni `SECURITY DEFINER` e policy permissive multiple restano da sottoporre a revisione dedicata; non sono stati modificati in questa attività.
 - Nessun merge, nessuna modifica a produzione, nessuna chiamata a Bacco, stampa o pagamento reale.
