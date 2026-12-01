@@ -4,6 +4,7 @@ on:
     branches: [menu-v14-preview]
     paths:
       - 'index.html'
+      - 'staff.html'
       - 'assets/style.css'
       - '.github/workflows/pages-v14-preview.yml'
   workflow_dispatch:
