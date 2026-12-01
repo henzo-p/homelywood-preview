@@ -75,6 +75,11 @@ footer{text-align:center;color:#7f8876;font-size:11px;padding:20px}
 <p id="accountEmail" class="note"></p>
 <button class="primary" id="logoutBtn" type="button">ESCI DALL’ACCOUNT</button>
 </section>
+<section class="panel hidden" id="staffPanel">
+<div class="kicker">AREA OPERATIVA</div><h2 id="staffWelcome">Accesso staff riconosciuto</h2>
+<p class="intro" id="staffMessage"></p>
+<button class="primary" id="staffLogoutBtn" type="button">ESCI DALL’ACCOUNT</button>
+</section>
 <p class="note">Homelywood ID · versione di test collegata esclusivamente all’ambiente staging.</p>
 </main>
 <footer>HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
@@ -90,6 +95,30 @@ function clearMessage(){$("message").style.display="none"}
 function showForm(which){forms.forEach(id=>$(id).classList.toggle("hidden",id!==which));$("loginTab").classList.toggle("active",which==="loginForm");$("signupTab").classList.toggle("active",which==="signupForm");clearMessage()}
 function busy(form,on,text){const b=form.querySelector('button[type="submit"]');if(!b)return;b.disabled=on;if(on){b.dataset.label=b.textContent;b.textContent=text}else{b.textContent=b.dataset.label||b.textContent}}
 async function renderAccount(user){
+  const {data:profile,error:profileError}=await supabase.from("profiles")
+    .select("role,active,is_manager,is_admin")
+    .eq("id",user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile||!profile.active)throw new Error("Account non attivo o profilo Homelywood non disponibile.");
+
+  if(profile.is_admin||profile.is_manager||profile.role==="manager"){
+    location.replace("./manager-preview.html");
+    return;
+  }
+  if(profile.role==="kitchen"){
+    location.replace("./staff.html");
+    return;
+  }
+  if(["waiter","cashier","delivery"].includes(profile.role)){
+    $("authPanel").classList.add("hidden");
+    $("accountPanel").classList.add("hidden");
+    $("staffPanel").classList.remove("hidden");
+    $("staffWelcome").textContent="Area "+profile.role.toUpperCase();
+    $("staffMessage").textContent="Profilo staff riconosciuto. L’accesso è attivo, ma la relativa dashboard operativa è ancora in fase di collegamento. Non utilizzare l’area cliente per le operazioni di servizio.";
+    return;
+  }
+
+  $("staffPanel").classList.add("hidden");
   $("authPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");
   $("welcome").textContent="Ciao, "+(user.user_metadata?.first_name||"bentornato")+"!";
   $("accountEmail").textContent=user.email||"";
@@ -148,6 +177,7 @@ $("newPasswordForm").onsubmit=async e=>{
   finally{busy(f,false)}
 };
 $("logoutBtn").onclick=async()=>{await supabase.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
+$("staffLogoutBtn").onclick=async()=>{await supabase.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
 supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
 checkSession();
 </script>
