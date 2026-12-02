@@ -192,9 +192,11 @@
     <div id="cl"></div>
     <div class="row"><div class="nm">TOTALE</div><div class="pr" id="tot"></div></div>
     <form id="ordf" hidden="">
-      <div class="seg">
-        <label><input type="radio" name="tp" value="Asporto" checked="">Asporto</label>
-        <label><input type="radio" name="tp" value="Consegna">Consegna a Livigno</label>
+      <div id="modeWarning" class="mode-warning" role="status" aria-live="polite" hidden></div>
+      <div class="seg order-mode">
+        <label><input type="radio" name="tp" value="Mangia qui" required>Mangia qui</label>
+        <label><input type="radio" name="tp" value="Asporto" required>Asporto</label>
+        <label><input type="radio" name="tp" value="Consegna" required>Delivery</label>
       </div>
       <label>Nome<input name="n" required="" autocomplete="name"></label>
       <label>Telefono<input name="t" type="tel" required="" autocomplete="tel"></label>
@@ -593,8 +595,8 @@ async function loadMenuFromSupabase(){
   const host=$('#mi');if(host)host.innerHTML='<p class="note">Caricamento menu aggiornato da Bacco…</p>';
   try{
     const results=await Promise.all([
-      supabaseClient.from('categories').select('id,name,sort_order,active,bacco_code,description_short').eq('active',true).order('sort_order'),
-      supabaseClient.from('products').select('id,category_id,name,description,price,available,sort_order,bacco_code,bacco_group_code').eq('available',true).order('sort_order'),
+      supabaseClient.from('categories').select('id,name,sort_order,active,bacco_code,description_short,dine_in_allowed,takeaway_allowed,delivery_allowed').eq('active',true).order('sort_order'),
+      supabaseClient.from('products').select('id,category_id,name,description,price,display_name,display_description,display_price,available,dine_in_override,takeaway_override,delivery_override,afterparty_eligible,sort_order,bacco_code,bacco_group_code').eq('available',true).order('sort_order'),
       supabaseClient.from('variations').select('bacco_code,description1,description2,short_description,price,gr_app,mod_prz,mod_prz_base,use_mod_prz_variation,use_dominant_variation,use_price_balancing'),
       supabaseClient.from('bacco_product_variations').select('product_code,variation_code'),
       supabaseClient.from('bacco_group_variations').select('group_code,variation_code')
@@ -623,8 +625,16 @@ async function loadMenuFromSupabase(){
       inherited.forEach(code=>codes.add(Number(code)));
       if(groupCode===2300&&!DOUBLE_BURGER_PRODUCTS.has(productCode))codes.delete(3521);
       const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
-      const name=String(p.name||'').trim(),description=String(p.description||'').trim();
-      bucket.i.push([name,name,description,description,Number(p.price)||0,'',[], '',productCode,mods]);
+      const name=String(p.display_name||p.name||'').trim();
+      const description=String(p.display_description||p.description||'').trim();
+      const menuItem=[name,name,description,description,Number(p.display_price===null||p.display_price===undefined?p.price:p.display_price)||0,'',[], '',productCode,mods];
+      menuItem.productId=p.id;
+      menuItem.availability={
+        dine_in:p.dine_in_override===null||p.dine_in_override===undefined?!!source.dine_in_allowed:!!p.dine_in_override,
+        takeaway:p.takeaway_override===null||p.takeaway_override===undefined?!!source.takeaway_allowed:!!p.takeaway_override,
+        delivery:p.delivery_override===null||p.delivery_override===undefined?!!source.delivery_allowed:!!p.delivery_override
+      };
+      bucket.i.push(menuItem);
     });
     const visible=new Map([...grouped.entries()].filter(entry=>entry[1].i.length));
     M.splice(0,M.length,...CATEGORY_ORDER.map(code=>visible.get(code)).filter(Boolean));
@@ -679,7 +689,7 @@ function rMenu(){
 
 function add(k){
   const[a,b,c]=k.split(".").map(Number),x=M[a].i[b],v=Array.isArray(x[4])?x[4][c]:["",x[4]];
-  cart[k]=cart[k]||{n:x[0]+(v[0]?" ("+v[0]+")":""),p:v[1],q:0,productCode:x[8]||null,options:[],selectedOptions:[],variationCodes:[]};
+  cart[k]=cart[k]||{n:x[0]+(v[0]?" ("+v[0]+")":""),p:v[1],q:0,productCode:x[8]||null,productId:x.productId||null,availability:x.availability||{dine_in:true,takeaway:true,delivery:true},options:[],selectedOptions:[],variationCodes:[]};
   cart[k].q++;
   rCart();
 }
@@ -731,15 +741,35 @@ function addCustomizedToCart(){
   const price=Math.max(0,customizationPrice());
   const quantity=activeEditCartKey&&cart[activeEditCartKey]?cart[activeEditCartKey].q:customizerQty;
   if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
-  if(!cart[key])cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:0,productCode:item[8],variationCodes:codes};
+  if(!cart[key])cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:0,productCode:item[8],productId:item.productId||null,availability:item.availability||{dine_in:true,takeaway:true,delivery:true},variationCodes:codes};
   cart[key].options=labels;cart[key].selectedOptions=selectedOptions;cart[key].p=price;cart[key].q+=quantity;
   rCart();closeCustomizer();
+}
+function selectedOrderMode(){
+  const selected=$('#ordf input[name="tp"]:checked');
+  return selected?.value==="Mangia qui"?"dine_in":selected?.value==="Consegna"?"delivery":selected?.value==="Asporto"?"takeaway":null;
+}
+function isAvailableForMode(item,mode){return !!mode&&item.availability?.[mode]===true;}
+function unavailableCartItems(mode){return Object.entries(cart).filter(([,item])=>!isAvailableForMode(item,mode));}
+function renderModeValidation(){
+  const warning=$('#modeWarning'),submit=$('#ordf button[type="submit"]'),mode=selectedOrderMode();
+  if(!warning||!submit)return;
+  const unavailable=mode?unavailableCartItems(mode):[];
+  if(!mode){
+    warning.hidden=false;
+    warning.innerHTML='<strong>Scegli come vuoi ricevere il tuo ordine.</strong><p>Verificheremo la disponibilità degli articoli per la modalità selezionata.</p>';
+  }else if(unavailable.length){
+    warning.hidden=false;
+    warning.innerHTML='<strong>Alcuni prodotti non sono disponibili per questa modalità.</strong><p>Aggiungi un prodotto alternativo dal menù e rimuovi gli articoli incompatibili, oppure scegli un’altra modalità.</p><ul>'+unavailable.map(([key,item])=>'<li><span>'+esc(item.n)+'</span><button type="button" class="mode-remove" data-remove-cart-item="'+esc(key)+'">Rimuovi</button></li>').join('')+'</ul><div class="mode-warning-actions"><button type="button" class="btn l" data-replace-unavailable>AGGIUNGI UN PRODOTTO</button><button type="button" class="btn l" data-change-order-mode>CAMBIA MODALITÀ</button></div>';
+  }else{warning.hidden=true;warning.innerHTML='';}
+  submit.disabled=!mode||unavailable.length>0;
+  submit.textContent=submit.disabled?"RISOLVI LA DISPONIBILITÀ":"CONFERMA ORDINE";
 }
 function rCart(){
   const e=Object.entries(cart),t=e.reduce((s,[,i])=>s+i.p*i.q,0),q=e.reduce((s,[,i])=>s+i.q,0);
   $("#cq").textContent=q;$("#cartb").hidden=!q;
   $("#cl").innerHTML=e.length?e.map(([k,i])=>`<div class="cr"><div class="cr-info"><div class="cr-name">${esc(i.n)}</div>${i.options?.length?`<div class="cr-options">${i.options.map(esc).join(" · ")}</div><button type="button" class="cr-edit" data-edit-cart="${k}" aria-label="Modifica aggiunte di ${esc(i.n)}">Modifica aggiunte</button>`:''}</div><div class="cr-qty"><button class="add s" data-dec="${k}" aria-label="Togli uno">−</button><span>${i.q}</span><button class="add s" data-inc="${k}" aria-label="Aggiungi uno">+</button></div><b class="cr-price">${eu(i.p*i.q)}</b></div>`).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
-  $("#tot").textContent=eu(t);$("#ordf").hidden=!e.length;
+  $("#tot").textContent=eu(t);$("#ordf").hidden=!e.length;renderModeValidation();
 }
 const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
 
@@ -823,7 +853,7 @@ $("#ordf").onsubmit=async e=>{
   const submit=form.querySelector('button[type="submit"]');
   submit.disabled=true;submit.textContent="INVIO IN CORSO…";
   try{
-    const orderType=f.tp==="Consegna"?"delivery":"takeaway";
+    const orderType=f.tp==="Consegna"?"delivery":f.tp==="Mangia qui"?"dine_in":"takeaway";
     const {error:orderError}=await supabaseClient.from("customer_orders").insert({
       id:orderId,order_code:c,order_type:orderType,requested_time:f.h,
       customer_name:f.n.trim(),phone:f.t.trim(),
@@ -832,6 +862,8 @@ $("#ordf").onsubmit=async e=>{
       payment_status:"unpaid",order_status:"pending",total:Number(total.toFixed(2))
     });
     if(orderError)throw orderError;
+    const incompatible=entries.filter(([,item])=>item.availability?.[orderType]!==true);
+    if(incompatible.length)throw new Error("Alcuni prodotti non sono disponibili nella modalità selezionata. Aggiorna il carrello.");
     const items=entries.map(([,item])=>({
       order_id:orderId,
       bacco_product_code:item.productCode||null,
@@ -856,6 +888,9 @@ $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
 addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
   if(d.cat!==undefined){cat=+d.cat;qStr="";$("#msearch").value="";rMenu()}
+  else if(d.removeCartItem){delete cart[d.removeCartItem];rCart()}
+  else if(d.replaceUnavailable!==undefined){op(0);location.hash="#menu"}
+  else if(d.changeOrderMode!==undefined){document.querySelector('.order-mode')?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('.order-mode')?.classList.add("mode-attention");setTimeout(()=>document.querySelector('.order-mode')?.classList.remove("mode-attention"),900)}
   else if(d.lang){lang=d.lang;$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem('hw_lang',lang)}
   else if(d.customize){openCustomizer(d.customize)}
   else if(d.editCart){const parts=d.editCart.split(".");openCustomizer(parts[0]+"."+parts[1],d.editCart)}
@@ -869,6 +904,7 @@ addEventListener("click",e=>{
   else if(t.id=="cartb")op(1);else if(t.id=="dc")op(0);else if(t.id=="customizer-add")addCustomizedToCart();else if(d.customizerClose!==undefined)closeCustomizer();
   else if(t.id=="sim"){const f=bs.filter(b=>!b.cu&&fav.has(b.n)),a=f.length?f:bs.filter(b=>!b.cu);if(a.length)crash(a[Math.floor(Math.random()*a.length)]);rB()}
 });
+addEventListener("change",e=>{if(e.target.matches('#ordf input[name="tp"]'))rCart()});
 addEventListener("keydown",e=>{if(e.key=="Escape"){closeCustomizer();op(0)}});
 const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
