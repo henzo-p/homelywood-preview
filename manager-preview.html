@@ -97,6 +97,13 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 const SUPABASE_URL="https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 let sb=null, customers=[], staff=[];
+function auditDeviceInfo(){
+ const ua=navigator.userAgent||"";
+ return {device:/iPhone|iPad|iPod|Android/.test(ua)?"Mobile":/Macintosh|Windows|Linux/.test(ua)?"Desktop":"Dispositivo",
+ browser:/Edg\\//.test(ua)?"Edge":/Chrome\\//.test(ua)?"Chrome":/Firefox\\//.test(ua)?"Firefox":/Safari\\//.test(ua)?"Safari":"Browser",
+ os:/iPhone|iPad|iPod/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS/.test(ua)?"macOS":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"Non rilevato",
+ user_agent:ua.slice(0,350)};
+}
 const $=id=>document.getElementById(id);
 function showMessage(text,error=false){$("mgrMessage").textContent=text;$("mgrMessage").classList.toggle("error",error);$("mgrMessage").style.display="block"}
 function clearMessage(){$("mgrMessage").style.display="none"}
@@ -117,6 +124,7 @@ async function loadDashboard(user){
  ]);
  if(mErr||!manager)throw new Error("Il tuo account non è autorizzato alla Dashboard Manager.");
  const isAdmin=!aErr&&!!admin;
+ try{await sb.rpc("record_staff_activity",{p_action:"admin_console_access",p_area_key:"management",p_description:"Accesso alla Control Room",p_device_info:auditDeviceInfo()})}catch(auditError){console.warn("Audit non disponibile",auditError)}
  $("signedInAs").textContent="Sessione: "+(user.email||"utente")+" · "+(isAdmin?"ADMIN":"MANAGER");
  $("staffTab").classList.toggle("mgr-hidden",!isAdmin);
  const {data,error}=await sb.rpc("manager_list_customers");
