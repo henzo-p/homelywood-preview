@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11130f"><title>Homelywood · Selettore aree</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#11130f;--panel:#1b2019;--line:#394235;--text:#f4f2e9;--muted:#a9b09f;--lime:#a5e65a;--amber:#f2c56b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273020 0,#11130f 55%);color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+.wrap{width:min(1040px,calc(100% - 32px));margin:28px auto 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-weight:900;letter-spacing:.1em;color:var(--lime)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}.kicker{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:.18em;margin-top:28px}h1{font-size:clamp(34px,7vw,54px);line-height:1;margin:8px 0 12px}.intro{color:var(--muted);max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px}.area{background:linear-gradient(145deg,#242b21,#171a15);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;min-height:190px}.area h2{margin:0 0 8px;font-size:21px}.area p{color:var(--muted);font-size:13px;margin:0 0 18px;flex:1}.area a,.area button{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;background:var(--lime);color:#182012;border:0;border-radius:8px;padding:11px 14px;font-weight:900}.area.locked{opacity:.55}.area.locked button{background:#343b30;color:#a9b09f}.area .status{font-size:10px;color:var(--lime);letter-spacing:.1em;font-weight:800;margin-bottom:10px}.area.locked .status{color:var(--amber)}.msg{margin-top:20px;padding:12px;border:1px solid var(--line);border-radius:9px;color:var(--muted)}.top button{background:none;border:1px solid var(--line);color:var(--lime);border-radius:8px;padding:9px 13px}.hidden{display:none!important}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand">HOMELYWOOD<small>THE MOUNTAIN STAGE · STAFF WORKSPACE</small></div><button id="logout" type="button">ESCI</button></header>
+<div class="kicker">AREA OPERATIVA</div><h1>SCEGLI IL TUO <span style="color:var(--lime)">WORKSPACE.</span></h1><p class="intro" id="welcome">Verifica delle autorizzazioni in corso…</p>
+<section class="grid" id="areas"></section><div id="message" class="msg hidden" role="status"></div>
+</main><script>
+const URL="https://osilbdyogneeeaeaudns.supabase.co",KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg",db=window.supabase.createClient(URL,KEY);
+const AREA={management:["MANAGEMENT","Control Room, staff e configurazione.","./manager-preview.html"],kitchen:["KITCHEN","Comande, preparazione e stato degli ordini.","./staff.html"],cash:["CASSA","Pagamenti, rimborsi e chiusura cassa.",null],waiter:["SALA","Tavoli, ordini e servizio.",null],delivery:["DELIVERY","Consegne e aggiornamento delle spedizioni.",null],community:["COMMUNITY","Clienti, profili e iniziative Homelywood.",null]};
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showError(t){$("message").textContent=t;$("message").classList.remove("hidden")}
+async function init(){
+ const {data:{session}}=await db.auth.getSession();if(!session?.user){location.replace("./account.html");return}
+ const {data:p,error}=await db.from("profiles").select("role,active,is_admin,is_manager").eq("id",session.user.id).maybeSingle();
+ if(error||!p||!p.active){showError("Profilo non attivo o non disponibile. Contatta un Admin.");return}
+ const isPrivileged=p.is_admin||p.is_manager||p.role==="manager";
+ $("welcome").textContent="Accesso: "+(session.user.email||"utente")+" · "+(isPrivileged?"ADMIN / MANAGER":String(p.role||"STAFF").toUpperCase())+". Sono mostrate le aree per cui il tuo account risulta autorizzato.";
+ const results=await Promise.all(Object.keys(AREA).map(async key=>{
+   const {data,error}=await db.rpc("staff_has_area_access",{p_area_key:key});
+   return {key,allowed:!error&&!!data};
+ }));
+ const allowed=new Set(results.filter(x=>x.allowed).map(x=>x.key));
+ $("areas").innerHTML=Object.entries(AREA).map(([key,v])=>{
+  const yes=allowed.has(key),url=v[2];
+  const action=yes&&url?'<a href="'+url+'">APRI AREA →</a>':yes?'<button type="button" disabled>WORKSPACE IN SVILUPPO</button>':'<button type="button" disabled>ACCESSO NON AUTORIZZATO</button>';
+  return '<article class="area '+(yes?"":"locked")+'"><div class="status">'+(yes?(url?"ACCESSO ABILITATO":"ABILITATA · IN SVILUPPO"):"AREA NON ABILITATA")+'</div><h2>'+esc(v[0])+'</h2><p>'+esc(v[1])+'</p>'+action+'</article>';
+ }).join("");
+ if(!results.some(x=>x.allowed))showError("Nessuna area operativa abilitata. Contatta un Admin.");
+}
+$("logout").onclick=async()=>{await db.auth.signOut();location.replace("./account.html")};
+init().catch(e=>{console.error(e);showError("Non è stato possibile caricare le autorizzazioni. Riprova.")});
+</script></body></html>
