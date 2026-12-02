@@ -1,45 +1,116 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11130f"><title>Homelywood · Selettore aree</title>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11130f">
+<title>Homelywood · Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#11130f;--panel:#1b2019;--line:#394235;--text:#f4f2e9;--muted:#a9b09f;--lime:#a5e65a;--amber:#f2c56b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#273020 0,#11130f 55%);color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
-.wrap{width:min(1040px,calc(100% - 32px));margin:28px auto 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-weight:900;letter-spacing:.1em;color:var(--lime)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}.kicker{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:.18em;margin-top:28px}h1{font-size:clamp(34px,7vw,54px);line-height:1;margin:8px 0 12px}.intro{color:var(--muted);max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px}.area{background:linear-gradient(145deg,#242b21,#171a15);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;min-height:190px}.area h2{margin:0 0 8px;font-size:21px}.area p{color:var(--muted);font-size:13px;margin:0 0 18px;flex:1}.area a,.area button{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;background:var(--lime);color:#182012;border:0;border-radius:8px;padding:11px 14px;font-weight:900}.area.locked{opacity:.55}.area.locked button{background:#343b30;color:#a9b09f}.area-ops{display:grid;gap:5px;margin:0 0 16px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:11px}.area-ops b{color:var(--muted);font-size:9px;letter-spacing:.1em;margin-bottom:3px}.op-yes{color:var(--lime)}.op-no{color:var(--muted);opacity:.65}.area .status{font-size:10px;color:var(--lime);letter-spacing:.1em;font-weight:800;margin-bottom:10px}.area.locked .status{color:var(--amber)}.msg{margin-top:20px;padding:12px;border:1px solid var(--line);border-radius:9px;color:var(--muted)}.top button,.top a{background:none;border:1px solid var(--line);color:var(--lime);border-radius:8px;padding:9px 13px;text-decoration:none;font:inherit}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
-</style></head><body><main class="wrap">
-<header class="top"><a class="brand" href="./index.html" style="text-decoration:none">HOMELYWOOD<small>THE MOUNTAIN STAGE · STAFF WORKSPACE</small></a><div class="top-actions"><a href="./index.html#home">SITO</a><a href="./account.html">ACCOUNT</a><button id="logout" type="button">ESCI</button></div></header>
-<div class="kicker">AREA OPERATIVA · NAVIGAZIONE</div><h1>SCEGLI IL TUO <span style="color:var(--lime)">WORKSPACE.</span></h1><p class="intro" id="welcome">Verifica delle autorizzazioni in corso…</p>
-<section class="grid" id="areas"></section><div id="message" class="msg hidden" role="status"></div>
-</main><script>
-const URL="https://osilbdyogneeeaeaudns.supabase.co",KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg",db=window.supabase.createClient(URL,KEY);
-const AREA={management:["MANAGEMENT","Control Room, staff e configurazione.","./manager-preview.html"],kitchen:["KITCHEN","Comande, preparazione e stato degli ordini.","./staff.html"],cash:["CASSA","Pagamenti, rimborsi e chiusura cassa.",null],waiter:["SALA","Tavoli, ordini e servizio.",null],delivery:["DELIVERY","Consegne e aggiornamento delle spedizioni.",null],community:["COMMUNITY","Clienti, profili e iniziative Homelywood.",null]};
-const OPERATIONS={management:[["view_dashboard","Dashboard"],["manage_staff","Gestione staff"],["manage_settings","Impostazioni"],["view_reports","Report"]],kitchen:[["view_orders","Visualizza comande"],["acknowledge_orders","Prendi in carico"],["update_order_status","Aggiorna stato"],["manage_stock","Magazzino"]],cash:[["view_orders","Visualizza ordini"],["register_payment","Registra pagamenti"],["issue_refund","Rimborsi"],["close_cash","Chiusura cassa"]],waiter:[["view_tables","Visualizza tavoli"],["create_order","Crea ordini"],["edit_order","Modifica ordini"],["cancel_order","Annulla ordini"],["manage_reservations","Prenotazioni"]],delivery:[["view_deliveries","Visualizza consegne"],["assign_delivery","Assegna consegne"],["update_delivery_status","Aggiorna consegne"]],community:[["view_customers","Visualizza clienti"],["manage_customer_profiles","Gestisci profili"],["manage_promotions","Promozioni"]]};
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#293322 0,#11130f 58%);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1040px,calc(100% - 32px));margin:24px auto 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:4px 0 18px}
+.brand{color:var(--lime);font-weight:950;letter-spacing:.12em;text-decoration:none}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.actions a,.actions button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 13px;text-decoration:none;font:inherit;cursor:pointer}
+.actions a:hover,.actions button:hover{border-color:var(--lime);color:var(--lime)}
+.kicker{color:var(--lime);font-size:11px;font-weight:850;letter-spacing:.18em;margin-top:34px}
+h1{font-size:clamp(34px,7vw,58px);line-height:.98;letter-spacing:-.04em;margin:10px 0 14px}
+h1 span{color:var(--lime)}
+.intro{color:var(--muted);max-width:660px;margin:0}
+.account{margin-top:14px;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px;margin-top:30px}
+.area{position:relative;display:flex;flex-direction:column;min-height:190px;padding:22px;background:linear-gradient(145deg,#252d21,#171a15);border:1px solid #48533f;border-radius:14px;overflow:hidden}
+.area:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--lime)}
+.area h2{margin:0 0 8px;font-size:23px;letter-spacing:.01em}
+.area p{color:var(--muted);font-size:13px;margin:0 0 22px;flex:1}
+.tag{color:var(--lime);font-size:10px;font-weight:900;letter-spacing:.14em;margin-bottom:12px}
+.area a,.area .pending{display:flex;justify-content:center;align-items:center;min-height:44px;padding:11px 14px;border-radius:8px;text-align:center;font-size:12px;font-weight:950;letter-spacing:.06em}
+.area a{background:var(--lime);color:#182012;text-decoration:none}
+.area a:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.area .pending{border:1px solid var(--line);color:var(--amber);background:#24271f}
+.empty,.msg{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:#171a15}
+.hidden{display:none!important}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:#77806e;font-size:11px}
+@media(max-width:560px){.wrap{width:min(100% - 24px,520px);margin-top:14px}.top{align-items:flex-start}.actions{width:100%}.actions a,.actions button{flex:1;text-align:center}.kicker{margin-top:28px}.grid{grid-template-columns:1fr;gap:11px}.area{min-height:168px;padding:19px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+<a class="brand" href="./index.html">HOMELYWOOD<small>THE MOUNTAIN STAGE · STAFF</small></a>
+<nav class="actions" aria-label="Navigazione account">
+<a href="./index.html#home">SITO</a>
+<a href="./account.html">ACCOUNT</a>
+<button id="logout" type="button">ESCI</button>
+</nav>
+</header>
+
+<div class="kicker">ACCESSO PERSONALE · AREE DISPONIBILI</div>
+<h1>IL TUO <span>WORKSPACE.</span></h1>
+<p class="intro">Seleziona l'ambiente operativo che ti è stato assegnato. Le aree visualizzate dipendono dal tuo account e dalle autorizzazioni attive.</p>
+<p class="account" id="accountLabel">Verifica account e autorizzazioni…</p>
+
+<section class="grid" id="areas" aria-live="polite"></section>
+<div id="message" class="msg hidden" role="status"></div>
+<footer>HOMELYWOOD DIGITAL · ACCESSO RISERVATO AL PERSONALE</footer>
+</main>
+
+<script>
+const SUPABASE_URL="https://osilbdyogneeeaeaudns.supabase.co";
+const SUPABASE_KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const AREAS={
+ management:{title:"MANAGEMENT",description:"Controllo operativo, gestione del personale e strumenti manageriali.",href:"./manager-preview.html",ready:true},
+ kitchen:{title:"CUCINA",description:"Comande, preparazione e avanzamento degli ordini.",href:"./staff.html",ready:true},
+ cash:{title:"CASSA",description:"Ordini, pagamenti, rimborsi e chiusura cassa.",href:null,ready:false},
+ waiter:{title:"SALA",description:"Tavoli, servizio, ordini e prenotazioni.",href:null,ready:false},
+ delivery:{title:"DELIVERY",description:"Consegne assegnate, percorsi e aggiornamento delle tappe.",href:null,ready:false},
+ community:{title:"COMMUNITY",description:"Clienti, profili e iniziative Homelywood.",href:null,ready:false}
+};
 const $=id=>document.getElementById(id);
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function showError(t){$("message").textContent=t;$("message").classList.remove("hidden")}
-async function init(){
- const {data:{session}}=await db.auth.getSession();if(!session?.user){location.replace("./account.html");return}
- const {data:p,error}=await db.from("profiles").select("role,active,is_admin,is_manager").eq("id",session.user.id).maybeSingle();
- if(error||!p||!p.active){showError("Profilo non attivo o non disponibile. Contatta un Admin.");return}
- const isPrivileged=p.is_admin||p.is_manager||p.role==="manager";
- $("welcome").textContent="Accesso: "+(session.user.email||"utente")+" · "+(isPrivileged?"ADMIN / MANAGER":String(p.role||"STAFF").toUpperCase())+". Sono mostrate le aree per cui il tuo account risulta autorizzato.";
- const results=await Promise.all(Object.keys(AREA).map(async key=>{
-   const {data,error}=await db.rpc("staff_has_area_access",{p_area_key:key});
-   const allowed=!error&&!!data;
-   const operations=allowed?await Promise.all((OPERATIONS[key]||[]).map(async ([op,label])=>{
-     const check=await db.rpc("staff_has_operation_access",{p_area_key:key,p_operation_key:op});
-     return {label,allowed:!check.error&&!!check.data};
-   })): [];
-   return {key,allowed,operations};
- }));
- const allowed=new Set(results.filter(x=>x.allowed).map(x=>x.key));
- $("areas").innerHTML=Object.entries(AREA).map(([key,v])=>{
-  const yes=allowed.has(key),url=v[2],detail=results.find(x=>x.key===key);
-  const ops=yes?'<div class="area-ops"><b>OPERAZIONI AUTORIZZATE</b>'+detail.operations.map(o=>'<span class="'+(o.allowed?'op-yes':'op-no')+'">'+(o.allowed?'✓ ':'– ')+esc(o.label)+'</span>').join('')+'</div>':'';
-  const action=yes&&url?'<a href="'+url+'">APRI AREA →</a>':yes?'<span class="status">MODULO NON ANCORA DISPONIBILE</span>':'<span class="status">ACCESSO NON AUTORIZZATO</span>';
-  return '<article class="area '+(yes?"":"locked")+'"><div class="status">'+(yes?(url?"ACCESSO ABILITATO":"ABILITATA · IN SVILUPPO"):"AREA NON ABILITATA")+'</div><h2>'+esc(v[0])+'</h2><p>'+esc(v[1])+'</p>'+ops+action+'</article>';
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function showMessage(message){$("message").textContent=message;$("message").classList.remove("hidden");}
+function renderAreas(keys){
+ const host=$("areas");
+ if(!keys.length){host.innerHTML='<div class="empty">Al momento il tuo account non ha aree operative abilitate. Contatta un responsabile per verificare i permessi.</div>';return;}
+ host.innerHTML=keys.map(key=>{
+  const area=AREAS[key];
+  const action=area.ready
+   ?'<a href="'+area.href+'">ENTRA NELL’AREA <span aria-hidden="true">→</span></a>'
+   :'<div class="pending">AREA ABILITATA · MODULO IN PREPARAZIONE</div>';
+  return '<article class="area"><div class="tag">AREA AUTORIZZATA</div><h2>'+escapeHtml(area.title)+'</h2><p>'+escapeHtml(area.description)+'</p>'+action+'</article>';
  }).join("");
- if(!results.some(x=>x.allowed))showError("Nessuna area operativa abilitata. Contatta un Admin.");
 }
-$("logout").onclick=async()=>{await db.auth.signOut();location.replace("./account.html")};
-init().catch(e=>{console.error(e);showError("Non è stato possibile caricare le autorizzazioni. Riprova.")});
-</script></body></html>
+async function init(){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session?.user){location.replace("./account.html");return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,active,is_admin,is_manager").eq("id",session.user.id).maybeSingle();
+ if(profileError)throw profileError;
+ if(!profile||profile.active!==true){showMessage("Profilo non attivo o non disponibile. Contatta un Admin.");return;}
+ $("accountLabel").textContent=(session.user.email||"Account staff")+" · "+String(profile.role||"STAFF").toUpperCase();
+ const checks=await Promise.all(Object.keys(AREAS).map(async key=>{
+  const {data,error}=await db.rpc("staff_has_area_access",{p_area_key:key});
+  if(error)throw error;
+  return data===true?key:null;
+ }));
+ renderAreas(checks.filter(Boolean));
+}
+$("logout").addEventListener("click",async()=>{
+ $("logout").disabled=true;
+ const {error}=await db.auth.signOut();
+ if(error){$("logout").disabled=false;showMessage("Logout non riuscito. Riprova.");return;}
+ location.replace("./account.html");
+});
+init().catch(error=>{
+ console.error("Workspace authorization error:",error);
+ $("areas").innerHTML="";
+ showMessage("Non è stato possibile verificare le autorizzazioni. Ricarica la pagina o contatta un Admin. Nessuna area è stata aperta.");
+});
+</script>
+</body>
+</html>
