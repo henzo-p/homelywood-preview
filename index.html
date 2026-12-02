@@ -884,33 +884,38 @@ $("#ordf").onsubmit=async e=>{
   submit.disabled=true;submit.textContent="INVIO IN CORSO…";
   try{
     const orderType=f.tp==="Consegna"?"delivery":f.tp==="Mangia qui"?"dine_in":"takeaway";
-    const {error:orderError}=await supabaseClient.from("customer_orders").insert({
-      id:orderId,order_code:c,order_type:orderType,requested_time:f.h,
-      customer_name:f.n.trim(),phone:f.t.trim(),
+    const incompatible=entries.filter(([,item])=>item.published===false||item.availability?.[orderType]!==true);
+    if(incompatible.length)throw new Error("Alcuni prodotti non sono disponibili nella modalità selezionata. Aggiorna il carrello.");
+    const orderPayload={
+      id:orderId,idempotency_key:orderId,order_code:c,order_type:orderType,
+      requested_time:f.h,customer_name:f.n.trim(),phone:f.t.trim(),
       delivery_address:orderType==="delivery"?f.a.trim():null,
       notes:f.o||null,payment_method:"Pagamento al ritiro o alla consegna",
-      payment_status:"unpaid",order_status:"pending",total:Number(total.toFixed(2))
-    });
-    if(orderError)throw orderError;
-    const incompatible=entries.filter(([,item])=>item.availability?.[orderType]!==true);
-    if(incompatible.length)throw new Error("Alcuni prodotti non sono disponibili nella modalità selezionata. Aggiorna il carrello.");
+      total:Number(total.toFixed(2))
+    };
     const items=entries.map(([,item])=>({
-      order_id:orderId,
-      bacco_product_code:item.productCode||null,
+      bacco_product_code:item.productCode,
       product_name:item.n,
-      variant_label:item.options?.length?item.options.join(" · "):null,
-      selected_options:item.selectedOptions||[],
       quantity:item.q,
+      selected_options:item.selectedOptions||[],
       unit_price:Number(item.p.toFixed(2)),
       line_total:Number((item.p*item.q).toFixed(2))
     }));
-    const {error:itemError}=await supabaseClient.from("customer_order_items").insert(items);
-    if(itemError)throw itemError;
+    const {data:submittedOrderId,error:submitError}=await supabaseClient.rpc("submit_customer_order",{
+      p_order:orderPayload,p_items:items
+    });
+    if(submitError)throw submitError;
     $("#ordok").innerHTML='<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+c+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>';
     cart={};rCart();form.reset();
   }catch(err){
     console.error("Errore invio ordine:",err);
-    $("#ordok").innerHTML='<p class="note">Non siamo riusciti a completare l’invio. Il tuo ordine potrebbe essere stato registrato solo in parte: contatta il locale al +39 342 997 890 prima di riprovare.</p>';
+    const diagnostic=String(err?.message||err);
+    if(/product_not_available|product_not_published|variation_not_available|order_item_price_changed|order_total_changed|non è disponibile|non è più pubblicato/i.test(diagnostic)){
+      await loadMenuFromSupabase();
+      $("#ordok").innerHTML='<p class="note">Il menù è cambiato mentre preparavi l’ordine. Abbiamo aggiornato il carrello: verifica disponibilità e prezzi prima di riprovare.</p>';
+    }else{
+      $("#ordok").innerHTML='<p class="note">Non siamo riusciti a inviare l’ordine. Il carrello è rimasto disponibile: controlla la connessione e riprova, oppure contatta il locale al +39 342 997 890.</p>';
+    }
   }finally{renderModeValidation()}
 };
 
