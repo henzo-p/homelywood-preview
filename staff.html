@@ -222,9 +222,8 @@
       source:"customer",id:order.id,code:order.order_code,
       orderType:order.order_type,customerName:order.customer_name,
       phone:order.phone,deliveryAddress:order.delivery_address,
-      notes:order.notes,paymentStatus:order.payment_status,
-      paymentMethod:order.payment_method,requestedTime:order.requested_time,
-      status:order.order_status,total:order.total,createdAt:order.created_at,
+      notes:order.notes,requestedTime:order.requested_time,
+      status:order.order_status,createdAt:order.created_at,
       items:[]
     };
   }
@@ -235,9 +234,8 @@
       orderType:"dine_in",tableNumber:order.table_number,
       customerName:order.customer_name || "Cliente al tavolo",
       phone:order.customer_phone,deliveryAddress:order.delivery_address,
-      notes:order.notes,paymentStatus:order.payment_status,
-      paymentMethod:order.payment_method,requestedTime:null,
-      status:order.status,total:order.total,createdAt:order.created_at,
+      notes:order.notes,requestedTime:null,
+      status:order.status,createdAt:order.created_at,
       items:[]
     };
   }
@@ -275,7 +273,7 @@
         const options=optionLabels(item.selected_options,item.variant_label);
         const optionsHtml=options.length?'<div class="variant-list">'+options.map(option=>'<div class="variant-row">'+esc(option)+'</div>').join("")+'</div>':"";
         const noteHtml=item.notes?'<div class="muted" style="font-size:12px;margin-top:4px">Nota: '+esc(item.notes)+'</div>':"";
-        return '<li><span class="qty">×'+esc(item.quantity)+'</span><span class="item-name"><b>'+esc(item.product_name)+'</b>'+optionsHtml+noteHtml+'</span><b>'+money(item.line_total)+'</b></li>';
+        return '<li><span class="qty">×'+esc(item.quantity)+'</span><span class="item-name"><b>'+esc(item.product_name)+'</b>'+optionsHtml+noteHtml+'</span></li>';
       }).join(""):'<li class="muted">Dettaglio articoli non disponibile</li>';
 
       const nextAction=order.source==="customer"
@@ -290,8 +288,7 @@
       const requested=order.requestedTime?'<span>Richiesto: '+esc(order.requestedTime)+'</span>':"";
       const table=order.tableNumber?'<span>Tavolo: '+esc(order.tableNumber)+'</span>':"";
       const contact=order.phone?'<span>Tel: '+esc(order.phone)+'</span>':"";
-      const payment=order.paymentStatus?'<span>Pagamento: '+esc(order.paymentStatus)+'</span>':"";
-      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(order.customerName)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+contact+payment+'<b>Totale: '+money(order.total)+'</b></div>'+(order.deliveryAddress?'<div class="details"><span>Indirizzo: '+esc(order.deliveryAddress)+'</span></div>':"")+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
+      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(order.customerName)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+contact+'</div>'+(order.deliveryAddress?'<div class="details"><span>Indirizzo: '+esc(order.deliveryAddress)+'</span></div>':"")+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
     }).join("");
     updateNewOrderAlert();
   }
@@ -303,10 +300,10 @@
     try{
       const [customerResult,tableResult]=await Promise.all([
         db.from("customer_orders")
-          .select("id,order_code,order_type,requested_time,customer_name,phone,delivery_address,notes,payment_status,payment_method,order_status,total,created_at")
+          .select("id,order_code,order_type,requested_time,customer_name,phone,delivery_address,notes,order_status,created_at")
           .order("created_at",{ascending:false}).limit(40),
         db.from("orders")
-          .select("id,order_number,order_type,table_number,customer_name,customer_phone,delivery_address,notes,payment_status,payment_method,status,total,created_at")
+          .select("id,order_number,order_type,table_number,customer_name,customer_phone,delivery_address,notes,status,created_at")
           .eq("order_type","dine_in").order("created_at",{ascending:false}).limit(40)
       ]);
       if(customerResult.error)throw customerResult.error;
@@ -319,10 +316,10 @@
 
       const itemRequests=[];
       if(customerIds.length)itemRequests.push(db.from("customer_order_items")
-        .select("order_id,product_name,variant_label,quantity,unit_price,line_total,selected_options")
+        .select("order_id,product_name,variant_label,quantity,selected_options")
         .in("order_id",customerIds).then(result=>({source:"customer",...result})));
       if(tableIds.length)itemRequests.push(db.from("order_items")
-        .select("order_id,product_name,quantity,unit_price,line_total,selected_options,notes")
+        .select("order_id,product_name,quantity,selected_options,notes")
         .in("order_id",tableIds).then(result=>({source:"table",...result})));
       const itemResults=await Promise.all(itemRequests);
       const customerItems=new Map(),tableItems=new Map();
