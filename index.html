@@ -1023,7 +1023,8 @@ function rMenu(){
 
 
 function add(k){
- const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false)return;
+ const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!menuModifiersReady||!item||!(Number(item[8])>0)||item[11]===false)return;
+ if((item.managerGroups||[]).length){openCustomizer(a+"."+b,c);return;}
  const variant=priceOptions(item)[c]||priceOptions(item)[0],variantLabel=String(variant[0]||"").trim(),key=a+"."+b+"."+c+".";
  cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:String(item[10]?.name||item[0]),p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
  cart[key].q++;rCart();
@@ -1040,6 +1041,8 @@ function customizationPrice(){
 }
 function renderManagerAddonGroups(item){
  const groups=item.managerGroups||[],host=$("#customizer-options");
+ const active=managerAddonMap(groups),stale=[...managerAddonSelected.keys()].filter(id=>!active.has(id));
+ if(stale.length)host.insertAdjacentHTML("beforeend",stale.map(id=>'<p class="note">'+(lang==="en"?"An extra is no longer available.":"Un’aggiunta non è più disponibile.")+' <button type="button" class="cr-edit" data-manager-addon="'+esc(id)+'">'+(lang==="en"?"Remove":"Rimuovi")+'</button></p>').join(""));
  if(!groups.length)return;
  const html=groups.map(g=>{
   const min=Math.max(Number(g.min_select)||0,g.required?1:0),max=g.max_select==null?null:Number(g.max_select);
@@ -1057,7 +1060,7 @@ function renderManagerAddonGroups(item){
 function changeManagerAddon(id,delta){
  if(!activeCustomization)return;
  const [a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];
- const g=(item?.managerGroups||[]).find(g=>g.addons.some(x=>x.id===id));if(!g)return;
+ const g=(item?.managerGroups||[]).find(g=>g.addons.some(x=>x.id===id));if(!g){if(managerAddonSelected.has(id)){managerAddonSelected.delete(id);renderCustomizer();}return;}
  const current=managerAddonSelected.get(id)||0,next=delta===null?(current?0:1):current+delta;
  const total=g.addons.reduce((sum,x)=>sum+(managerAddonSelected.get(x.id)||0),0);
  if(next<0||next>20||(!g.allow_quantity&&next>1)||(next>current&&g.max_select!=null&&total-current+next>Number(g.max_select)))return;
