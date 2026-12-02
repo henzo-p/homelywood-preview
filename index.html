@@ -913,8 +913,8 @@ function rCart(){
   const displayName=lang==="en"?(item.nameEn||item.n):(item.nameIt||item.n);
   const variant=item.variantLabel?'<div class="cr-options">'+esc(item.variantLabel)+'</div>':"";
   const options=item.options?.length?'<div class="cr-options">'+item.options.map(esc).join(" · ")+'</div>':"";
-  const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(item.n)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
-  return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(item.n)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="'+(lang==="en"?"Remove one":"Togli uno")+'">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="'+(lang==="en"?"Add one":"Aggiungi uno")+'">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
+  const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(displayName)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
+  return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(displayName)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="'+(lang==="en"?"Remove one":"Togli uno")+'">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="'+(lang==="en"?"Add one":"Aggiungi uno")+'">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
  }).join(""):"<p>"+(lang==="en"?"Your cart is empty. Add something from the menu.":"Il carrello è vuoto: aggiungi qualcosa dal menù.")+"</p>";
  $("#tot").textContent=eu(total);$("#ordf").hidden=!entries.length;
 }
@@ -929,7 +929,7 @@ function crash(b){b.pv=b.p;b.p=lo(b);b.h.push(b.p);b.cu=Date.now()+45000;if(fav.
 function tick(){bs.forEach(b=>{if(b.cu)return;let n=Math.round((b.p+(Math.random()-.5)*1.5+(b.b-b.p)*.15)*2)/2;n=Math.min(hi(b),Math.max(lo(b),n));b.pv=b.p;b.p=n;b.h.push(n);if(b.h.length>20)b.h.shift();if(n<=lo(b)&&b.pv>lo(b))crash(b)});rB()}
 const sp=(h,c)=>{const a=Math.min(...h),z=Math.max(...h)-a||1;return`<svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><polyline points="${h.map((v,i)=>(i/(h.length-1||1)*64).toFixed(1)+","+(26-(v-a)/z*24).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5"/></svg>`};
 function rB(){
-  $("#bl").innerHTML=bs.map(b=>{const d=b.p-b.pv,c=b.cu?"d":d>0?"u":d<0?"d":"";return`<div class="br${b.cu?" c":""}"><button class="st" data-fav="${esc(b.n)}" aria-pressed="${fav.has(b.n)}" aria-label="Preferita: ${esc(b.n)}">${fav.has(b.n)?"★":"☆"}</button><span class="nm">${b.n}${b.cu?`<span class="tag" data-t="${b.cu}"></span>`:""}</span>${sp(b.h,b.cu||d<0?"#ff7d95":"#8dff5a")}<span class="pr">${eu(b.p)}</span><span class="dl ${c}">${d>0?"▲ +":d<0?"▼ −":"■ "}${eu(Math.abs(d))}</span></div>`}).join("");
+  $("#bl").innerHTML=bs.map(b=>{const d=b.p-b.pv,c=b.cu?"d":d>0?"u":d<0?"d":"";return`<div class="br${b.cu?" c":""}"><button class="st" data-fav="${esc(b.n)}" aria-pressed="${fav.has(b.n)}" aria-label="${lang==="en"?"Favourite: ":"Preferita: "}${esc(b.n)}">${fav.has(b.n)?"★":"☆"}</button><span class="nm">${b.n}${b.cu?`<span class="tag" data-t="${b.cu}"></span>`:""}</span>${sp(b.h,b.cu||d<0?"#ff7d95":"#8dff5a")}<span class="pr">${eu(b.p)}</span><span class="dl ${c}">${d>0?"▲ +":d<0?"▼ −":"■ "}${eu(Math.abs(d))}</span></div>`}).join("");
   const t=[...fav].map(n=>bs.find(b=>b.n==n)).filter(Boolean).concat(bs).slice(0,3);
   $("#bt").innerHTML=t.map(b=>{const d=b.p-b.pv;return`<div class="br"><span class="nm">${b.n}</span><span class="pr">${eu(b.p)}</span><span class="dl ${d>0?"u":d<0?"d":""}">${d>0?"▲ +":d<0?"▼ −":"■ "}${eu(Math.abs(d))}</span></div>`}).join("");
   sec();
@@ -1041,7 +1041,7 @@ $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
 addEventListener("click",e=>{
  const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
  if(d.cat!==undefined){cat=+d.cat;qStr="";$("#msearch").value="";rMenu()}
- else if(d.lang){lang=d.lang;$$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem("hw_lang",lang)}
+ else if(d.lang){lang=d.lang;$$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);rCart();updateLangBtn(lang);localStorage.setItem("hw_lang",lang)}
  else if(d.customize){const parts=d.customize.split(".");openCustomizer(parts[0]+"."+parts[1],Number(parts[2])||0)}
  else if(d.editCart){const item=cart[d.editCart];if(item)openCustomizer(item.sourceKey,item.variantIndex,d.editCart)}
  else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code);renderCustomizer()}
