@@ -734,6 +734,8 @@ function normalizeProductName(value){return String(value??"").normalize("NFD").r
 function isHiddenMenuItem(item){return HIDDEN_MENU_PRODUCT_NAMES.has(normalizeProductName(item?.[1]||item?.[0]));}
 function priceOptions(item){return Array.isArray(item[4])?item[4]:[["",Number(item[4])||0]]}
 function variationLabel(v){return String(v.short_description||v.description1||v.description2||"").trim()}
+const VARIATION_EN_LABELS={3408:"Cheese sauce",3527:"+ Aubergine",3528:"+ Courgette",3529:"+ Gorgonzola",3530:"+ Potato rösti",3532:"+ Rocket",3533:"+ Grana Padano",3539:"No side",3542:"- Mustard",3554:"- Chilli",3555:"+ Chilli",3572:"- Oregano",3594:"+ Extra cheese sauce",3595:"With rösti",3596:"- Parma ham",3597:"- Lardo",3601:"+ Cooked ham",3602:"+ Mushrooms",3606:"+ Tuna",3607:"- Anchovies",3608:"- Capers",3609:"- Cooked ham",3610:"- Mushrooms",3614:"+ Onion",3615:"- Onion",3616:"+ Pineapple",3617:"+ Sausage",3618:"- Pineapple",3619:"- Sausage",3620:"+ Peppers",3621:"- Peppers",3622:"+ Gorgonzola",3623:"- Gorgonzola",3624:"+ Scamorza",3625:"- Scamorza",3626:"+ Fontina",3627:"- Fontina",3632:"Double mozzarella",3635:"Cut into wedges",3636:"Well done",3637:"Double dough",3639:"+ Frankfurter sausage",3643:"With garlic",3644:"With chilli",3645:"Very hot",3646:"+ Rocket",3647:"- Rocket",3648:"+ Fries",3649:"- Fries",3657:"Extra tomato sauce",3669:"- Cream",3677:"+ Bresaola",3678:"- Bresaola",3679:"+ Aubergine",3680:"- Aubergine",3681:"+ Courgette",3682:"- Courgette",3687:"Baby portion",3688:"Light tomato sauce",3689:"Light mozzarella",3906:"2 plates",3907:"3 plates",3908:"4 plates",9016:"- Caramelised onion",9017:"- Coppa",9018:"- Honey mustard",9021:"- Chicken breast",9023:"- Cooked ham"};
+function variationDisplayLabel(v,language){return language==="en"?(VARIATION_EN_LABELS[Number(v.code)]||v.label):v.label}
 function visibleCustomOptions(item){const mods=item[9]||[];return priceOptions(item).length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))?mods.filter(v=>Number(v.code)!==3521):mods}
 async function loadMenuModifiers(){
  const status=$("#menu-modifier-status");
@@ -876,7 +878,7 @@ function renderCustomizer(){
  const variantHost=$("#customizer-variants");
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
  else{variantHost.hidden=true;variantHost.innerHTML=""}
- $("#customizer-options").innerHTML=(mods.length?'<h3>'+(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes")+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(v.label)+'</span><strong>'+price+'</strong></button>'}).join("");
+ $("#customizer-options").innerHTML=(mods.length?'<h3>'+(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes")+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
 function openCustomizer(key,variantIndex=0,editCartKey=null){
@@ -896,7 +898,7 @@ function addCustomizedToCart(){
  const doubleMod=(item[9]||[]).find(v=>Number(v.code)===3521);
  if(isDoubleSize&&doubleMod&&!selectedCodes.includes(3521))selected.push({...doubleMod,display_label:"Formato 350g"});
  const codes=selected.map(v=>Number(v.code)).sort((x,y)=>x-y),key=a+"."+b+"."+activeVariantIndex+"."+codes.join("-");
- const labels=selected.map(v=>v.display_label||v.label);
+ const labels=selected.map(v=>lang==="en"?variationDisplayLabel(v,lang):(v.display_label||v.label));
  const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,display_label:v.display_label||v.label,price_delta:Number(v.price)||0}));
  const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
