@@ -6,7 +6,7 @@ alter table public.customer_orders
 
 alter table public.customer_orders
   add constraint customer_orders_order_type_check
-  check (order_type = any (array['takeaway'::text, 'delivery'::text, 'dine_in'::text));
+  check (order_type = any (array['takeaway'::text, 'delivery'::text, 'dine_in'::text]));
 
 create or replace function public.enforce_customer_order_item_mode_availability()
 returns trigger
