@@ -719,7 +719,7 @@ async function loadMenuModifiers(){
  const status=$("#menu-modifier-status");
  try{
   const results=await Promise.all([
-   supabaseClient.from("products").select("bacco_code,name,bacco_group_code").eq("available",true),
+   supabaseClient.from("products").select("bacco_code,name,bacco_group_code,price,description").eq("available",true),
    supabaseClient.from("variations").select("bacco_code,description1,description2,short_description,price"),
    supabaseClient.from("bacco_product_variations").select("product_code,variation_code"),
    supabaseClient.from("bacco_group_variations").select("group_code,variation_code")
@@ -744,7 +744,9 @@ async function loadMenuModifiers(){
    inherited.forEach(code=>codes.add(Number(code)));
    if(groupCode===2300&&!DOUBLE_BURGER_PRODUCTS.has(productCode))codes.delete(3521);
    const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
-   item[8]=productCode;item[9]=mods;mapped++;if(mods.length)customizable++;
+   item[8]=productCode;item[9]=mods;item[10]={name:String(product.name||"").trim(),description:String(product.description||"").trim(),price:product.price==null?null:Number(product.price)};
+   if(!Array.isArray(item[4])&&product.price!=null&&Number.isFinite(Number(product.price)))item[4]=Number(product.price);
+   mapped++;if(mods.length)customizable++;
   }));
   menuModifiersReady=true;
   if(status){status.hidden=false;status.textContent="Per i piatti personalizzabili, il pulsante + apre le opzioni prima dell’aggiunta al carrello.";status.classList.remove("error")}
@@ -823,8 +825,8 @@ function renderCustomizer(){
  if(!activeCustomization)return;
  const[a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
  const options=priceOptions(item),variant=options[activeVariantIndex]||options[0],mods=visibleCustomOptions(item);
- $("#customizer-title").textContent=lang==="it"?item[0]:item[1];
- $("#customizer-description").textContent=lang==="it"?item[2]:item[3];
+ $("#customizer-title").textContent=lang==="it"?(item[10]?.name||item[0]):item[1];
+ $("#customizer-description").textContent=lang==="it"?(item[10]?.description||item[2]):item[3];
  $("#customizer-base-price").textContent=eu(Number(variant[1])||0);$("#customizer-qty").textContent=customizerQty;
  const variantHost=$("#customizer-variants");
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>Formato</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||("Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
@@ -853,7 +855,7 @@ function addCustomizedToCart(){
  const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
  const mergedQuantity=quantity+(cart[key]?.q||0);
- cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
+ cart[key]={n:item[10]?.name||item[0],options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
  rCart();closeCustomizer();
 }
 function rCart(){
