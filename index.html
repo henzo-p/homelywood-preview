@@ -811,8 +811,23 @@ function tagHtml(tags){
 
 
 
+const MENU_EN_SECONDARY_NAMES=Object.freeze({
+ "Calzone":"Folded Pizza",
+ "Fumè*":"Smoked Scamorza White Pizza",
+ "Meatballs Pizza":"Homemade Beef Meatballs & Ragù",
+ "Calzone Lasagna":"Lasagna-Stuffed Calzone",
+ "Juicy Lucy – Melted Core":"Skillet Burger with Molten Cheddar",
+ "Swiss Fondue*":"Skillet Burger with Warm Cheese Fondue",
+ "Meatballs Burger":"Homemade Beef Meatballs & Tomato Ragù",
+ "Homelywood Double Smash":"Double Angus Smash Burger",
+ "The Carbonaro":"Angus Burger with Carbonara Cream",
+ "Tender Crispy*":"Crispy Chicken, Cheddar & Bacon",
+ "Royal Chicken":"Grilled Chicken, Parma Ham & Buffalo Mozzarella",
+ "Buffalo House*":"Crispy Chicken, Smoked Scamorza & Coppa"
+});
+
 function renderItem(x,catIdx,itemIdx,isBeer){
- const commercialEnglishName=["Burger di Pollo","I Tegami dello Chef","Le Specialità"].includes(x[7]),mainName=commercialEnglishName?x[1]:(lang==="it"?x[0]:x[1]),secName=x[0]!==x[1]?(commercialEnglishName?x[0]:(lang==="it"?x[1]:x[0])):"",desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
+ const commercialEnglishName=["Burger di Pollo","I Tegami dello Chef","Le Specialità"].includes(x[7]),mainName=commercialEnglishName?x[1]:(lang==="it"?x[0]:x[1]),hasDifferentName=x[0]!==x[1],englishSecondaryName=MENU_EN_SECONDARY_NAMES[x[1]]||"",secName=!hasDifferentName?"":commercialEnglishName?(lang==="it"?x[0]:englishSecondaryName):(lang==="it"?x[1]:englishSecondaryName),desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
  const allergenMarkup=alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(Number(price)||0)+'</div></div>';
  const variants=priceOptions(x);
