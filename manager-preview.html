@@ -166,7 +166,7 @@ $("staffBody").addEventListener("change",async e=>{
  input.disabled=true;const desired=input.checked;
  try{
   if(areaInput){
-   const {error}=await sb.rpc("set_staff_area_permission",{target_user_id:areaInput.dataset.areaUser,area_key:areaInput.dataset.areaKey,can_access:desired});if(error)throw error;
+   const {error}=await sb.rpc("set_staff_area_permission",{target_user_id:areaInput.dataset.areaUser,area_key:areaInput.dataset.areaKey,can_access:desired,p_device_info:auditDeviceInfo()});if(error)throw error;
   }else{
    const {error}=await sb.rpc("set_staff_manager",{target_user_id:managerInput.dataset.staffId,make_manager:desired});if(error)throw error;
   }
@@ -185,7 +185,7 @@ async function openStaffDetail(id){
  $("staffActivityRows").className=rows.length?"":"mgr-empty";
  $("staffActivityRows").innerHTML=rows.length?rows.map(row=>{
   const d=row.device_info||{},device=[d.device,d.browser,d.os].filter(Boolean).join(" · ")||"Dispositivo non rilevato";
-  return '<div class="mgr-log"><div><b>'+new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"medium"})+'</b></div><div><b>'+safe(row.action)+'</b><small>'+safe(row.description||"")+' · Area: '+safe(row.area_key||"—")+'</small></div><div>'+safe(device)+'</div></div>';
+  return '<div class="mgr-log"><div><b>'+new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"medium"})+'</b></div><div><b>'+safe(row.action)+'</b><small>'+safe(row.description||"")+' · Area: '+safe(row.area_key||"—")+'</small></div><div>'+safe(device)+'<small>Attore: '+safe(row.actor_id||"Sistema")+'</small></div></div>';
  }).join(""):'Nessuna attività registrata finora.';
 }
 $("staffBody").addEventListener("click",e=>{const b=e.target.closest("[data-staff-detail]");if(b)openStaffDetail(b.dataset.staffDetail)});
