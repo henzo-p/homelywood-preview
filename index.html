@@ -489,10 +489,7 @@ const applyLang = (lang) => {
 };
 
 // Funzione per caricare la lingua salvata
-const loadLang = () => {
-  const savedLang = localStorage.getItem('hw_lang') || 'it';
-  return savedLang;
-};
+const loadLang = () => 'it';
 
 // Inizializza la lingua
 let currentLang = loadLang();
@@ -558,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Inizializza la lingua dal localStorage
-const savedLang = localStorage.getItem('hw_lang') || 'it';
+const savedLang = 'it';
 let cat=0,cart={},lang=savedLang,qStr="";
 
 const LOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#f2a900"/><text x="32" y="45" font-family="Impact,sans-serif" font-size="36" fill="#111" text-anchor="middle">HW</text></svg>');
@@ -780,10 +777,11 @@ function tagHtml(tags){
 
 
 function renderItem(x,catIdx,itemIdx,isBeer){
- const mainName=lang==="it"?x[0]:lang==="de"?(x[1]||x[0]):x[1],secName=lang==="it"?(x[1]!==x[0]?x[1]:""):"",desc=lang==="it"?x[2]:x[3],price=x[4],alg=x[5],tags=x[6],mods=x[9]||[];
- if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div></div><div class="pr">'+eu(Number(price)||0)+'</div></div>';
+ const mainName=lang==="it"?x[0]:lang==="de"?(x[1]||x[0]):x[1],secName=lang==="it"?(x[1]!==x[0]?x[1]:""):"",desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
+ const allergenMarkup=alg?'<div class="meta"><span class="alg">Allergeni: '+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">Allergeni: informazioni da verificare con lo staff</span></div>';
+ if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(Number(price)||0)+'</div></div>';
  const variants=priceOptions(x);
- return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+(alg?'<div class="meta"><span class="alg">Allergeni: '+esc(alg)+'</span></div>':"")+'</div><div class="pr">'+variants.map((v,index)=>{
+ return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
   const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
   const hasBaccoProduct=Number(x[8])>0&&x[11]!==false;
   const disabled=menuModifiersReady&&hasBaccoProduct?"":"disabled";
