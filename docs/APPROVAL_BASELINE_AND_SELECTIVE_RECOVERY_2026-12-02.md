@@ -1,0 +1,87 @@
+# Homelywood — Approval baseline and selective recovery audit
+
+**Audit date:** 2026-12-02  
+**Last valid user-approved checkpoint:** `2b0984886755f17a7253cc8590a70754309ac291`  
+**Approved checkpoint branch:** `feature/customer-menu-v14-integrated-20261202`  
+**Recovery workspace:** `recovery/integration-from-approved-baseline`  
+**Production project/database:** out of scope; do not modify.
+
+## 1. Binding approval rule
+
+The SHA above is the latest valid approval explicitly confirmed by the user. It is the authoritative functional baseline. A later Git commit, successful Vercel deployment, merged PR, or deployment marked READY is evidence that code was built or published, not evidence that the user approved it.
+
+All changes after this checkpoint must be treated as candidates. Recover only the useful parts that match the decisions recorded in the conversation. Preserve the approved baseline behavior and make changes additive where possible. Any behavior change against the baseline must be clearly identified and must not be silently substituted.
+
+## 2. Baseline deployment evidence
+
+Vercel project: `homelywood-staging-preview`  
+Project ID: `prj_G7RVmuAIcYXVPKotykxUBXiG8OJN`  
+Team: `Henzo-org`
+
+The exact approved SHA has a READY Preview deployment:
+
+- Commit: `2b0984886755f17a7253cc8590a70754309ac291`
+- Preview: https://homelywood-staging-preview-odg2olhlx-henzo-org.vercel.app/
+- Commit message: `Restore English secondary names across the full menu`
+
+The deployment records show 42 READY deployments on `feature/customer-menu-v14-integrated-20261202`, including the multilingual-menu corrections leading into the approved SHA. The approved state includes the customer menu and its language/display work; do not replace its `index.html` with the older diverged Manager-branch copy.
+
+## 3. Divergence and why a normal merge is unsafe
+
+Comparison of approved SHA `2b09848` with Manager branch head `833985070658985b687cf78836d044d465e7842f`:
+
+- Status: `diverged`
+- Manager branch ahead: 28 commits
+- Manager branch behind: 90 commits
+- Merge base: `8a7198d9789e0e42631489812bea83595adbbd6f`
+
+The Manager branch is not a continuation of the approved checkpoint. In particular:
+
+- Approved-baseline `index.html`: 115,049 characters
+- Manager-branch `index.html`: 67,032 characters
+
+This is a strong indication that copying the Manager branch's full `index.html` would discard substantial approved work. Do not merge the branch wholesale and do not replace the approved customer-menu file with the old branch copy.
+
+## 4. Manager branch deployment evidence
+
+The Manager branch has 28 deployment records in the Vercel project:
+
+- 26 READY
+- 2 CANCELED
+- Latest READY deployment for `833985070658985b687cf78836d044d465e7842f`:
+  https://homelywood-staging-preview-ftwzwmfek-henzo-org.vercel.app/
+
+This proves the code was deployed to Preview, not that it was approved.
+
+## 5. Candidate components worth recovering selectively
+
+The following work is technically relevant to the agreed Homelywood roadmap and should be evaluated as an additive integration from the approved baseline:
+
+1. **Menu Manager UI** — `manager-menu-preview.html`, `assets/manager-menu.js`, `assets/manager-menu.css`. The table-oriented catalog editor, search/filtering, visible Bacco codes, per-product price/name overrides, publication state and category-level availability are useful. Preserve the approved customer menu and add a route/link from the existing Manager area rather than replacing the customer page.
+2. **Availability by sale mode** — product overrides and category defaults for dine-in, takeaway and delivery. Keep server-side validation authoritative; customer UI filtering alone is not sufficient.
+3. **Add-on management** — independent Homelywood add-on groups, price/active state, and category/product assignment. Check the relationship model against the actual staging schema and the existing Bacco variant rules before enabling writes.
+4. **Audit and batch operations** — catalog audit trail, batch saves and atomic assignment procedures. Validate RLS, Manager/Admin authorization and rollback behavior before relying on them.
+5. **AFTERPARTY controls** — per-product eligibility, percentage, rounding and manual override are useful candidates. However, the candidate UI hard-codes an example schedule of 02:00–11:00 and says AFTERPARTY changes do not generate Admin email notifications. The schedule must remain configurable/not assumed, and the notification behavior must be reconciled with the user's previously requested Admin notification after price changes.
+6. **Customer-menu synchronization and checkout** — realtime synchronization and server-validated order submission are useful candidates. Do not copy the older checkout migration/RPC without comparing it with the approved baseline's existing `20261202200000_submit_customer_order_atomic.sql`; avoid duplicate functions, incompatible constraints, or weaker grants/RLS.
+
+## 6. Changes that must not be copied wholesale
+
+- The Manager branch's full `index.html`.
+- Its old copies of shared pages or shared styles unless individual hunks are reviewed.
+- Any migration that duplicates or conflicts with an existing baseline migration.
+- Defaults or behaviors that were not confirmed by the user (including the AFTERPARTY hours and the missing Admin email).
+- Any direct database deployment or production change.
+
+## 7. Recovery procedure
+
+1. Keep `2b09848` and its safety branch intact.
+2. Work only on `recovery/integration-from-approved-baseline` or a child candidate branch.
+3. Port the Manager UI and schema in small, reviewable units, preserving the approved customer `index.html`.
+4. Review the current staging database schema and migration history before any migration is applied.
+5. Compare each candidate build against the approved Vercel deployment: customer menu, all product subtitles in Italian and English, cart/customizer, language switching, account/staff entry points, and existing order payload behavior.
+6. Record exact changed files, behavior retained, behavior changed, and test evidence for each candidate deployment.
+7. Do not promote or deploy to production. A candidate becomes an approved checkpoint only after the user explicitly approves its exact version/commit.
+
+## 8. Current status
+
+This document records the recovery analysis only. It does not claim that the Manager code has been integrated, that migrations have been applied, that a database backup exists, or that end-to-end testing has passed.
