@@ -1,0 +1,32 @@
+/* HOMELYWOOD DESIGN SYSTEM — aligned to the customer menu */
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap');
+:root{
+ color-scheme:dark;
+ --hw-bg:#111111;--hw-panel:#1b1b1b;--hw-panel-2:#242424;--hw-line:#3d3d3d;
+ --hw-text:#f4f4ef;--hw-muted:#bcbcb3;--hw-amber:#f2a900;--hw-orange:#ff6a00;
+ --hw-green:#8dff5a;--hw-red:#ff7d95;
+ --bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:var(--hw-panel-2);--line:var(--hw-line);
+ --text:var(--hw-text);--muted:var(--hw-muted);--go:var(--hw-amber);--lime:var(--hw-amber);
+ --amber:var(--hw-amber);--danger:var(--hw-red);--red:var(--hw-red);
+}
+html{background:var(--hw-bg)}
+body{background:radial-gradient(circle at 50% -10%,#2b2211,transparent 55%),var(--hw-bg)!important;color:var(--hw-text)!important;font-family:Barlow,system-ui,sans-serif!important;font-size:15px;line-height:1.5}
+h1,h2,h3,.title,.mgr-title,.mgr-stat strong,.brand,.kicker,.eyebrow{font-family:"Bebas Neue",Impact,sans-serif!important;font-weight:400!important;letter-spacing:.035em}
+h1,h2{line-height:1.02}
+a{color:var(--hw-amber)}
+header,.top{border-color:var(--hw-amber)!important}
+.brand{color:var(--hw-amber)!important;text-decoration:none}
+.brand small,header small{color:var(--hw-muted)!important;font-family:Barlow,system-ui,sans-serif!important;letter-spacing:.12em}
+.kicker,.mgr-kicker,.mgr-stat strong,.title{color:var(--hw-amber)!important}
+.panel,.card,.mgr-card,.mgr-stat,.area,.activity-card,.staff-card{background:linear-gradient(145deg,#222,#181818)!important;border:1px solid var(--hw-line)!important;border-radius:11px!important;box-shadow:none!important}
+button,.btn,.actions a,.actions button,.tab,.primary,.button{font-family:"Bebas Neue",Impact,sans-serif!important;letter-spacing:.035em;border-radius:7px!important}
+button.primary,.btn.primary,.primary,.button:not(.ghost){background:var(--hw-amber)!important;border-color:var(--hw-amber)!important;color:#111!important}
+button:not(.primary):not(.tab),.btn:not(.primary),.actions a,.actions button,.button.ghost{border-color:var(--hw-line)!important}
+button:hover,.btn:hover,.actions a:hover,.actions button:hover{border-color:var(--hw-amber)!important}
+input,select,textarea,.field div{background:#151515!important;color:var(--hw-text)!important;border:1px solid var(--hw-line)!important;border-radius:7px!important;font-family:Barlow,system-ui,sans-serif!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--hw-amber)!important;box-shadow:0 0 0 2px #f2a90022}
+label,.field label{color:var(--hw-muted)!important;font-family:Barlow,system-ui,sans-serif!important}
+p,.intro,.lead,.muted,.mgr-intro,.mgr-stat span{color:var(--hw-muted)}
+h1 span,h2 span{color:var(--hw-amber)!important}
+.badge,.pill,.status,.chip{border-radius:5px}
+@media(max-width:600px){body{font-size:14px}.wrap,.shell,.mgr-main{padding-left:14px!important;padding-right:14px!important}.panel,.card,.mgr-card{padding:15px!important}}
