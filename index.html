@@ -382,6 +382,15 @@ const applyLang = (lang) => {
   const langData = T[lang] || T.it;
   const hoy = document.getElementById('hoy');
   if (hoy) hoy.textContent = lang === "en" ? ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()] + ": " + H[new Date().getDay()] : "Oggi (" + D[new Date().getDay()].toLowerCase() + "): " + H[new Date().getDay()];
+  const tiles=document.querySelectorAll(".home-shortcuts .home-tile");
+  if(tiles.length>=4){const labels=lang==="en"?[["ORDER","Explore the menu and build your order"],["BOOK","Request a table"],["BEER MARKET","Follow live prices and set alerts"],["HOMELYWOOD ID","Access your personal area. Lucky Wheel coming soon."]]:[["ORDINA","Scopri il menù e componi il tuo ordine"],["PRENOTA","Richiedi il tuo tavolo"],["BORSA DELLA BIRRA","Segui le quotazioni e gli alert"],["HOMELYWOOD ID","Accedi alla tua area personale. Lucky Wheel in arrivo."]];tiles.forEach((tile,i)=>{const h=tile.querySelector("strong"),sp=tile.querySelectorAll("span");if(h)h.textContent=labels[i][0];if(sp[1])sp[1].textContent=labels[i][1]});const soon=tiles[3].querySelector(".tile-soon");if(soon)soon.textContent=lang==="en"?"SIGN IN / REGISTER":"ACCEDI / REGISTRATI";}
+  const featureTitle=document.querySelector(".home-feature h2");if(featureTitle)featureTitle.innerHTML=lang==="en"?"WE’RE NOT YOUR USUAL <b>PUB.</b>":"NON SIAMO IL SOLITO <b>PUB.</b>";
+  const featureText=document.querySelector(".home-feature p");if(featureText)featureText.textContent=lang==="en"?"Australian Black Angus, homemade fresh pasta, oven-baked specialties, Churrasco grill and draft beers. The Homelywood taste, our way.":"Australian Black Angus, pasta fresca fatta in casa, forno, griglia Churrasco e birre alla spina. Il gusto Homelywood, a modo nostro.";
+  const featureLink=document.querySelector(".home-feature .home-text-link");if(featureLink)featureLink.textContent=lang==="en"?"DISCOVER HOMELYWOOD":"SCOPRI HOMELYWOOD";
+  const beerNote=document.querySelector("#v-borsa .note");if(beerNote)beerNote.textContent=lang==="en"?"Live draft beer prices. ★ = your favourites (max. 3). We’ll alert you with a countdown when a favourite drops. Demo mode: prices change automatically every few seconds.":T.it.borsaNote;
+  const beerTitle=document.querySelector("#v-borsa h1");if(beerTitle)beerTitle.innerHTML=lang==="en"?"BEER <b>MARKET</b>":"BORSA DELLA <b>BIRRA</b>";
+  const directions=document.querySelector("#v-info .btns a");if(directions)directions.textContent=lang==="en"?"DIRECTIONS":"INDICAZIONI";
+  const call=document.querySelector("#v-info .btns a + a");if(call)call.textContent=lang==="en"?"CALL":"CHIAMA";
   
   const heroEyebrow = document.querySelector('.hero-in .eyebrow');
   if (heroEyebrow) heroEyebrow.textContent = langData.heroEyebrow;
@@ -495,7 +504,7 @@ const applyLang = (lang) => {
 };
 
 // Funzione per caricare la lingua salvata
-const loadLang = () => 'it';
+const loadLang = () => localStorage.getItem('hw_lang') === 'en' ? 'en' : 'it';
 
 // Inizializza la lingua
 let currentLang = loadLang();
@@ -561,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Inizializza la lingua dal localStorage
-const savedLang = 'it';
+const savedLang = localStorage.getItem('hw_lang') === 'en' ? 'en' : 'it';
 let cat=0,cart={},lang=savedLang,qStr="";
 
 const LOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#f2a900"/><text x="32" y="45" font-family="Impact,sans-serif" font-size="36" fill="#111" text-anchor="middle">HW</text></svg>');
