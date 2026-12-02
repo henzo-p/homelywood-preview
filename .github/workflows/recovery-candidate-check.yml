@@ -31,12 +31,13 @@ jobs:
           const required = [
             'dine_in', 'takeaway', 'delivery',
             'dine_in_override', 'takeaway_override', 'delivery_override',
-            'submit_customer_order', 'selectedOrderMode',
-            'manager-menu-preview.html'
+            'submit_customer_order', 'selectedOrderMode'
           ];
           for (const token of required) {
             if (!html.includes(token)) throw new Error('Missing required integration: ' + token);
           }
+          const manager = fs.readFileSync('manager-preview.html', 'utf8');
+          if (!manager.includes('manager-menu-preview.html')) throw new Error('Menu Manager link missing from the Manager dashboard');
           if (!html.includes('Classic Skin-On Potato Fries') || !html.includes('nm-sec')) {
             throw new Error('Approved English secondary-name presentation is missing');
           }
