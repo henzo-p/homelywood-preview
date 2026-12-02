@@ -48,7 +48,7 @@ h1,h2{line-height:1;margin:0}a{color:var(--go)}.w{max-width:960px;margin:0 auto;
 .tag.new{background:var(--or);color:#111;border-color:var(--or)}
 .tag.veg{background:#1f3a24;color:#8dff5a;border-color:#4caf50}
 .tag.hot{background:#3d1820;color:#ff7d95;border-color:#ff4d6d}
-.alg{font-size:12px;color:#9a9a90;background:#222;padding:2px 7px;border-radius:4px}
+.alg{font-size:12px;color:#9a9a90;background:#222;padding:2px 7px;border-radius:4px;white-space:normal;line-height:1.4}.alg.pending{color:#f2a900;border:1px solid #6b4d00}
 .pr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;font-size:21px;color:var(--go)}
 .vr{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .add{background:var(--cd2);color:var(--go);border:1px solid var(--go);border-radius:6px;min-width:30px;height:30px;font:700 18px/1 Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
