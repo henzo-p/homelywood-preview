@@ -979,10 +979,7 @@ $("#resf").onsubmit=async e=>{
       err?.code ? "Codice: " + err.code : "",
       err?.status ? "HTTP: " + err.status : ""
     ].filter(Boolean).join(" · ") || String(err);
-    $("#resok").innerHTML =
-      '<div class="note"><strong>Invio non riuscito.</strong><br>' +
-      'Dettaglio tecnico: ' + esc(diagnostic) +
-      '<br>Controlla la connessione e riprova, oppure chiamaci al +39 342 997 890.</div>';
+     $("#resok").innerHTML = lang==="en" ? '<div class="note"><strong>We couldn’t submit your request.</strong><br>Technical details: '+esc(diagnostic)+'<br>Please check your connection and try again, or call us at +39 342 997 890.</div>' : '<div class="note"><strong>Invio non riuscito.</strong><br>Dettaglio tecnico: '+esc(diagnostic)+'<br>Controlla la connessione e riprova, oppure chiamaci al +39 342 997 890.</div>';
   }finally{submit.disabled=false;submit.textContent=T[lang]?.prenotaLabels?.submit||"RICHIEDI PRENOTAZIONE"}
 };
 
