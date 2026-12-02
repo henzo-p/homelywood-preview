@@ -1,0 +1,1 @@
+create policy sala_session_cash_read on public.sala_table_sessions for select to authenticated using(public.staff_has_operation_access('cash','view_orders'));
