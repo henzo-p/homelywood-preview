@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#11130f">
+  <meta name="theme-color" content="#111111">
   <title>Homelywood · Kitchen Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -50,11 +50,48 @@
     @media(prefers-reduced-motion:reduce){.order.is-new,.new-dot,.alert-banner .bell{animation:none}}
     @media(max-width:600px){.shell{padding:15px}.order-head{flex-direction:column}.card{padding:18px}}
   </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet"><link rel="stylesheet" href="./assets/operations-design.css">
+<style>
+body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:var(--hw-panel-raised);--line:var(--hw-line);--text:var(--hw-text);--muted:var(--hw-muted);--lime:var(--hw-gold);--go:var(--hw-gold);--red:var(--hw-danger);--danger:var(--hw-danger);--amber:var(--hw-orange)}
+.hw-ops .brand{display:flex;align-items:center;gap:10px;color:var(--hw-text);font:26px/1 var(--hw-display);letter-spacing:.03em;text-decoration:none}
+.hw-ops .brand img{width:42px;height:42px;object-fit:contain}
+.hw-ops .brand small{font:600 10px/1.5 var(--hw-body);letter-spacing:.1em;color:var(--hw-muted)}
+.hw-ops button:not(:disabled),.hw-ops a{ -webkit-tap-highlight-color:transparent }
+.hw-ops input:not([type=checkbox]){background:#151515;border-color:var(--hw-line);min-height:46px;color:var(--hw-text)}
+.hw-ops input:focus{border-color:var(--hw-gold);box-shadow:0 0 0 2px #f2a90022}
+.hw-ops button:focus-visible,.hw-ops a:focus-visible{outline:2px solid var(--hw-gold);outline-offset:3px}
+@media(max-width:480px){.hw-ops .brand{font-size:23px}.hw-ops .brand img{width:34px;height:34px}}
+.hw-kitchen .shell{width:min(1440px,100%);padding:20px}
+.hw-kitchen header{border-bottom:2px solid var(--hw-gold);padding-bottom:12px;flex-wrap:wrap;margin-bottom:20px}
+.hw-kitchen .btn,.hw-kitchen .status-btn,.hw-kitchen .ack-btn{min-height:44px;font:20px/1.1 var(--hw-display);letter-spacing:.02em;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.hw-kitchen .btn.primary,.hw-kitchen .status-btn{background:var(--hw-gold);color:#111;border-color:var(--hw-gold)}
+.hw-kitchen .btn:hover:not(:disabled){border-color:var(--hw-gold)}
+.hw-kitchen h1{font-size:clamp(36px,4vw,48px)}
+.hw-kitchen .card,.hw-kitchen .order{border-radius:12px}
+.hw-kitchen .stats{gap:8px}
+.hw-kitchen .stat{min-width:110px;border-radius:10px;padding:10px 14px}
+.hw-kitchen .stat b{font:34px/1 var(--hw-display);color:var(--hw-gold);font-variant-numeric:tabular-nums}
+.hw-kitchen .orders{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:14px}
+.hw-kitchen .order-head{border-bottom:1px solid var(--hw-line);gap:10px;padding:14px}
+.hw-kitchen .order-code{font:27px/1 var(--hw-display);letter-spacing:.02em}
+.hw-kitchen .order-body{padding:14px}
+.hw-kitchen .qty{font:26px/1 var(--hw-display);color:var(--hw-gold)}
+.hw-kitchen .item-name{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.hw-kitchen .variant-row{background:#202020;border-left-color:#805b09;color:var(--hw-text);font-size:14px}
+.hw-kitchen .pill{background:#30250f;color:#ffd27a;white-space:normal}
+.hw-kitchen .status-note,.hw-kitchen .details{font-size:14px}
+.hw-kitchen .sound-on{color:var(--hw-success);border-color:var(--hw-success)}
+.hw-kitchen .order.is-new .order-head{background:#3a2d1b}
+.hw-kitchen .alert-banner{border-radius:10px}
+@media(min-width:1000px){.hw-kitchen .orders{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.hw-kitchen .shell{padding:12px}.hw-kitchen .order-head{flex-direction:row;flex-wrap:wrap}.hw-kitchen .kitchen-tools{width:100%}.hw-kitchen .kitchen-tools .btn{flex:1}.hw-kitchen .stats{width:100%}.hw-kitchen .stat{flex:1}.hw-kitchen .status-actions .status-btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.hw-kitchen .order.is-new,.hw-kitchen .new-dot,.hw-kitchen .alert-banner .bell{animation:none}}
+</style>
 </head>
-<body>
+<body class="hw-ops hw-kitchen">
   <div class="shell">
     <header>
-      <div class="brand">HOMELYWOOD <small>THE MOUNTAIN STAGE · STAFF AREA</small></div>
+      <div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · STAFF AREA</small></span></div>
       <div style="display:flex;gap:8px;align-items:center"><a class="btn" href="./workspace.html" style="text-decoration:none">CAMBIA AREA</a><button id="logout" class="btn hidden" type="button">Esci</button></div>
     </header>
 
