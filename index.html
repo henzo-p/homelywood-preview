@@ -842,7 +842,7 @@ function rMenu(){
 function add(k){
  const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false)return;
  const variant=priceOptions(item)[c]||priceOptions(item)[0],variantLabel=String(variant[0]||"").trim(),key=a+"."+b+"."+c+".";
- cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
+ cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],baccoName:String(item[10]?.name||item[0]),p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
  cart[key].q++;rCart();
 }
 let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),customizerQty=1,activeVariantIndex=0;
@@ -949,7 +949,7 @@ $("#resf").onsubmit=async e=>{
   e.preventDefault();
   const form=e.target, f=Object.fromEntries(new FormData(form));
   const submit=form.querySelector('button[type="submit"]');
-  submit.disabled=true; submit.textContent="INVIO IN CORSO…";
+  submit.disabled=true; submit.textContent=lang==="en"?"SENDING…":"INVIO IN CORSO…";
   try{
     const {error}=await supabaseClient.from("reservations").insert({
       customer_name:f.n.trim(),
