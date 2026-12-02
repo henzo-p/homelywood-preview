@@ -96,7 +96,7 @@
   <section class="v" id="v-menu">
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
-      <div class="note">Aggiungi i piatti al carrello per asporto o consegna a Livigno. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
+      <div class="note">Aggiungi i piatti al carrello e scegli al checkout se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
               </div>
@@ -257,7 +257,7 @@ const T = {
     heroTitle: "BURGER, PASTA, PIZZA & BORSA DELLA BIRRA",
     heroSubtitle: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
     menuTitle: "IL MENÙ 2027",
-    menuNote: "Aggiungi i piatti al carrello per asporto o consegna a Livigno. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
+    menuNote: "Aggiungi i piatti al carrello e scegli al checkout se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
     searchPlaceholder: "Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BORSA DELLA BIRRA",
     borsaNote: "Prezzi live delle birre alla spina. ★ = i tuoi preferiti (max 3): quando uno crolla ti avvisiamo con timer. Modalità demo: i prezzi si muovono da soli ogni pochi secondi.",
@@ -300,7 +300,7 @@ const T = {
     heroTitle: "BURGERS, PASTA, PIZZA & BEER MARKET",
     heroSubtitle: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
     menuTitle: "THE 2027 MENU",
-    menuNote: "Add dishes to your cart for takeaway or delivery to Livigno. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
+    menuNote: "Add dishes to your cart, then choose at checkout whether to dine in, take away or get delivery. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
     searchPlaceholder: "Search dish or ingredient (e.g. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BEER MARKET",
     borsaNote: "Live beer prices. ★ = your favorites (max 3): when one crashes, we notify you with a timer. Demo mode: prices move randomly every few seconds.",
@@ -343,7 +343,7 @@ const T = {
     heroTitle: "BURGERS, PASTA, PIZZA & BIERBÖRSE",
     heroSubtitle: "100% australisches Black Angus, frisch zubereitetes Nudelteig, Ofenspezialitäten, Grill-Churrasco und Craft-Bier mit Echtzeitpreisen.",
     menuTitle: "DAS MENÜ 2027",
-    menuNote: "Fügen Sie Gerichte Ihrem Warenkorb hinzu für Takeaway oder Lieferung nach Livigno. Alle Burger werden mit Fry'n'Dip-Pommes serviert. Bei Allergien oder Unverträglichkeiten beachten Sie die Nummern auf jedem Gericht und informieren Sie das Personal.",
+    menuNote: "Fügen Sie Gerichte Ihrem Warenkorb hinzu und wählen Sie beim Checkout zwischen Essen vor Ort, Abholung oder Lieferung. Alle Burger werden mit Fry'n'Dip-Pommes serviert. Bei Allergien oder Unverträglichkeiten beachten Sie die Nummern auf jedem Gericht und informieren Sie das Personal.",
     searchPlaceholder: "Suche nach Gericht oder Zutat (z. B. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BIERBÖRSE",
     borsaNote: "Echtzeit-Bierpreise. ★ = Ihre Favoriten (max. 3): Wenn einer einbricht, benachrichtigen wir Sie mit einem Timer. Demo-Modus: Die Preise bewegen sich alle paar Sekunden.",
@@ -669,7 +669,7 @@ async function loadMenuFromSupabase(){
     const visible=new Map([...grouped.entries()].filter(entry=>entry[1].i.length));
     M.splice(0,M.length,...CATEGORY_ORDER.map(code=>visible.get(code)).filter(Boolean));
     M.forEach(c=>c.i.sort((a,b)=>a[8]-b[8]));cat=Math.min(cat,Math.max(0,M.length-1));rMenu();syncCartWithLatestMenu();
-    const note=$('#v-menu .note');if(note)note.textContent='Menu e prezzi letti da Supabase, sincronizzati dal gestionale Bacco. Modificatori mostrati solo quando associati al prodotto o al gruppo e compatibili.';
+    const note=$('#v-menu .note');if(note)note.textContent='Menù aggiornato con pubblicazione, prezzi e disponibilità impostati dal Manager. Le modifiche vengono sincronizzate anche mentre la pagina è aperta.';
   }catch(error){console.error('Homelywood menu Supabase:',error);if(host)host.innerHTML='<p class="note">Menu temporaneamente non disponibile. Riprova tra poco o contatta lo staff.</p>';}
 }
 function tagHtml(tags){
