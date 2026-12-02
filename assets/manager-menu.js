@@ -6,11 +6,13 @@ const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(n)||0);
 const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user=null,isAdmin=false,products=[],categories=[],settings={},groups=[],addons=[],catLinks=[],productLinks=[],drafts=new Map(),categoryDrafts=new Map(),addonDrafts=new Map(),sortDirection=1,editingProductId=null,assignmentGroupId=null,liveChannel=null,toastTimer=null;
+let isAdmin=false,products=[],categories=[],settings={},groups=[],addons=[],catLinks=[],productLinks=[],drafts=new Map(),categoryDrafts=new Map(),addonDrafts=new Map(),sortDirection=1,editingProductId=null,assignmentGroupId=null,liveChannel=null,toastTimer=null;
 
 const addonFields=["name","price","active","afterparty_eligible"];
-let saving=false,refreshPending=false,refreshRunning=false,saveVersion=0,remoteVersion=0;
+let saving=false,refreshPending=false,refreshRunning=false,saveVersion=0;
 let savedSettings={},afterpartyBaseline={},afterpartyPatch={};
+const reviewedConflicts=new Map();
+const addonDeleteFields=["group_id","name","description","price","active","afterparty_eligible","sort_order","updated_at"];
 
 function message(text,error=false){$("mmMessage").textContent=text;$("mmMessage").classList.toggle("error",error);$("mmMessage").hidden=false}
 function hideMessage(){$("mmMessage").hidden=true}
@@ -153,6 +155,7 @@ async function loadData(canApply=()=>true){
  ]);
  for(const x of [p,c,s,g,a,cg,pg])if(x.error)throw x.error;
  if(!canApply())return false;
+ reviewedConflicts.clear();
  const selectedCategory=$("categoryFilter").value;
  products=p.data||[];categories=c.data||[];settings=savedSettings=s.data||{};groups=g.data||[];addons=a.data||[];catLinks=cg.data||[];productLinks=pg.data||[];
  $("categoryFilter").innerHTML='<option value="all">Tutte le categorie</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
@@ -165,9 +168,11 @@ async function loadData(canApply=()=>true){
 function updateProductDraft(id,field,value){
  const p=products.find(x=>x.id===id);if(!p)return;
  const d={...currentProduct(p)};
+ const previous=d[field];
  if(field.endsWith("_override"))d[field]=value==="inherit"?null:value==="true"?true:value==="false"?false:value;
  else if(field==="display_price")d[field]=value===""?null:Number(value);
  else d[field]=value;
+ if(!sameValue(previous,d[field]))reviewedConflicts.delete("product");
  const base={display_name:p.display_name,display_description:p.display_description,display_price:p.display_price,available:p.available,dine_in_override:p.dine_in_override,takeaway_override:p.takeaway_override,delivery_override:p.delivery_override,afterparty_eligible:p.afterparty_eligible};
  const equal=Object.keys(base).every(k=>String(d[k]??"")===String(base[k]??""));
  if(equal)drafts.delete(id);else drafts.set(id,d);
@@ -176,6 +181,7 @@ function updateProductDraft(id,field,value){
 }
 function updateCategoryDraft(id,field,value){
  const c=categories.find(x=>x.id===id);if(!c)return;
+ if(!sameValue(currentCategory(c)[field],value))reviewedConflicts.delete("category");
  const d={...currentCategory(c),[field]:value};
  const equal=["active","dine_in_allowed","takeaway_allowed","delivery_allowed"].every(k=>d[k]===c[k]);
  if(equal)categoryDrafts.delete(id);else categoryDrafts.set(id,d);
@@ -184,6 +190,7 @@ function updateCategoryDraft(id,field,value){
 }
 function updateAddonDraft(id,field,value){
  const a=addons.find(x=>x.id===id);if(!a)return;
+ if(!sameValue(currentAddon(a)[field],value))reviewedConflicts.delete("addon");
  const d={...currentAddon(a),[field]:value};
  const equal=addonFields.every(k=>sameValue(d[k],a[k]));
  if(equal)addonDrafts.delete(id);else addonDrafts.set(id,d);
@@ -195,30 +202,59 @@ function changedFields(draft,base,fields){
  return Object.fromEntries(fields.filter(key=>!sameValue(draft[key],base[key])).map(key=>[key,draft[key]]));
 }
 
-function checkRemoteVersion(version){
- if(version!==remoteVersion)throw new Error("Il catalogo è cambiato durante la verifica. Le modifiche locali sono state conservate. Riprova il salvataggio.");
+async function checkedWrite(key,request,baseline,commit,readLatest,describe){
+ const fingerprint=JSON.stringify([request,baseline]);
+ const previous=reviewedConflicts.get(key);
+ reviewedConflicts.delete(key);
+ const expected=previous?.fingerprint===fingerprint?previous.expected:baseline;
+ const {data,error}=await commit(expected);
+ if(!error)return {data};
+ if(error.code!=="PT409")throw error;
+
+ message("Conflitto con un’altra sessione. Le modifiche locali sono state conservate.",true);
+ const latest=await readLatest(expected);
+ if(!latest)return null;
+ const differences=describe(expected,latest,request);
+ const summary=differences.length?differences.join("\n"):"I valori coincidono di nuovo. Verifica le modifiche prima di riprovare.";
+ if(confirm(summary+"\n\nUsare questi valori come base? Le tue modifiche restano in bozza. Premi di nuovo Salva, o ripeti il comando, per applicarle.")){
+  reviewedConflicts.set(key,{fingerprint,expected:latest});
+  message("Base aggiornata per questo tentativo. Rivedi le modifiche locali e ripeti il comando per salvarle.");
+ }
+ return null;
 }
 
-async function checkConflicts(table,changes,base){
- const version=remoteVersion;
- const fields=[...new Set(changes.flatMap(change=>Object.keys(change)))];
- const query=sb.from(table).select(fields.join(","));
- const {data,error}=await (table==="manager_pricing_settings"?query.eq("id",true).single():query.in("id",changes.map(change=>change.id)));
- if(error)throw error;
- checkRemoteVersion(version);
- const conflicts=changes.filter(change=>{
-  const latest=(Array.isArray(data)?data:[data]).find(row=>row?.id===change.id);
-  if(!latest)throw new Error("Un elemento modificato non è più disponibile. La bozza è stata conservata.");
-  const original=base.find(row=>row.id===change.id);
-  return Object.keys(change).some(key=>{
-   if(key==="id")return false;
-   const normalize=value=>key==="afterparty_start_time"||key==="afterparty_end_time"?String(value??"").slice(0,5):value;
-   return !sameValue(normalize(latest[key]),normalize(original[key]))&&!sameValue(normalize(latest[key]),normalize(change[key]));
-  });
+function snapshot(row,fields){
+ return Object.fromEntries(fields.map(field=>[field,row[field]??null]));
+}
+
+function checkedBatch(kind,table,payload,rows){
+ const changes=payload.map(({id,...patch})=>{
+  const fields=kind==="addon_delete"?addonDeleteFields:Object.keys(patch);
+  if(kind==="product"&&patch.display_price===null)fields.push("price");
+  return {id,patch,expected:snapshot(rows.find(row=>row.id===id),fields)};
  });
- if(!conflicts.length)return true;
- message("Alcuni campi sono stati modificati da un’altra sessione. Le bozze sono ancora disponibili.",true);
- return confirm("Alcuni campi sono stati modificati da un’altra sessione. Vuoi sostituire i valori remoti con le tue modifiche?");
+ return checkedWrite(kind,changes,changes.map(change=>change.expected),
+  expected=>sb.rpc("manager_apply_checked_batch",{p_kind:kind,
+   p_changes:changes.map(({id,patch},i)=>({id,patch,expected:expected[i]}))}),
+  async expected=>{
+   const fields=[...new Set(expected.flatMap(row=>Object.keys(row)))];
+   const query=sb.from(table).select(["id",...fields].join(","));
+   const {data,error}=await (kind==="afterparty"?query.eq("id",true):query.in("id",changes.map(change=>change.id)));
+   if(error)throw error;
+   if(changes.some(({id})=>!data.some(row=>row.id===id))){
+    message("Un elemento non è più disponibile. La bozza resta visibile: annulla la modifica per aggiornare il catalogo.",true);
+    return null;
+   }
+   return changes.map(({id},i)=>snapshot(data.find(row=>row.id===id),Object.keys(expected[i])));
+  },
+  (expected,latest)=>latest.flatMap((row,i)=>Object.keys(row)
+   .filter(field=>!sameValue(row[field],expected[i][field]))
+   .map(field=>{
+    const item=rows.find(base=>base.id===changes[i].id);
+    const label=item.display_name||item.name||item.bacco_code||"Configurazione AFTERPARTY";
+    const pending=Object.hasOwn(changes[i].patch,field)?JSON.stringify(changes[i].patch[field]):"—";
+    return label+" · "+field+": remoto "+JSON.stringify(row[field])+", bozza "+pending;
+   })));
 }
 
 function applyChanges(rows,changes){
@@ -255,9 +291,9 @@ async function saveProducts(){
  if(!payload.length){drafts.clear();renderProductRows();return;}
  $("saveProducts").disabled=true;
  try{
-  if(!await checkConflicts("products",payload,products))return;
-  const {data:batchId,error}=await sb.rpc("manager_save_product_batch",{p_changes:payload});
-  if(error)throw error;
+  const result=await checkedBatch("product","products",payload,products);
+  if(!result)return;
+  const {data:batchId}=result;
   applyChanges(products,payload);drafts.clear();renderProductRows();queueRefresh();
   if(batchId)message("Modifiche salvate. Rilevata una variazione di prezzo: registrata nel riepilogo email Admin. Invio email da completare con il servizio di posta.",false);
   else toast("Modifiche prodotto salvate.");
@@ -271,14 +307,8 @@ async function saveCategories(){
   return {id:d.id,...changedFields(d,base,Object.keys(d).filter(key=>key!=="id"))};
  });
  try{
-  if(!await checkConflicts("categories",payload,categories))return;
-  for(const {id,...patch} of payload){
-   const {error}=await sb.from("categories").update(patch).eq("id",id);
-   if(error)throw error;
-   applyChanges(categories,[{id,...patch}]);
-   categoryDrafts.delete(id);
-   queueRefresh();
-  }
+  if(!await checkedBatch("category","categories",payload,categories))return;
+  applyChanges(categories,payload);categoryDrafts.clear();queueRefresh();
   toast("Regole categoria salvate.");
  }catch(e){console.error(e);message("Non è stato possibile salvare le categorie: "+(e.message||""),true);}
  finally{renderCategories();}
@@ -293,9 +323,9 @@ async function saveAddons(){
   return;
  }
  try{
-  if(!await checkConflicts("manager_addons",payload,addons))return;
-  const {data:batchId,error}=await sb.rpc("manager_save_addon_batch",{p_changes:payload});
-  if(error)throw error;
+  const result=await checkedBatch("addon","manager_addons",payload,addons);
+  if(!result)return;
+  const {data:batchId}=result;
   applyChanges(addons,payload);
   addonDrafts.clear();renderAddons();queueRefresh();
   if(batchId)message("Aggiunte salvate. La variazione prezzo è registrata nel riepilogo email Admin; invio email da completare con il servizio di posta.",false);
@@ -305,10 +335,8 @@ async function saveAddons(){
 async function saveAfterparty(){
  try{
   if(!Object.keys(afterpartyPatch).length)return;
-  if(!await checkConflicts("manager_pricing_settings",[{id:true,...afterpartyPatch}],[savedSettings]))return;
-  const patch={...afterpartyPatch,updated_by:user.id,updated_at:new Date().toISOString()};
-  const {error}=await sb.from("manager_pricing_settings").update(patch).eq("id",true);if(error)throw error;
-  savedSettings=settings={...settings,...patch};afterpartyPatch={};
+  if(!await checkedBatch("afterparty","manager_pricing_settings",[{id:true,...afterpartyPatch}],[savedSettings]))return;
+  savedSettings=settings={...savedSettings,...afterpartyPatch};afterpartyPatch={};
   renderAfterparty();afterpartyBaseline=afterpartyValues();queueRefresh();toast("Configurazione AFTERPARTY aggiornata.");
  }catch(e){console.error(e);message("Configurazione AFTERPARTY non salvata: "+(e.message||""),true);}
 }
@@ -339,17 +367,17 @@ async function createAddon(){
 async function toggleGroup(id){
  const g=groups.find(x=>x.id===id);if(!g)return;
  const active=!g.active;
- if(!await checkConflicts("manager_addon_groups",[{id,active}],groups))return;
- const {error}=await sb.from("manager_addon_groups").update({active}).eq("id",id);if(error){message("Modifica gruppo non riuscita: "+error.message,true);return;}
+ if(!await checkedBatch("addon_group","manager_addon_groups",[{id,active}],groups))return;
  g.active=active;renderAddons();queueRefresh();toast(active?"Gruppo riattivato.":"Gruppo disattivato.");
 }
 async function deleteAddon(id){
  const a=addons.find(x=>x.id===id);if(!a||!confirm('Eliminare l\'aggiunta "'+a.name+'"?'))return;
- const {error}=await sb.from("manager_addons").delete().eq("id",id);if(error){message("Eliminazione non riuscita: "+error.message,true);return;}
+ if(!await checkedBatch("addon_delete","manager_addons",[{id}],addons))return;
  addonDrafts.delete(id);addons=addons.filter(addon=>addon.id!==id);renderAddons();
  queueRefresh();toast("Aggiunta eliminata.");
 }
 function openAssignments(groupId){
+ reviewedConflicts.delete("assignments");
  assignmentGroupId=groupId;
  const g=groups.find(x=>x.id===groupId);$("assignmentTitle").textContent="ASSEGNA: "+(g?.name||"GRUPPO");
  const catIds=new Set(catLinks.filter(x=>x.group_id===groupId).map(x=>x.category_id));
@@ -363,18 +391,27 @@ async function saveAssignments(){
  const catIds=[...document.querySelectorAll("[data-assignment-category]:checked")].map(x=>x.dataset.assignmentCategory);
  const productIds=[...document.querySelectorAll("[data-assignment-product]:checked")].map(x=>x.dataset.assignmentProduct);
  try{
-  const version=remoteVersion;
-  const [remoteCategories,remoteProducts]=await Promise.all([
-   sb.from("manager_category_addon_groups").select("category_id,group_id"),
-   sb.from("manager_product_addon_groups").select("product_id,group_id")
-  ]);
-  if(remoteCategories.error||remoteProducts.error)throw remoteCategories.error||remoteProducts.error;
-  checkRemoteVersion(version);
-  const groupLinks=(rows,key)=>JSON.stringify(rows.filter(row=>row.group_id===assignmentGroupId).map(row=>row[key]).sort());
-  if((groupLinks(remoteCategories.data,"category_id")!==groupLinks(catLinks,"category_id")||
-      groupLinks(remoteProducts.data,"product_id")!==groupLinks(productLinks,"product_id"))&&
-      !confirm("Le associazioni sono cambiate in un’altra sessione. Vuoi sostituirle con quelle selezionate?"))return;
-  const {error}=await sb.rpc("manager_set_addon_group_assignments",{p_group_id:assignmentGroupId,p_category_ids:catIds,p_product_ids:productIds});if(error)throw error;
+  const groupLinks=(rows,key)=>rows.filter(row=>row.group_id===assignmentGroupId).map(row=>row[key]).sort();
+  const baseline=[groupLinks(catLinks,"category_id"),groupLinks(productLinks,"product_id")];
+  const result=await checkedWrite("assignments",[assignmentGroupId,catIds,productIds],baseline,
+   ([expectedCategories,expectedProducts])=>sb.rpc("manager_set_checked_addon_assignments",{
+    p_group_id:assignmentGroupId,p_expected_category_ids:expectedCategories,p_expected_product_ids:expectedProducts,
+    p_category_ids:catIds,p_product_ids:productIds
+   }),
+   async()=>{
+    const [remoteCategories,remoteProducts]=await Promise.all([
+     sb.from("manager_category_addon_groups").select("category_id,group_id").eq("group_id",assignmentGroupId),
+     sb.from("manager_product_addon_groups").select("product_id,group_id").eq("group_id",assignmentGroupId)
+    ]);
+    if(remoteCategories.error||remoteProducts.error)throw remoteCategories.error||remoteProducts.error;
+    return [groupLinks(remoteCategories.data,"category_id"),groupLinks(remoteProducts.data,"product_id")];
+   },
+   (_expected,[remoteCategories,remoteProducts])=>{
+    const labels=(ids,rows)=>ids.map(id=>rows.find(row=>row.id===id)?.name||id).join(", ")||"nessuno";
+    return ["Categorie remote: "+labels(remoteCategories,categories)+" · bozza: "+labels(catIds,categories),
+     "Prodotti remoti: "+labels(remoteProducts,products)+" · bozza: "+labels(productIds,products)];
+   });
+  if(!result)return;
   catLinks=[...catLinks.filter(row=>row.group_id!==assignmentGroupId),...catIds.map(category_id=>({category_id,group_id:assignmentGroupId}))];
   productLinks=[...productLinks.filter(row=>row.group_id!==assignmentGroupId),...productIds.map(product_id=>({product_id,group_id:assignmentGroupId}))];
   $("assignmentModal").hidden=true;queueRefresh();toast("Associazioni aggiornate.");
@@ -384,9 +421,10 @@ function bindRealtime(){
  liveChannel=sb.channel("manager-menu-live")
   .on("postgres_changes",{event:"*",schema:"public",table:"products"},()=>refreshRemote("prodotti"))
   .on("postgres_changes",{event:"*",schema:"public",table:"categories"},()=>refreshRemote("categorie"))
-  .on("postgres_changes",{event:"*",schema:"public",table:"manager_pricing_settings"},()=>refreshRemote("AFTERPARTY"))
-  .on("postgres_changes",{event:"*",schema:"public",table:"manager_addons"},()=>refreshRemote("aggiunte"))
   .subscribe(status=>$("connectionStatus").classList.toggle("online",status==="SUBSCRIBED"));
+ sb.channel("manager-catalog-private",{config:{private:true}})
+  .on("broadcast",{event:"catalog_changed"},()=>refreshRemote("catalogo Manager"))
+  .subscribe();
 }
 function hasEdits(){
  return changedCount()>0||Object.keys(afterpartyPatch).length>0||
@@ -398,7 +436,6 @@ function queueRefresh(){
  if(!saving&&!hasEdits())queueMicrotask(flushRefresh);
 }
 function refreshRemote(what){
- remoteVersion++;
  if(hasEdits()){
   $("mmRefreshStatus").textContent="Aggiornamenti "+what+" rilevati da un’altra sessione. Saranno caricati dopo la risoluzione delle modifiche locali.";
   $("mmRefreshStatus").hidden=false;
@@ -452,12 +489,15 @@ function bindEvents(){
  $("addonsList").addEventListener("input",e=>{const el=e.target.closest("[data-addon-field]");if(el)updateAddonDraft(el.dataset.id,el.dataset.addonField,el.type==="checkbox"?el.checked:el.type==="number"?el.valueAsNumber:el.value);});
  $("addonsList").addEventListener("change",e=>{const el=e.target.closest("[data-addon-field]");if(el)updateAddonDraft(el.dataset.id,el.dataset.addonField,el.type==="checkbox"?el.checked:el.type==="number"?el.valueAsNumber:el.value);});
  $("addonsList").addEventListener("click",e=>{const a=e.target.closest("[data-assign-group]");if(a)openAssignments(a.dataset.assignGroup);const t=e.target.closest("[data-toggle-group]");if(t)runSave(()=>toggleGroup(t.dataset.toggleGroup));const d=e.target.closest("[data-delete-addon]");if(d)runSave(()=>deleteAddon(d.dataset.deleteAddon));});
+ $("assignmentModal").addEventListener("change",()=>reviewedConflicts.delete("assignments"));
  $("assignmentSearch").addEventListener("input",()=>{const q=$("assignmentSearch").value.trim().toLowerCase();document.querySelectorAll("[data-assignment-product-row]").forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
  $("afterpartyEnabled").addEventListener("change",renderAfterpartyPreview);$("afterpartyPercent").addEventListener("input",renderAfterpartyPreview);$("roundingMode").addEventListener("change",renderAfterpartyPreview);
  ["afterpartyStart","afterpartyEnd","afterpartyOverride","roundingThreshold","roundingBelow","roundingAbove","roundingFixed"].forEach(id=>$(id).addEventListener("input",renderAfterpartyPreview));
  function renderAfterpartyPreview(){
   const form=afterpartyValues();
-  afterpartyPatch=changedFields(form,afterpartyBaseline,Object.keys(form));
+  const patch=changedFields(form,afterpartyBaseline,Object.keys(form));
+  if(JSON.stringify(patch)!==JSON.stringify(afterpartyPatch))reviewedConflicts.delete("afterparty");
+  afterpartyPatch=patch;
   settings={...savedSettings,...form};
   renderAfterparty(false);
  }
@@ -470,7 +510,6 @@ async function boot(){
  try{
   const {data:{session}}=await sb.auth.getSession();
   if(!session?.user){location.replace("./account.html");return;}
-  user=session.user;
   const [m,a]=await Promise.all([sb.rpc("is_homelywood_manager"),sb.rpc("is_homelywood_admin")]);
   if(m.error||!m.data){location.replace("./manager-preview.html?denied=1");return;}
   isAdmin=!a.error&&!!a.data;

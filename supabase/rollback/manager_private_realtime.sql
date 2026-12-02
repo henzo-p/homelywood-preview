@@ -1,0 +1,13 @@
+begin;
+drop trigger manager_realtime_group_changes on public.manager_addon_groups;
+drop trigger manager_realtime_addon_changes on public.manager_addons;
+drop trigger manager_realtime_settings_changes on public.manager_pricing_settings;
+drop trigger manager_realtime_category_links on public.manager_category_addon_groups;
+drop trigger manager_realtime_product_links on public.manager_product_addon_groups;
+drop trigger manager_realtime_product_exclusions on public.manager_product_addon_exclusions;
+drop function public.invalidate_manager_private_catalog();
+drop policy manager_catalog_private_receive on realtime.messages;
+drop policy manager_catalog_private_guard on realtime.messages;
+drop policy manager_catalog_private_deny_anon on realtime.messages;
+drop policy manager_catalog_private_deny_client_send on realtime.messages;
+commit;
