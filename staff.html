@@ -204,6 +204,9 @@
       showLogin("Il tuo account non dispone del privilegio di accesso alla Kitchen Dashboard.");
       return;
     }
+    const permissionChecks=await Promise.all(["view_orders","acknowledge_orders","update_order_status"].map(operation=>db.rpc("staff_has_operation_access",{p_area_key:"kitchen",p_operation_key:operation})));
+    if(permissionChecks[0].error||!permissionChecks[0].data){showLogin("Non sei autorizzato a visualizzare le comande della cucina.");return;}
+    currentPermissions={view_orders:true,acknowledge_orders:!!permissionChecks[1].data,update_order_status:!!permissionChecks[2].data};
     currentProfile=data;
     $("welcome").textContent=(data.full_name || "Staff Homelywood")+" · "+data.role.toUpperCase();
     showDashboard();
@@ -435,6 +438,7 @@
       const key=ackButton.dataset.ackOrderId;
       pendingNewOrderIds.delete(key);
       acknowledgedOrderIds.add(key);
+      await audit("order_acknowledged","Presa visione ordine "+key);
       renderOrders(currentOrders);
       return;
     }
