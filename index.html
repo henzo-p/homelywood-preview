@@ -706,9 +706,11 @@ const M=[
 
 
 
+
 const BURGER_GROUP_VARIANTS=new Set([3502,3503,3504,3505,3506,3507,3508,3509,3512,3513,3515,3517,3518,3519,3521,3525,3527,3528,3529,3530,3531,3532,3533,3534,3535,3538,3555,3573]);
 const DOUBLE_BURGER_PRODUCTS=new Set([2301,2317,2307,2308,9071,2315,9072,2314,9073,2328]);
 const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM BUFFALO MOZZARELLA":"PIADINA CRUDO E BUFALA","CHICKEN POPCORN":"HOMELYWOOD CINEMA CHICKEN POPCORN","PIZZA WRAP":"ROLLED PIZZA WRAP"};
+let menuModifiersReady=false;
 function normalizeProductName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g," ").replace(/\*/g," ").replace(/[^a-z0-9]+/gi," ").trim().toUpperCase()}
 function priceOptions(item){return Array.isArray(item[4])?item[4]:[["",Number(item[4])||0]]}
 function variationLabel(v){return String(v.short_description||v.description1||v.description2||"").trim()}
@@ -724,6 +726,7 @@ async function loadMenuModifiers(){
   ]);
   for(const result of results){if(result.error)throw result.error}
   const products=results[0].data||[],variations=results[1].data||[],direct=results[2].data||[],byGroup=results[3].data||[];
+  if(!products.length||!variations.length)throw new Error("Catalogo prodotti o varianti non disponibile");
   const productByName=new Map(products.map(p=>[normalizeProductName(p.name),p]));
   const variationByCode=new Map(variations.map(v=>[Number(v.bacco_code),v]));
   const directByProduct=new Map(),groupByCode=new Map();
@@ -743,15 +746,21 @@ async function loadMenuModifiers(){
    const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
    item[8]=productCode;item[9]=mods;mapped++;if(mods.length)customizable++;
   }));
-  if(status){status.hidden=false;status.textContent="Personalizzazioni caricate: "+customizable+" prodotti. Catalogo e prezzi del menu restano quelli approvati; le opzioni sono lette dallo staging Bacco.";status.classList.remove("error")}
+  menuModifiersReady=true;
+  if(status){status.hidden=false;status.textContent="Per i piatti personalizzabili, il pulsante + apre le opzioni prima dell’aggiunta al carrello.";status.classList.remove("error")}
   console.info("Homelywood staging menu mapping:",{mapped,customizable,products:products.length,variations:variations.length});
   rMenu();
- }catch(error){console.error("Homelywood menu modifiers:",error);if(status){status.hidden=false;status.textContent="Personalizzazioni non disponibili al momento. Il menu resta consultabile, ma gli articoli verranno aggiunti senza modificatori.";status.classList.add("error")}}
+ }catch(error){
+  menuModifiersReady=false;console.error("Homelywood menu modifiers:",error);
+  if(status){status.hidden=false;status.textContent="Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";status.classList.add("error")}
+  rMenu();
+ }
 }
 function tagHtml(tags){
   const map={new:["NEW","new"],vegetariano:["V","veg"],vegano:["V / VE","veg"],piccante:["HOT","hot"]};
   return (tags||[]).map(t=>`<span class="tag ${map[t][1]}">${map[t][0]}</span>`).join("");
 }
+
 
 
 function renderItem(x,catIdx,itemIdx,isBeer){
@@ -760,7 +769,8 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+(alg?'<div class="meta"><span class="alg">Allergeni: '+esc(alg)+'</span></div>':"")+'</div><div class="pr">'+variants.map((v,index)=>{
   const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
-  return '<div class="vr"><span>'+(v[0]?esc(v[0])+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' aria-label="'+(mods.length?'Personalizza e aggiungi ':'Aggiungi ')+esc(x[0])+' al carrello">+</button></div>';
+  const disabled=menuModifiersReady?"":"disabled";
+  return '<div class="vr"><span>'+(v[0]?esc(v[0])+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+(mods.length?'Personalizza e aggiungi ':'Aggiungi ')+esc(x[0])+' al carrello">+</button></div>';
  }).join("")+'</div></div>';
 }
 function rMenu(){
