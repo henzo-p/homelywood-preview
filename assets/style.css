@@ -181,3 +181,15 @@ nav.bt a.on{color:var(--go)}
 /* Homelywood v14.3 · edit cart customizations */
 .cr-edit{display:inline-block;margin-top:5px;padding:2px 0;border:0;background:transparent;color:var(--go);font:inherit;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .cr-edit:hover{color:#ffd36b}
+
+/* Unified staging: size choices inside the approved product customizer */
+.customizer-variants{margin:0 0 16px}
+.customizer-variant-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.customizer-variant{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:#1a1a1a;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.customizer-variant strong{color:var(--go);font-size:14px}
+.customizer-variant.selected{border-color:var(--go);background:#242017}
+.hdr-account{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;color:var(--go);font-size:11px;font-weight:800;letter-spacing:.04em;text-decoration:none}
+.hdr-account:hover{border-color:var(--go)}
+
+.add:disabled{opacity:.38;cursor:not-allowed;transform:none}
+#menu-modifier-status.error{border-color:#8f4141;color:#ffc1c1}
