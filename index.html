@@ -387,6 +387,9 @@ const applyLang = (lang) => {
   const featureTitle=document.querySelector(".home-feature h2");if(featureTitle)featureTitle.innerHTML=lang==="en"?"WE’RE NOT YOUR USUAL <b>PUB.</b>":"NON SIAMO IL SOLITO <b>PUB.</b>";
   const featureText=document.querySelector(".home-feature p");if(featureText)featureText.textContent=lang==="en"?"Australian Black Angus, homemade fresh pasta, oven-baked specialties, Churrasco grill and draft beers. The Homelywood taste, our way.":"Australian Black Angus, pasta fresca fatta in casa, forno, griglia Churrasco e birre alla spina. Il gusto Homelywood, a modo nostro.";
   const featureLink=document.querySelector(".home-feature .home-text-link");if(featureLink)featureLink.textContent=lang==="en"?"DISCOVER HOMELYWOOD":"SCOPRI HOMELYWOOD";
+  const marketKicker=document.querySelector(".home-market .tile-kicker");if(marketKicker)marketKicker.textContent=lang==="en"?"LIVE PRICES":"QUOTAZIONI LIVE";
+  const marketTitle=document.querySelector(".home-market h2");if(marketTitle)marketTitle.innerHTML=lang==="en"?"BEER <b>MARKET</b>":"BORSA <b>DELLA BIRRA</b>";
+  const marketLink=document.querySelector(".home-market .home-text-link");if(marketLink)marketLink.textContent=lang==="en"?"VIEW ALL ↗":"VEDI TUTTE ↗";
   const beerNote=document.querySelector("#v-borsa .note");if(beerNote)beerNote.textContent=lang==="en"?"Live draft beer prices. ★ = your favourites (max. 3). We’ll alert you with a countdown when a favourite drops. Demo mode: prices change automatically every few seconds.":T.it.borsaNote;
   const beerTitle=document.querySelector("#v-borsa h1");if(beerTitle)beerTitle.innerHTML=lang==="en"?"BEER <b>MARKET</b>":"BORSA DELLA <b>BIRRA</b>";
   const directions=document.querySelector("#v-info .btns a");if(directions)directions.textContent=lang==="en"?"DIRECTIONS":"INDICAZIONI";
