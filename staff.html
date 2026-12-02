@@ -224,7 +224,7 @@
     if(Array.isArray(selectedOptions)){
       options=selectedOptions.map(option=>{
         if(typeof option==="string")return option;
-        return option?.label||option?.name||option?.description||"";
+        return option?.display_label||option?.label||option?.name||option?.description||"";
       }).filter(Boolean);
     }
     if(!options.length && variantLabel){
