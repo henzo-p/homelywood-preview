@@ -190,3 +190,6 @@ nav.bt a.on{color:var(--go)}
 .customizer-variant.selected{border-color:var(--go);background:#242017}
 .hdr-account{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;color:var(--go);font-size:11px;font-weight:800;letter-spacing:.04em;text-decoration:none}
 .hdr-account:hover{border-color:var(--go)}
+
+.add:disabled{opacity:.38;cursor:not-allowed;transform:none}
+#menu-modifier-status.error{border-color:#8f4141;color:#ffc1c1}
