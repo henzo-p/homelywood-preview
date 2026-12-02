@@ -1,6 +1,8 @@
 -- Homelywood customer fulfillment modes and server-side availability enforcement
 -- Staging migration: feature/manager-menu-pricing-v1
 
+alter publication supabase_realtime add table public.products, public.categories;
+
 alter table public.customer_orders
   drop constraint if exists customer_orders_order_type_check;
 
