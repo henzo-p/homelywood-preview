@@ -134,3 +134,52 @@ This candidate is an isolated Manager module, not yet the complete Manager-to-cu
 Vercel's static build completed and the Preview deployment reached `READY`. The build log reports a static output build; this is not evidence of JavaScript runtime correctness, authenticated Manager access, successful RPC writes, or end-to-end browser behavior. Those checks remain open.
 
 This candidate branch is **not an approved checkpoint** and must not be merged into the baseline or promoted to production without further verification and explicit approval of its exact commit.
+
+
+## 12. Integrated candidate after the approved baseline
+
+**Current candidate head:** `00677c36efc107d69be4c0dcf5a2a2a27caea238`  
+**Base:** `2b0984886755f17a7253cc8590a70754309ac291`  
+**Compare:** 15 commits ahead, 0 behind; merge base is the approved SHA.  
+**Changed files:** 8. `index.html` changed incrementally (+130/-30); it was not replaced with the older Manager-branch copy.
+
+### Customer-menu / checkout integration now included
+
+- Menu Manager module is linked from the existing approved Manager dashboard; the existing Homelywood ID entry flow is retained.
+- The customer menu continues using the approved v14 bilingual item data and secondary-title rendering. The Manager's single Italian `display_name` / `display_description` overrides are applied to Italian primary name/description only. Existing English commercial names and secondary subtitles are not overwritten.
+- The approved Bacco product/variation mapping is retained. The customer loader now also reads product UUID, Manager display price, product-level mode overrides and category defaults for `dine_in`, `takeaway`, and `delivery`.
+- Product and category changes trigger Supabase Realtime refreshes, with a 60-second polling fallback. The active cart refreshes publication state, per-mode availability, and base pricing.
+- Checkout now offers `Mangia qui`, `Asporto`, and `Delivery`; the UI labels and validation messages are Italian/English. Delivery address is required only for delivery; on-site payment text is distinct from pickup/delivery payment text.
+- The cart shows unavailable items for the selected mode and supports removing incompatible items or returning to the menu. Submission uses the existing `submit_customer_order` RPC and maps the modes to `dine_in`, `takeaway`, and `delivery`; it does not write directly to order tables.
+- If the server reports a catalog/price/availability mismatch, the customer menu reloads and refreshes the cart rather than submitting stale data.
+- The double-burger large-size surcharge is not added twice during a cart refresh; the form's delivery address state is reset correctly after a successful order.
+
+### Verification completed
+
+- GitHub Actions run `46868207950` for head `00677c36`: **success**.
+- Node parsed the inline JavaScript in `index.html` successfully (1 inline script block).
+- Static assertions passed for the three sale modes, Manager availability fields, secure RPC call, Manager dashboard link, and approved English secondary-name presentation.
+- Read-only Supabase staging inspection confirmed `products` and `categories` are members of `supabase_realtime`.
+- Direct INSERT privileges on `customer_orders` and `customer_order_items` are false for both `anon` and `authenticated`; the existing public RPC remains the checkout entry point.
+- The current staging database has an order-type constraint that includes `dine_in`, `takeaway`, and `delivery`.
+- No migration or database write was executed during this integration.
+
+### Vercel preview limitation
+
+The latest available READY Vercel deployment for this branch is commit `927881a397136e6bcf2b9e8e32784bdfc5f04872`:
+
+https://homelywood-staging-preview-6jocvy9h9-henzo-org.vercel.app/
+
+It predates the final cart edge-case corrections and is **not** the exact current candidate head. A deployment for `00677c36` was attempted as Preview but Vercel rejected deployment creation with `402 payment_required` / `api-deployments-young-hobby-team-24h` (more than 100 deployments in 24 hours; retryAfter 86400). No project settings, billing, production deployment, or database were changed. Do not treat the older Preview URL as validation of the final candidate.
+
+### Remaining work before approval / production
+
+1. Browser end-to-end testing with a real authenticated Manager account and a customer session is still outstanding. Static syntax success is not a functional E2E test.
+2. Customer-side AFTERPARTY effective pricing and server-calculated order price snapshots are not yet integrated. The customer RPC currently validates the base/display price and selected Bacco variants; it must be extended server-side before AFTERPARTY prices can be used.
+3. Admin email notifications after price changes are not implemented.
+4. The table number / QR-table context for dine-in is not yet included in this checkout flow.
+5. The Manager source still uses 02:00–11:00 as its example AFTERPARTY schedule; this is not an approved business rule. New add-ons default to AFTERPARTY-eligible in the source and need review. Category saves are individual updates rather than one atomic batch.
+6. Supabase migration history still reports `20261202093552_manager_menu_pricing_batch_fixes` as its latest tracked migration even though the live staging database already contains the later order-mode and checkout-hardening structures. Reconcile and test a clean, ordered migration chain before rebuilding another environment or production.
+7. The helper `private.insert_customer_order_atomic(jsonb,jsonb)` currently has EXECUTE grants for `anon` and `authenticated`, and schema USAGE for both roles. Its reachability through the Data API depends on the project's exposed-schema configuration, which has not been conclusively verified. Confirm that `private` is not exposed or tighten the grants/architecture before production; do not assume schema naming alone protects it.
+
+**Approval status:** this branch is a candidate built from the last approved checkpoint. The new Manager/checkout behavior remains unapproved until the user reviews the exact deployed commit and explicitly approves it.
