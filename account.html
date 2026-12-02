@@ -117,14 +117,16 @@ async function renderAccount(user){
   await logAccountActivity(user,"account_access","account");
 
   if(profile.is_admin||profile.is_manager||profile.role==="manager"){
-    location.replace("./manager-preview.html");
+    location.replace("./workspace.html");
     return;
   }
   if(profile.role==="kitchen"){
-    location.replace("./staff.html");
+    location.replace("./workspace.html");
     return;
   }
   if(["waiter","cashier","delivery"].includes(profile.role)){
+    location.replace("./workspace.html");
+    return;
     $("authPanel").classList.add("hidden");
     $("accountPanel").classList.add("hidden");
     $("staffPanel").classList.remove("hidden");
