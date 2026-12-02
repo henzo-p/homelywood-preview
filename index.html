@@ -414,6 +414,8 @@ const applyLang = (lang) => {
   const msearch = document.querySelector('#msearch');
   if (msearch) msearch.placeholder = langData.searchPlaceholder;
   
+  const menuTitle = document.querySelector("#v-menu h1");
+  if (menuTitle) menuTitle.innerHTML = langData.menuTitle;
   const menuNote = document.querySelector('#v-menu .note');
   if (menuNote) menuNote.textContent = langData.menuNote;
   
