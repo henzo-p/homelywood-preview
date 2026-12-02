@@ -87,6 +87,66 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 @media(max-width:600px){.hw-kitchen .shell{padding:12px}.hw-kitchen .order-head{flex-direction:row;flex-wrap:wrap}.hw-kitchen .kitchen-tools{width:100%}.hw-kitchen .kitchen-tools .btn{flex:1}.hw-kitchen .stats{width:100%}.hw-kitchen .stat{flex:1}.hw-kitchen .status-actions .status-btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.hw-kitchen .order.is-new,.hw-kitchen .new-dot,.hw-kitchen .alert-banner .bell{animation:none}}
 </style>
+<style>
+/* Vector Light V1 — KDS. Workflow first: preserve DOM, chronological order, permissions,
+   acknowledgement and state transitions. No new counters, actions or status grouping. */
+body.hw-kitchen{background:#111;padding:0}
+.hw-kitchen .shell{width:min(1800px,100%);padding:16px clamp(12px,2vw,28px) 28px}
+.hw-kitchen header{position:relative;isolation:isolate;overflow:hidden;padding:12px 16px;margin:0 0 18px;border:1px solid #444;border-bottom-color:#805b09;border-radius:12px;background:radial-gradient(ellipse at 95% 0,#51320e 0,transparent 58%),#121212}
+.hw-kitchen header::after{content:"";position:absolute;inset:0 0 0 auto;width:38%;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 100% 110%,transparent 0 25px,#f2a90012 26px 27px,transparent 28px 42px)}
+.hw-kitchen .brand{gap:14px;font-size:30px}
+.hw-kitchen .brand img{width:46px;height:46px}
+.hw-kitchen .brand span{border-left:1px solid #555;padding-left:14px}
+.hw-kitchen .brand small{color:#e6ad58;letter-spacing:.11em}
+.hw-kitchen header .btn{background:#242424;border-color:#555;padding:8px 14px}
+.hw-kitchen #dashboard>.topline:first-child{padding:10px 0 15px;border-bottom:1px solid #383838;gap:14px}
+.hw-kitchen #dashboard h1{font-size:clamp(38px,4vw,60px);line-height:1;margin-bottom:6px}
+.hw-kitchen #welcome{font-size:15px;overflow-wrap:anywhere}
+.hw-kitchen .stat{min-width:145px;background:radial-gradient(ellipse at 100% 100%,#6b450c44,transparent 75%),#1b1b1b;border:1px solid #805b09;border-radius:10px;padding:12px 18px}
+.hw-kitchen .stat b{font:46px/1 var(--hw-display);color:var(--hw-text)}
+.hw-kitchen .stat span{font:20px/1.1 var(--hw-display);display:block;margin-top:3px;color:#ffd27a}
+.hw-kitchen #last-refresh{font-size:14px}
+.hw-kitchen .kitchen-tools .btn{min-height:44px;background:#242424;border-color:#555}
+.hw-kitchen .kitchen-tools .sound-on{color:var(--hw-success);border-color:var(--hw-success);background:#172718}
+.hw-kitchen .alert-banner{padding:12px 16px;border:1px solid #f2a900;background:#35260d}
+.hw-kitchen .alert-banner strong{font:25px/1.1 var(--hw-display);color:#ffd27a}
+.hw-kitchen .alert-banner span:not(.bell){font-size:16px}
+.hw-kitchen .orders{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:12px}
+.hw-kitchen .orders>.empty{grid-column:1/-1}
+.hw-kitchen .order{border:1px solid #555;background:#181818;border-radius:11px;min-width:0}
+.hw-kitchen .order-head{padding:14px;align-items:flex-start;background:#242424;border-bottom:1px solid #444;gap:10px}
+.hw-kitchen .order-head>div{min-width:0}
+.hw-kitchen .order-code{font:30px/1 var(--hw-display);overflow-wrap:anywhere}
+.hw-kitchen .order-head .muted{margin-top:5px;font-size:20px;line-height:1.2;font-weight:700;color:var(--hw-text)}
+.hw-kitchen .pill{flex-shrink:0;max-width:48%;font-size:14px;font-weight:700;background:#33250f;border:1px solid #805b09;color:#ffd27a;border-radius:8px;padding:6px 9px;overflow-wrap:anywhere}
+.hw-kitchen .order:has([data-order-status="ready"]) .pill{background:#33250f;color:#ffd27a}
+.hw-kitchen .order:has(.status-note) .pill{background:#19291a;color:var(--hw-success);border-color:#507948}
+.hw-kitchen .order-body{padding:12px 14px 14px}
+.hw-kitchen .items{gap:0}
+.hw-kitchen .items li{justify-content:flex-start;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #3b3b3b}
+.hw-kitchen .items li:first-child{padding-top:2px}
+.hw-kitchen .qty{min-width:42px;padding:5px 4px;background:#33250f;border-radius:6px;text-align:center;font:26px/1 var(--hw-display);color:#ffd27a}
+.hw-kitchen .item-name{font-size:clamp(18px,1.45vw,22px);line-height:1.3}
+.hw-kitchen .item-name b{font-weight:700}
+.hw-kitchen .variant-list{margin-top:7px;gap:5px}
+.hw-kitchen .variant-row{font-size:16px;line-height:1.35;padding:5px 8px;border-left:3px solid #f2a900;background:#30250f;color:#ffe1a3}
+.hw-kitchen .item-name>.muted{font-size:15px!important;color:#ffd3dc;margin-top:6px!important}
+.hw-kitchen .notes{font-size:16px;color:#ffe1a3;background:#30250f;border-left:3px solid var(--hw-gold);padding:10px 12px;overflow-wrap:anywhere}
+.hw-kitchen .details{gap:5px 12px;margin-top:12px;font-size:14px;line-height:1.3}
+.hw-kitchen .order-actions,.hw-kitchen .status-actions{margin-top:10px}
+.hw-kitchen .ack-btn,.hw-kitchen .status-btn{width:100%;min-height:50px;font-size:23px}
+.hw-kitchen .ack-btn{background:#34260d;color:#ffd27a;border-color:#b9822c}
+.hw-kitchen .status-btn{background:linear-gradient(180deg,#ffb51c,#f2a900);color:#111}
+.hw-kitchen .status-btn[data-order-status="ready"]{background:#8dff5a;border-color:#8dff5a;color:#14230c}
+.hw-kitchen .status-note{color:var(--hw-success);text-align:left;background:#19291a;border:1px solid #507948;border-radius:8px;padding:10px 12px;font-size:15px}
+.hw-kitchen .order.is-new{border:2px solid #f2a900}
+.hw-kitchen .order.is-new .order-head{background:#38290e}
+.hw-kitchen .new-tag{font-size:13px;line-height:1.4;color:#ffd27a;margin:0 0 7px}
+.hw-kitchen .foot{font-size:13px;line-height:1.4}
+@media(min-width:1050px){.hw-kitchen .orders{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1650px){.hw-kitchen .orders{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.hw-kitchen .shell{padding:10px}.hw-kitchen header{padding:10px;gap:10px}.hw-kitchen .brand{font-size:24px;gap:8px}.hw-kitchen .brand img{width:36px;height:36px}.hw-kitchen .brand span{padding-left:8px}.hw-kitchen .brand small{font-size:10px}.hw-kitchen .stat{min-width:0;flex:1;padding:10px 12px}.hw-kitchen .stat b{font-size:38px}.hw-kitchen .stat span{font-size:18px}.hw-kitchen .order-head{padding:12px}.hw-kitchen .order-body{padding:10px 12px}.hw-kitchen .order-head .muted{font-size:19px}}
+</style>
 </head>
 <body class="hw-ops hw-kitchen">
   <div class="shell">
