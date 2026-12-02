@@ -142,7 +142,7 @@ async function renderAccount(user){
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
 }
 async function checkSession(){
-  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
+  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}\n  if(location.hash.includes("type=invite")){showForm("newPasswordForm");message("Invito Homelywood Staff: scegli una password personale per attivare il tuo account.");return}
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(session?.user){await renderAccount(session.user);return}
   showForm("loginForm");
