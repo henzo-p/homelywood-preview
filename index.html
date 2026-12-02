@@ -912,7 +912,8 @@ function rCart(){
  $("#cl").innerHTML=entries.length?entries.map(([key,item])=>{
   const displayName=lang==="en"?(item.nameEn||item.n):(item.nameIt||item.n);
   const variant=item.variantLabel?'<div class="cr-options">'+esc(item.variantLabel)+'</div>':"";
-  const options=item.options?.length?'<div class="cr-options">'+item.options.map(esc).join(" · ")+'</div>':"";
+   const optionLabels=item.selectedOptions?.length?item.selectedOptions.map(v=>lang==="en"?variationDisplayLabel({code:v.bacco_code,label:v.label},lang):(v.display_label||v.label)):(item.options||[]);
+   const options=optionLabels.length?'<div class="cr-options">'+optionLabels.map(esc).join(" · ")+"</div>":"";
   const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(displayName)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
   return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(displayName)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="'+(lang==="en"?"Remove one":"Togli uno")+'">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="'+(lang==="en"?"Add one":"Aggiungi uno")+'">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
  }).join(""):"<p>"+(lang==="en"?"Your cart is empty. Add something from the menu.":"Il carrello è vuoto: aggiungi qualcosa dal menù.")+"</p>";
