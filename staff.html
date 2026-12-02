@@ -114,7 +114,7 @@
     catch(error){console.warn("Audit non disponibile:",error)}
   }
 
-  let currentProfile = null;
+  let currentProfile = null;\n  let currentPermissions = {view_orders:false,acknowledge_orders:false,update_order_status:false};
   let refreshTimer = null;
   let realtimeChannel = null;
   let loading = false;
