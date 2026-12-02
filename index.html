@@ -773,7 +773,7 @@ async function loadMenuModifiers(){
  const status=$("#menu-modifier-status");
  try{
   const results=await Promise.all([
-   supabaseClient.from("products").select("id,category_id,bacco_code,name,bacco_group_code,price,display_price,description,available,dine_in_override,takeaway_override,delivery_override"),
+   supabaseClient.from("products").select("id,category_id,bacco_code,name,bacco_group_code,price,display_name,display_description,display_price,description,available,dine_in_override,takeaway_override,delivery_override"),
    supabaseClient.from("categories").select("id,active,dine_in_allowed,takeaway_allowed,delivery_allowed"),
    supabaseClient.from("variations").select("bacco_code,description1,description2,short_description,price"),
    supabaseClient.from("bacco_product_variations").select("product_code,variation_code"),
@@ -814,6 +814,8 @@ async function loadMenuModifiers(){
    if(groupCode===2300&&!DOUBLE_BURGER_PRODUCTS.has(productCode))codes.delete(3521);
    const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
    item[9]=mods;item[10]={name:String(product.name||"").trim(),description:String(product.description||"").trim(),price:product.price==null?null:Number(product.price)};
+   if(product.display_name!==null&&product.display_name!==undefined&&String(product.display_name).trim())item[0]=String(product.display_name).trim();
+   if(product.display_description!==null&&product.display_description!==undefined)item[2]=String(product.display_description).trim();
    const effectiveBasePrice=product.display_price===null||product.display_price===undefined?Number(product.price):Number(product.display_price);
    if(Number.isFinite(effectiveBasePrice)){
     const basePrice=effectiveBasePrice;
@@ -1031,7 +1033,7 @@ function unavailableCartItems(mode){
  return Object.entries(cart).filter(([,item])=>item.published===false||!mode||item.availability?.[mode]!==true);
 }
 function updateCheckoutFulfillmentFields(){
- const delivery=selectedOrderMode()==="delivery",addressLabel=$("#adl"),addressInput=$("[name=a]");
+ const delivery=selectedOrderMode()==="delivery",addressLabel=$("#adl"),addressInput=document.querySelector('#ordf [name="a"]');
  if(addressLabel)addressLabel.hidden=!delivery;
  if(addressInput)addressInput.required=delivery;
  updatePaymentMethodLabel();
