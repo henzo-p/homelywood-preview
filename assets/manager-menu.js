@@ -331,7 +331,7 @@ function bindEvents(){
 async function boot(){
  try{
   const {data:{session}}=await sb.auth.getSession();
-  if(!session?.user){location.replace("./account-preview.html?next=manager-menu-preview.html");return;}
+  if(!session?.user){location.replace("./account.html");return;}
   user=session.user;
   const [m,a]=await Promise.all([sb.rpc("is_homelywood_manager"),sb.rpc("is_homelywood_admin")]);
   if(m.error||!m.data){location.replace("./manager-preview.html?denied=1");return;}
