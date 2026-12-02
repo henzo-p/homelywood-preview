@@ -104,6 +104,9 @@ on public.customer_order_items
 for each row
 execute function public.enforce_customer_order_item_mode_availability();
 
+revoke all on function public.enforce_customer_order_item_mode_availability()
+  from public, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.submit_customer_order(p_order jsonb, p_items jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
