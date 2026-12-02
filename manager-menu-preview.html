@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Homelywood · Menu Manager</title>
+<link rel="stylesheet" href="./assets/style.css">
+<link rel="stylesheet" href="./assets/manager-menu.css">
+</head>
+<body class="mm-body">
+<header class="hdr mm-header">
+  <a class="hdr-brand" href="./index.html#home">
+    <img class="lg" alt="Homelywood" src="./assets/logo-header.png">
+    <div><div class="bb" style="font-size:22px;line-height:1">HOMELYWOOD</div><div class="hdr-tag">Pub &amp; Restaurant · Livigno</div></div>
+  </a>
+  <div class="mm-header-right"><span class="mm-live-dot"></span><span>MANAGER CONTROL ROOM</span><a class="home-text-link" href="./manager-preview.html">DASHBOARD ↗</a></div>
+</header>
+
+<main class="mm-shell">
+  <section class="mm-heading">
+    <div>
+      <div class="mm-kicker">THE MOUNTAIN STAGE · CONTROL ROOM</div>
+      <h1>MENU <span>&amp; PRICING.</span></h1>
+      <p>Gestione commerciale Homelywood. I dati originali Bacco restano preservati: qui controlli ciò che il cliente vede e acquista.</p>
+    </div>
+    <div class="mm-heading-status"><span id="connectionStatus" class="mm-status-pill">Connessione in verifica…</span><span id="roleLabel" class="mm-role-label">—</span></div>
+  </section>
+
+  <div id="mmMessage" class="mm-message" role="status" aria-live="polite" hidden></div>
+
+  <section class="mm-kpis" aria-label="Riepilogo menu">
+    <article class="mm-kpi"><small>PRODOTTI</small><strong id="kpiProducts">—</strong><span>Catalogo staging</span></article>
+    <article class="mm-kpi"><small>CATEGORIE</small><strong id="kpiCategories">—</strong><span>Gruppi menu</span></article>
+    <article class="mm-kpi"><small>MODIFICHE IN SOSPESO</small><strong id="kpiDirty">0</strong><span>Non ancora salvate</span></article>
+    <article class="mm-kpi mm-kpi-after"><small>AFTERPARTY</small><strong id="kpiAfterparty">OFF</strong><span id="kpiAfterpartyMeta">02:00 — 11:00</span></article>
+  </section>
+
+  <nav class="mm-tabs" role="tablist" aria-label="Sezioni Menu Manager">
+    <button class="mm-tab active" data-tab="products" role="tab" aria-selected="true"><span>01</span> PRODOTTI</button>
+    <button class="mm-tab" data-tab="categories" role="tab" aria-selected="false"><span>02</span> CATEGORIE</button>
+    <button class="mm-tab" data-tab="addons" role="tab" aria-selected="false"><span>03</span> AGGIUNTE</button>
+    <button class="mm-tab" data-tab="afterparty" role="tab" aria-selected="false"><span>04</span> AFTERPARTY</button>
+  </nav>
+
+  <section id="panel-products" class="mm-panel active" role="tabpanel">
+    <div class="mm-panel-head">
+      <div><div class="mm-section-kicker">CATALOGO COMMERCIALE</div><h2>PRODOTTI <b>&amp; PREZZI</b></h2><p>Modifica più articoli dalla stessa schermata. Il codice Bacco resta sempre visibile.</p></div>
+      <button id="saveProducts" class="mm-primary-btn" disabled>SALVA MODIFICHE <span id="saveProductCount">0</span></button>
+    </div>
+    <div class="mm-toolbar">
+      <label class="mm-search"><span>⌕</span><input id="productSearch" type="search" placeholder="Cerca nome, descrizione o codice Bacco…"></label>
+      <select id="categoryFilter" aria-label="Filtra categoria"><option value="all">Tutte le categorie</option></select>
+      <select id="publishedFilter" aria-label="Filtra pubblicazione"><option value="all">Pubblicazione: tutte</option><option value="yes">Pubblicati</option><option value="no">Non pubblicati</option></select>
+      <button id="sortBacco" class="mm-ghost-btn" type="button" aria-label="Ordina per codice Bacco">CODICE BACCO <span id="sortArrow">↑</span></button>
+      <span class="mm-result-count" id="productResultCount">— articoli</span>
+    </div>
+    <div class="mm-mode-legend"><span>Disponibilità prodotto</span><span><i class="mm-dot on"></i> Sì</span><span><i class="mm-dot off"></i> No</span><span><i class="mm-dot inherit"></i> Eredita categoria</span><span class="mm-legend-note">La categoria può bloccare una modalità per tutto il gruppo.</span></div>
+    <div class="mm-table-scroll">
+      <table class="mm-table">
+        <thead><tr>
+          <th><button data-sort="bacco">CODICE BACCO ↕</button></th>
+          <th>PRODOTTO / NOME SITO</th>
+          <th>CATEGORIA</th>
+          <th>PREZZO BASE</th>
+          <th>LOCALE</th>
+          <th>ASPORTO</th>
+          <th>DELIVERY</th>
+          <th>PUBBLICATO</th>
+          <th>AFTERPARTY</th>
+          <th>TESTO</th>
+        </tr></thead>
+        <tbody id="productsTableBody"><tr><td colspan="10" class="mm-empty">Caricamento catalogo…</td></tr></tbody>
+      </table>
+    </div>
+    <div id="productsCards" class="mm-product-cards"></div>
+    <div class="mm-table-foot"><span>Prezzi e nomi commerciali sono override Homelywood: i campi sorgente Bacco non vengono sovrascritti.</span><span id="catalogSync">Ultimo caricamento: —</span></div>
+  </section>
+
+  <section id="panel-categories" class="mm-panel" role="tabpanel" hidden>
+    <div class="mm-panel-head"><div><div class="mm-section-kicker">REGOLE DI GRUPPO</div><h2>CATEGORIE <b>&amp; DISPONIBILITÀ</b></h2><p>Un'impostazione disattivata qui blocca tutti i prodotti della categoria. Le eccezioni individuali restano conservate.</p></div><button id="saveCategories" class="mm-primary-btn" disabled>SALVA CATEGORIE <span id="saveCategoryCount">0</span></button></div>
+    <div id="categoriesList" class="mm-category-list"><div class="mm-empty">Caricamento categorie…</div></div>
+  </section>
+
+  <section id="panel-addons" class="mm-panel" role="tabpanel" hidden>
+    <div class="mm-panel-head"><div><div class="mm-section-kicker">CUSTOMIZATION ENGINE</div><h2>AGGIUNTE <b>&amp; PERSONALIZZAZIONI</b></h2><p>Catalogo Homelywood indipendente dagli articoli/varianti Bacco. Crea i gruppi e assegnali a categorie o singoli prodotti.</p></div></div>
+    <div class="mm-addon-create">
+      <div class="mm-inline-create"><input id="newGroupName" placeholder="Nuovo gruppo (es. EXTRA BURGER)"><button id="createGroup" class="mm-secondary-btn">+ CREA GRUPPO</button></div>
+      <div class="mm-inline-create"><select id="newAddonGroup"><option value="">Seleziona gruppo</option></select><input id="newAddonName" placeholder="Nome aggiunta"><input id="newAddonPrice" type="number" min="0" step="0.01" placeholder="Prezzo €"><button id="createAddon" class="mm-secondary-btn">+ AGGIUNGI</button></div>
+    </div>
+    <div id="addonsList" class="mm-addon-list"><div class="mm-empty">Caricamento aggiunte…</div></div>
+  </section>
+
+  <section id="panel-afterparty" class="mm-panel" role="tabpanel" hidden>
+    <div class="mm-panel-head"><div><div class="mm-section-kicker">DYNAMIC PRICING</div><h2>AFTERPARTY <b>CONTROL</b></h2><p>Configurazione globale. Le variazioni AFTERPARTY non generano email di notifica all'Admin.</p></div><button id="saveAfterparty" class="mm-primary-btn">SALVA CONFIGURAZIONE</button></div>
+    <div class="mm-after-grid">
+      <article class="mm-card mm-after-main">
+        <div class="mm-card-top"><div><div class="mm-section-kicker">STATO DEL MOTORE</div><h3>ATTIVAZIONE</h3></div><label class="mm-switch mm-big-switch"><input id="afterpartyEnabled" type="checkbox"><span></span></label></div>
+        <div class="mm-after-state" id="afterpartyState">AFTERPARTY DISATTIVATO</div>
+        <div class="mm-form-grid">
+          <label>Attivazione automatica<input id="afterpartyStart" type="time" value="02:00"></label>
+          <label>Disattivazione automatica<input id="afterpartyEnd" type="time" value="11:00"></label>
+          <label>Fuso orario<input value="Europe/Rome" disabled></label>
+          <label>Forzatura manuale<select id="afterpartyOverride"><option value="">Automatica (orari programmati)</option><option value="force_on">Forza attivo</option><option value="force_off">Forza disattivato</option></select></label>
+        </div>
+      </article>
+      <article class="mm-card">
+        <div class="mm-section-kicker">PERCENTUALE DINAMICA</div><h3>MAGGIORAZIONE</h3>
+        <label class="mm-percent-field"><input id="afterpartyPercent" type="number" min="0" max="500" step="0.5" value="30"><span>%</span></label>
+        <p class="mm-muted">Puoi modificare la percentuale in qualsiasi momento. La nuova configurazione sarà recepita dai successivi calcoli prezzo.</p>
+        <div class="mm-preview-price"><span>Anteprima su €10,00</span><strong id="afterpartyPreview">€13,00</strong></div>
+      </article>
+      <article class="mm-card mm-rounding-card">
+        <div class="mm-section-kicker">PRICE ROUNDING</div><h3>CRITERIO DI ARROTONDAMENTO</h3>
+        <label>Modalità<select id="roundingMode"><option value="tiered">Per fasce di prezzo</option><option value="fixed">Scatto fisso</option><option value="none">Nessun arrotondamento</option></select></label>
+        <div id="tieredRoundingFields" class="mm-form-grid">
+          <label>Soglia fascia (€)<input id="roundingThreshold" type="number" min="0" step="0.50" value="10"></label>
+          <label>Scatto sotto soglia (€)<select id="roundingBelow"><option value="0.10">0,10</option><option value="0.25">0,25</option><option value="0.50" selected>0,50</option><option value="1.00">1,00</option></select></label>
+          <label>Scatto da soglia in su (€)<select id="roundingAbove"><option value="0.10">0,10</option><option value="0.25">0,25</option><option value="0.50">0,50</option><option value="1.00" selected>1,00</option><option value="2.00">2,00</option></select></label>
+        </div>
+        <div id="fixedRoundingFields" class="mm-form-grid" hidden><label>Scatto fisso (€)<select id="roundingFixed"><option value="0.10">0,10</option><option value="0.25">0,25</option><option value="0.50" selected>0,50</option><option value="1.00">1,00</option><option value="2.00">2,00</option></select></label></div>
+        <p class="mm-muted">Direzione sempre per eccesso. La fascia viene scelta in base al prezzo base, prima della maggiorazione.</p>
+      </article>
+      <article class="mm-card mm-rounding-examples">
+        <div class="mm-section-kicker">CALCOLO IN ANTEPRIMA</div><h3>ESEMPI PREZZO</h3>
+        <div id="roundingExamples"></div>
+      </article>
+    </div>
+    <div class="mm-note">Il prezzo base non viene mai sovrascritto. Il motore di prezzo effettivo e lo snapshot negli ordini saranno collegati al menu cliente nella fase d'integrazione successiva.</div>
+  </section>
+</main>
+
+<div id="descriptionModal" class="mm-modal" hidden>
+  <div class="mm-modal-backdrop" data-close-modal></div>
+  <section class="mm-modal-panel" role="dialog" aria-modal="true" aria-labelledby="descriptionTitle">
+    <div class="mm-modal-head"><div><div class="mm-section-kicker">SCHEDA PRODOTTO</div><h2 id="descriptionTitle">DESCRIZIONE</h2></div><button class="mm-close" data-close-modal aria-label="Chiudi">×</button></div>
+    <label>Nome visibile sul sito<input id="modalProductName"></label>
+    <label>Descrizione visibile sul sito<textarea id="modalProductDescription" rows="5"></textarea></label>
+    <div class="mm-modal-actions"><button class="mm-ghost-btn" data-close-modal>ANNULLA</button><button id="saveDescription" class="mm-primary-btn">APPLICA</button></div>
+  </section>
+</div>
+
+<div id="assignmentModal" class="mm-modal" hidden>
+  <div class="mm-modal-backdrop" data-close-modal></div>
+  <section class="mm-modal-panel mm-assignment-panel" role="dialog" aria-modal="true" aria-labelledby="assignmentTitle">
+    <div class="mm-modal-head"><div><div class="mm-section-kicker">ASSOCIAZIONI</div><h2 id="assignmentTitle">ASSEGNA GRUPPO</h2></div><button class="mm-close" data-close-modal aria-label="Chiudi">×</button></div>
+    <p class="mm-muted">Seleziona le categorie e i singoli prodotti ai quali rendere disponibile questo gruppo di aggiunte. Le assegnazioni prodotto si sommano a quelle della categoria.</p>
+    <label class="mm-assignment-search">Cerca prodotto<input id="assignmentSearch" type="search" placeholder="Nome o codice Bacco…"></label>
+    <div class="mm-assignment-columns"><div><h3>CATEGORIE</h3><div id="assignmentCategories" class="mm-check-list"></div></div><div><h3>PRODOTTI</h3><div id="assignmentProducts" class="mm-check-list"></div></div></div>
+    <div class="mm-modal-actions"><button class="mm-ghost-btn" data-close-modal>ANNULLA</button><button id="saveAssignments" class="mm-primary-btn">SALVA ASSOCIAZIONI</button></div>
+  </section>
+</div>
+
+<div id="mmToast" class="mm-toast" role="status" aria-live="polite"></div>
+<script type="module" src="./assets/manager-menu.js"></script>
+</body></html>
