@@ -1,16 +1,86 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><title>Homelywood · Cassa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css"><link rel="stylesheet" href="./assets/operations-design.css"></head>
+<link rel="stylesheet" href="./assets/style.css"><link rel="stylesheet" href="./assets/operations-design.css"><style>
+/* Vector Light V1 — Cash: account -> remaining amount -> payment -> ancillary actions.
+   CSS + static section arrangement only; existing payment logic remains unchanged. */
+body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background:#111}
+.hw-cash .hw-head{min-height:76px;padding:12px clamp(14px,3vw,40px);background:radial-gradient(ellipse at 92% 0,#51320e 0,transparent 58%),#121212;border-bottom:1px solid #805b09}
+.hw-cash .hw-brand{gap:14px}
+.hw-cash .hw-brand img{width:46px;height:46px}
+.hw-cash .hw-brand>span{border-left:1px solid #555;padding-left:14px}
+.hw-cash .hw-brand strong{font-size:30px}
+.hw-cash .hw-brand small{color:#e6ad58;letter-spacing:.11em}
+.hw-cash .hw-back{border:1px solid #555;padding:8px 13px;border-radius:8px;background:#1a1a1a;color:var(--hw-text)}
+.hw-cash .hw-main{max-width:1320px;padding:24px clamp(12px,3vw,32px)}
+.hw-cash .hw-pagehead{margin-bottom:18px}
+.hw-cash .hw-pagehead h1{font-size:clamp(48px,6vw,72px);line-height:1}
+.hw-cash .hw-pagehead h1::after{content:"";display:block;width:60px;height:4px;background:var(--hw-gold);border-radius:8px;margin-top:8px}
+.hw-cash .hw-pagehead #status{font-size:14px;overflow-wrap:anywhere}
+.hw-cash .hw-tablebar{padding:14px 18px;gap:12px;background:radial-gradient(ellipse at 100% 0,#4d310e50,transparent 65%),#1b1b1b;border-color:#555}
+.hw-cash .hw-field{font-size:15px;line-height:1.35;color:var(--hw-text)}
+.hw-cash .hw-field select,.hw-cash .hw-field input{font-size:16px;min-height:48px}
+.hw-cash #table{font-weight:700;font-size:19px}
+.hw-cash #refresh{min-height:48px;padding-inline:20px}
+.hw-cash .hw-billgrid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"balance payment" "covers payment" "history close";gap:14px;align-items:start}
+.hw-cash .vl-balance{grid-area:balance}
+.hw-cash .vl-payment{grid-area:payment}
+.hw-cash .vl-covers{grid-area:covers}
+.hw-cash .vl-history{grid-area:history}
+.hw-cash .vl-close{grid-area:close}
+.hw-cash .hw-billgrid>.hw-card{min-width:0;border-color:#505050;padding:18px;background:#1b1b1b}
+.hw-cash .vl-balance h2,.hw-cash .vl-payment h2{font-size:32px}
+.hw-cash .vl-balance{background:radial-gradient(ellipse at 100% 0,#4d310e50,transparent 65%),#1b1b1b}
+.hw-cash #summary{gap:8px}
+.hw-cash #summary .line{min-width:0;padding:12px 14px;min-height:78px;background:#242424;border-color:#444}
+.hw-cash #summary .line span{font-size:14px}
+.hw-cash #summary .line b{font-size:32px;overflow-wrap:anywhere}
+.hw-cash #summary .line:nth-child(3){border-color:#73561b}
+.hw-cash #summary .line:nth-child(4) b{color:#a7e58d}
+.hw-cash #summary .line:last-child{min-height:106px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:radial-gradient(ellipse at 100% 100%,#7d4a0f55,transparent 70%),#30250f;border-color:#ae780d}
+.hw-cash #summary .line:last-child span{font:26px/1 var(--hw-display);color:#ffd27a}
+.hw-cash #summary .line:last-child b{font:clamp(40px,4vw,60px)/1 var(--hw-display);color:#f2a900}
+.hw-cash .hw-warning:not(:empty){border-radius:8px;background:#30250f;border:1px solid #805b09;border-left:3px solid #f2a900;color:#ffe1a3;font-size:14px}
+.hw-cash #anomaly:not(:empty){border-color:#98505e;border-left-color:#ff7d95;background:#351f25;color:#ffd3dc}
+.hw-cash #anomaly:empty,.hw-cash #paymentStatus:empty{display:none}
+.hw-cash .vl-payment{border-color:#805b09}
+.hw-cash .vl-payment .hw-field{margin:14px 0 0}
+.hw-cash #payPerson{max-width:100%;text-overflow:ellipsis}
+.hw-cash #personBalance{background:#30250f;border:1px solid #805b09;border-radius:8px;padding:10px 12px;color:#ffd27a;font-size:17px;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin:10px 0}
+.hw-cash #amount{height:66px;font-size:34px;text-align:right;padding-inline:16px;border-color:#666;font-variant-numeric:tabular-nums}
+.hw-cash #full{width:100%;min-height:46px;border-color:#a6751b;color:#ffd27a;background:#33250f}
+.hw-cash .hw-paymentbuttons{gap:10px}
+.hw-cash .hw-paymentbuttons .hw-button{min-height:58px;font-size:24px;line-height:1.05;white-space:normal}
+.hw-cash .hw-paymentbuttons .hw-primary{background:linear-gradient(180deg,#ffb51c,#f2a900);color:#111;border-color:#f2a900}
+.hw-cash .hw-paymentbuttons .hw-primary:hover:not(:disabled){background:#ffc13b;color:#111}
+.hw-cash .hw-paymentbuttons .hw-button:disabled{opacity:.5;box-shadow:none}
+.hw-cash .hw-paymentbuttons .hw-button:disabled:not(.hw-primary){font-size:17px;background:#252525;border-color:#555;color:#bcbcb3}
+.hw-cash #paymentStatus:not(:empty){border:1px solid #805b09;border-radius:8px;background:#30250f;color:#ffe1a3;padding:10px 12px;overflow-wrap:anywhere}
+.hw-cash #people .line,.hw-cash #history .line{font-size:15px;gap:10px;padding:12px 0}
+.hw-cash #people .line>span:last-child{font-size:14px}
+.hw-cash #people .line b{color:#ffd27a}
+.hw-cash #people label{min-height:44px;font-size:14px}
+.hw-cash #people p,.hw-cash #closeStatus{font-size:14px;line-height:1.45}
+.hw-cash .vl-covers .hw-actions{gap:8px}
+.hw-cash .vl-covers .hw-actions .hw-button{flex:1 1 155px;white-space:normal;min-height:48px}
+.hw-cash #removeCovers{color:var(--hw-danger)}
+.hw-cash #history .line b{white-space:nowrap;font-size:17px}
+.hw-cash .vl-close{border-color:#69404a}
+.hw-cash #closeTable{min-height:48px;width:100%;white-space:normal}
+.hw-cash .hw-button:focus-visible,.hw-cash input:focus-visible,.hw-cash select:focus-visible{outline:2px solid #f2a900;outline-offset:3px}
+@media(min-width:1000px){.hw-cash .vl-payment{position:sticky;top:12px}}
+@media(max-width:780px){.hw-cash .hw-billgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"balance" "payment" "covers" "history" "close"}.hw-cash .hw-main{padding:18px 12px}.hw-cash .hw-billgrid>.hw-card{padding:14px}.hw-cash .hw-pagehead h1{font-size:48px}}
+@media(max-width:420px){.hw-cash .hw-head{gap:8px;padding:10px 12px}.hw-cash .hw-brand{gap:8px}.hw-cash .hw-brand img{width:34px;height:34px}.hw-cash .hw-brand>span{padding-left:8px}.hw-cash .hw-brand strong{font-size:24px}.hw-cash .hw-brand small{font-size:10px}.hw-cash .hw-back{font-size:12px;padding:7px 8px}.hw-cash .hw-tablebar{padding:12px;gap:8px}.hw-cash #refresh{padding-inline:10px}.hw-cash #summary .line{padding:10px}.hw-cash #summary .line b{font-size:28px}.hw-cash #summary .line:last-child b{font-size:42px}.hw-cash .hw-paymentbuttons .hw-button{font-size:21px}.hw-cash #people .line{flex-direction:column;align-items:stretch}.hw-cash #people .line>span:last-child{text-align:left}}
+</style></head>
 <body class="hw-ops hw-cash"><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
 <main class="hw-main"><div class="hw-pagehead"><div class="hw-kicker">Gestione incassi · Staging</div><h1>CASSA</h1><p id="status" role="status">Verifica accesso…</p></div>
 <div id="app" hidden><section class="hw-card hw-tablebar"><label class="hw-field">Tavolo <select id="table"></select></label><button class="hw-button" id="refresh">Aggiorna</button></section>
-<section id="bill" hidden><div class="hw-billgrid"><div class="hw-stack"><section class="hw-card"><h2>Conto tavolo</h2><div id="summary"></div><p id="anomaly" class="hw-warning"></p></section>
-<section class="hw-card"><h3>Persone e coperti</h3><div id="people"></div><div class="hw-actions"><button class="hw-button hw-primary" id="saveCovers">Salva coperti selezionati</button><button class="hw-button" id="removeCovers">Rimuovi tutti i coperti</button></div></section>
-<section class="hw-card"><h3>Storico incassi</h3><div id="history"></div></section></div>
-<div class="hw-stack"><section class="hw-card"><h2>Registrazione incasso</h2><p class="hw-warning">Solo dopo aver ricevuto il denaro o confermato il POS fisico. Non fiscalizza su Bacco.</p>
+<section id="bill" hidden><div class="hw-billgrid"><section class="hw-card vl-balance"><h2>Conto tavolo</h2><div id="summary"></div><p id="anomaly" class="hw-warning"></p></section>
+<section class="hw-card vl-payment"><h2>Registrazione incasso</h2><p class="hw-warning">Solo dopo aver ricevuto il denaro o confermato il POS fisico. Non fiscalizza su Bacco.</p>
 <label class="hw-field">Destinazione incasso <select id="payPerson"><option value="">Conto tavolo</option></select></label><p id="personBalance"></p><label class="hw-field">Importo in euro <input id="amount" inputmode="decimal" placeholder="0,00"></label><div class="hw-actions"><button class="hw-button" id="full">Saldo totale</button></div><div class="hw-paymentbuttons"><button class="hw-button hw-primary" id="cash">Contanti</button><button class="hw-button hw-primary" id="pos">Carta / POS</button><button class="hw-button" disabled>Wallet · Prossimamente</button><button class="hw-button" disabled>Paga Online · Prossimamente</button></div><p id="paymentStatus" role="status"></p></section>
-<section class="hw-card"><h3>Chiusura tavolo</h3><button class="hw-button hw-danger" id="closeTable" disabled>Chiudi sessione digitale</button><p id="closeStatus" role="status">La chiusura non fiscalizza su Bacco.</p></section></div></div></section></div></main><script type="module">
+<section class="hw-card vl-covers"><h3>Persone e coperti</h3><div id="people"></div><div class="hw-actions"><button class="hw-button hw-primary" id="saveCovers">Salva coperti selezionati</button><button class="hw-button" id="removeCovers">Rimuovi tutti i coperti</button></div></section>
+<section class="hw-card vl-history"><h3>Storico incassi</h3><div id="history"></div></section>
+<section class="hw-card vl-close"><h3>Chiusura tavolo</h3><button class="hw-button hw-danger" id="closeTable" disabled>Chiudi sessione digitale</button><p id="closeStatus" role="status">La chiusura non fiscalizza su Bacco.</p></section></div></section></div></main><script type="module">
 const $=id=>document.getElementById(id);
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const db=createClient('https://osilbdyogneeeaeaudns.supabase.co','sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg');
