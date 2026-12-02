@@ -338,6 +338,7 @@ async function boot(){
   isAdmin=!a.error&&!!a.data;
   $("roleLabel").textContent=isAdmin?"ADMIN":"MANAGER";
   await loadData();bindEvents();bindRealtime();
+  setInterval(()=>{const active=isAfterpartyActive();$("kpiAfterparty").textContent=active?"ON":"OFF";$("kpiAfterpartyMeta").textContent=(settings.afterparty_start_time||"02:00").slice(0,5)+" — "+(settings.afterparty_end_time||"11:00").slice(0,5);$("kpiAfterparty").parentElement.classList.toggle("is-on",active);$("afterpartyState").textContent=active?"AFTERPARTY ATTIVO":"AFTERPARTY DISATTIVATO";$("afterpartyState").classList.toggle("on",active);},30000);
  }catch(e){console.error(e);$("connectionStatus").textContent="NON DISPONIBILE";message("Impossibile inizializzare Menu Manager. "+(e.message||"Verifica la sessione e riprova."),true);}
 }
 boot();
