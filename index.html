@@ -16,6 +16,7 @@
     </div>
   </a>
   <div id="hoy" data-lang="it" style="font-size:13px;color:var(--go);font-weight:700">Oggi (mercoledì): 12:00–23:00</div>
+  <a class="hdr-account" href="./account.html" aria-label="Homelywood ID">ID</a>
   <div class="lang-dd" role="group" aria-label="Lingua pagina" style="margin-left: auto; position: relative;">
     <button type="button" class="lang-dd-btn" aria-label="Lingua corrente: Italiano" aria-expanded="false">IT ▾</button>
     <div class="lang-dd-menu" style="display: none;" hidden="">
@@ -64,9 +65,9 @@
         </a>
         <a class="home-tile home-tile-soon" href="./account.html" aria-label="Accedi o registrati a Homelywood ID">
           <span class="tile-kicker">THE HOMELYWOOD WORLD</span>
-          <strong>HOMELYWOOD ID <i>+</i> LUCKY WHEEL</strong>
-          <span>Accedi o crea il tuo account Homelywood</span>
-          <span class="tile-soon">HOMELYWOOD ID ↗</span>
+          <strong>HOMELYWOOD ID</strong>
+          <span>Accedi alla tua area personale. Lucky Wheel in arrivo.</span>
+          <span class="tile-soon">ACCEDI / REGISTRATI</span>
         </a>
       </section>
 
@@ -96,6 +97,7 @@
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
       <div class="note">Aggiungi i piatti al carrello per asporto o consegna a Livigno. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
+      <div id="menu-modifier-status" class="note" role="status" hidden></div>
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
               </div>
@@ -178,7 +180,6 @@
       <p class="note">Prototipo: ordini, prenotazioni e pagamenti sono simulati e non sono ancora collegati a Bacco né a un provider di pagamento. Bevi responsabilmente.</p>
     </div>
   </section>
-  <div style="padding:18px 20px;text-align:center;border-top:1px solid #394235;background:#11130f"><a href="./staff.html" style="color:#a5e65a;font-size:12px;letter-spacing:.08em;text-decoration:none;font-weight:700">AREA STAFF ↗</a></div>
 </main>
 
 <button id="cartb" hidden="">CARRELLO · <span id="cq">0</span></button>
@@ -208,27 +209,25 @@
   </div>
 </div>
 
-<div id="customizer" class="customizer" hidden aria-hidden="true">
-  <button class="customizer-backdrop" type="button" data-customizer-close aria-label="Chiudi personalizzazione"></button>
-  <section class="customizer-panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title">
-    <div class="customizer-head">
-      <div><span class="customizer-kicker">HOMELYWOOD · PERSONALIZZA</span><h2 id="customizer-title">Il tuo prodotto</h2><p id="customizer-description"></p></div>
-      <button class="add" type="button" data-customizer-close aria-label="Chiudi">×</button>
-    </div>
-    <div class="customizer-scroll">
-      <div class="customizer-base"><span>Prezzo base</span><strong id="customizer-base-price">0,00 €</strong></div>
-      <h3>Ingredienti, aggiunte e modifiche</h3>
-      <p class="customizer-help">Seleziona le opzioni disponibili per questo prodotto. I supplementi aggiornano il prezzo in tempo reale.</p>
-      <div id="customizer-options"></div>
-    </div>
-    <div class="customizer-foot">
-      <div class="customizer-quantity"><span>Quantità</span><div><button type="button" class="add s" data-customizer-qty="-1" aria-label="Diminuisci quantità">−</button><strong id="customizer-qty">1</strong><button type="button" class="add s" data-customizer-qty="1" aria-label="Aumenta quantità">+</button></div></div>
-      <div class="customizer-total"><span>Totale</span><strong id="customizer-total">0,00 €</strong></div>
-      <button type="button" class="btn customizer-submit" id="customizer-add">AGGIUNGI AL CARRELLO</button>
-    </div>
-  </section>
-</div>
 
+<div id="customizer" class="customizer" hidden aria-hidden="true">
+ <button class="customizer-backdrop" type="button" data-customizer-close aria-label="Chiudi personalizzazione"></button>
+ <section class="customizer-panel" role="dialog" aria-modal="true" aria-labelledby="customizer-title">
+  <div class="customizer-head"><div><span class="customizer-kicker">HOMELYWOOD · PERSONALIZZA</span><h2 id="customizer-title">Il tuo prodotto</h2><p id="customizer-description"></p></div><button class="add" type="button" data-customizer-close aria-label="Chiudi">×</button></div>
+  <div class="customizer-scroll">
+   <div id="customizer-variants" class="customizer-variants" hidden></div>
+   <div class="customizer-base"><span>Prezzo base</span><strong id="customizer-base-price">0,00 €</strong></div>
+   <h3>Ingredienti, aggiunte e modifiche</h3>
+   <p class="customizer-help">Seleziona le opzioni disponibili per questo prodotto. I supplementi e le rimozioni aggiornano il prezzo in tempo reale.</p>
+   <div id="customizer-options"></div>
+  </div>
+  <div class="customizer-foot">
+   <div class="customizer-quantity"><span>Quantità</span><div><button type="button" class="add s" data-customizer-qty="-1" aria-label="Diminuisci quantità">−</button><strong id="customizer-qty">1</strong><button type="button" class="add s" data-customizer-qty="1" aria-label="Aumenta quantità">+</button></div></div>
+   <div class="customizer-total"><span>Totale</span><strong id="customizer-total">0,00 €</strong></div>
+   <button type="button" class="btn customizer-submit" id="customizer-add">AGGIUNGI AL CARRELLO</button>
+  </div>
+ </section>
+</div>
 <nav class="bt" aria-label="Navigazione principale">
   <a href="./index.html#home" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"></path></svg>Home</a>
   <a href="./index.html#menu" class=""><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"></path></svg>Menù</a>
@@ -567,85 +566,204 @@ const eu=n=>n.toFixed(2).replace(".",",")+" €",esc=s=>String(s).replace(/[&<>"
 const sv=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 $$(".lg").forEach(i=>i.src=LOGO);
 
-const M=[];
-const CATEGORY_LABELS={
-9030:{it:'1. Patatine e Contorni',de:'1. Pommes & Beilagen',en:'1. Fries & Sides'},
-2200:{it:'2. Antipasti e Sfizi',de:'2. Vorspeisen & Snacks',en:'2. Starters & Finger Food'},
-9031:{it:'3. Angolo del Pollo',de:'3. Hähnchen-Ecke',en:'3. Chicken Corner'},
-9032:{it:'4. Le Piadine',de:'4. Italienische Fladenbrote',en:'4. Italian Flatbreads'},
-9033:{it:'5. I Wrap',de:'5. Wraps',en:'5. Wraps'},
-9034:{it:'6. Burritos Gratinati',de:'6. Überbackene Burritos',en:'6. Oven-Baked Burritos'},
-9035:{it:'7. Pasta & Forno',de:'7. Frische Pasta & Ofengerichte',en:'7. Fresh Pasta & Oven Specialties'},
-2300:{it:'8. I Nostri Burger',de:'8. Unsere Burger',en:'8. Our Burgers'},
-2500:{it:'9. Le Pizze',de:'9. Pizza',en:'9. Pizza'},
-9036:{it:'10. I Secondi Piatti',de:'10. Hauptgerichte',en:'10. Main Dishes'},
-2800:{it:'11. La Griglia Churrasco',de:'11. Churrasco-Grill',en:'11. Churrasco Grill'},
-3100:{it:'12. I Dolci',de:'12. Desserts',en:'12. Desserts'}
-};
-const CATEGORY_ORDER=[9030,2200,9031,9032,9033,9034,9035,2300,2500,9036,2800,3100];
+const M=[
+{t:"1. Patatine e Contorni",de:"1. Kartoffelgerichte & Beilagen",en:"1. Fries & Sides",s:"Patatine croccanti e sfizi da intingere",sen:"Crispy fries & dipping sides",nw:0,i:[
+["Patatine Fry'n'Dip Classiche*","Classic Fry'n'Dip*","Croccanti patatine con buccia dal taglio a barchetta ideali da intingere, servite in tegame di ferro","Crispy skin-on U-shaped fries, specially cut for dipping, served in a hot iron skillet",6.5,"1",["vegetariano"],""],
+["Petali di Patate Croccanti*","Crunchy Petals*","Petali di patate con buccia dalla panatura extra-croccante","Skin-on, curved potato slices coated in an extra-crispy batter",7,"1",["new","vegetariano"],""],
+["Stick di Patata Dolce*","Sweet Potato Sticks*","Stick di patata dolce americana dal gusto leggermente caramellato","Crunchy sweet potato fries with a naturally sweet, caramelized flavor",7.5,"",["new","vegetariano"],""],
+["Patatine Ondulate con 3 Salse*","Crinkle Dippers & Trio*","Patatine ondulate zigrinate servite su piatto grande con tre salse: formaggio fuso, Homelywood Sauce e senape al miele","Wavy-cut crispy fries served on a sharing platter with three dipping sauces: melted cheese sauce, Homelywood Sauce, and honey mustard",9.5,"1, 3, 7, 10",["new","vegetariano"],""]
+]},
+{t:"2. Antipasti e Sfizi",de:"2. Vorspeisen & Snacks",en:"2. Starters & Finger Food",s:"Condividi, gusta, divertiti!",sen:"Share, taste & enjoy!",nw:0,i:[
+["Wurstel in Pastella di Mais*","American Corn Dog (1 pc)*","Wurstel su stecco avvolto in una croccante pastella dorata di farina di mais, servito con senape","Juicy pork frankfurter on a stick coated in a golden, crispy cornmeal batter, served with classic mustard",4.5,"1, 3, 7, 10",["new"],""],
+["Anelli di Cipolla Croccanti*","Onion Rings (10 pcs)*","Anelli di cipolla dorati in pastella croccante, serviti con Homelywood Sauce","Crispy golden beer-battered onion rings, served with Homelywood Sauce",6.5,"1, 3, 10",["vegetariano"],""],
+["Bastoncini di Mozzarella Panati*","Mozzarella Sticks (6 pcs)*","Bastoncini di mozzarella filante impanati e dorati, serviti con salsa sweet chili","Breaded mozzarella cheese sticks with a warm, melty center, served with sweet chili sauce",7.5,"1, 7",["vegetariano"],""],
+["Crocchette di Ceci*","Chickpea Falafel (6 pcs)*","Crocchette speziate di ceci, servite con Homelywood Sauce","Crispy herb-spiced chickpea bites, served with Homelywood Sauce",7.5,"1, 3, 10",["vegetariano"],""],
+["Bocconcini di Pulled Pork*","Pulled Pork Bites (6 pcs)*","Bocconcini croccanti ripieni di sfilacciato di maiale affumicato cotto a bassa temperatura, serviti con salsa BBQ","Crispy golden bites filled with tender, slow-cooked smoky pulled pork, served with BBQ sauce",8.5,"1, 3, 7",["new"],""],
+["Jalapeños Ripieni Piccanti*","Red Hot Jalapeños (6 pcs)*","Peperoncini jalapeño rossi piccanti impanati e ripieni di formaggio cremoso, serviti con guacamole","Breaded spicy red jalapeño peppers stuffed with creamy cheese, served with creamy guacamole",9.5,"1, 7",["vegetariano","piccante"],""],
+["Ravioli Giapponesi ai Gamberi*","Prawn Gyoza (6 pcs)*","Ravioli giapponesi croccanti ripieni di gamberi e verdure, serviti con salsa sweet chili","Crispy Japanese dumplings filled with juicy prawns and vegetables, served with sweet chili sauce",10.5,"1, 2, 6, 11",["new"],""],
+["Nachos Farciti della Casa","Homelywood Loaded Nachos","Triangoli di mais croccanti con salsa al formaggio fuso, chili con carne, guacamole e cipolla fritta croccante","Crispy corn tortilla chips topped with warm melted cheese sauce, savory chili con carne, creamy guacamole, and crispy fried onions",11.5,"7",[],""]
+]},
+{t:"3. Angolo del Pollo",de:"3. Hahnchen-Ecken",en:"3. Chicken Corner",s:"Specialità di pollo croccante e alette",sen:"Crispy chicken & wings",nw:0,i:[
+["Bocconcini di Pollo Croccanti*","Chicken Nuggets (6 pcs)*","Bocconcini di petto di pollo in panatura dorata e croccante, serviti con salsa BBQ","Classic tender chicken breast bites in a golden crispy coating, served with BBQ sauce",7,"1",[],""],
+["Mini Bocconcini di Pollo Speziati*","Chicken Popcorn*","Mini bocconcini di pollo super croccanti e speziati, serviti con salsa al formaggio","Bite-sized, extra-crunchy seasoned chicken pieces, served with melted cheese sauce",8.5,"1, 7",["new"],""],
+["Alette di Pollo Croccanti Panate*","Crispy Chicken Wings (6 pcs)*","Alette di pollo impanate dalla panatura extra-croccante, servite con salsa piccante Sriracha a parte","Extra-crunchy breaded chicken wings fried to perfection, served with spicy Sriracha sauce on the side",9,"1",[],""],
+["Filetti di Pollo Croccanti*","Chicken Strips (6 pcs)*","Filetti di petto di pollo succosi con panatura croccante alle spezie, serviti con salsa honey mustard","Juicy chicken breast tenders coated in a crunchy seasoned breading, served with honey mustard",9.5,"1, 10",[],""],
+["Alette di Pollo Classiche*","Classic Chicken Wings*","Alette di pollo succose a scelta tra: Lisce (speziate e dorate), Glassate BBQ (in salsa barbecue affumicata) o Piccanti (in salsa piccante)","Tender, juicy chicken wings served in your choice of style: Plain, BBQ Glazed, or Spicy Hot",[["6 pz",8],["10 pz",12.5],["14 pz",16.5]],"",[],""]
+]},
+{t:"4. Le Nostre Salse",de:"4. Unsere Saucen",en:"4. Homelywood Dips & Sauces",s:"Salse extra e premium da abbinare",sen:"Extra & premium dipping sauces",nw:0,i:[
+["Salsa Extra · Homelywood Sauce","Extra Dip · Homelywood Sauce","La salsa iconica della casa","Signature house sauce",0.5,"3, 10",[],"Salse Extra (€ 0,50)"],
+["Salsa Extra · Smoky BBQ","Extra Dip · Smoky BBQ","Salsa barbecue affumicata","Smoky barbecue sauce",0.5,"",[],"Salse Extra (€ 0,50)"],
+["Salsa Extra · Honey Mustard","Extra Dip · Honey Mustard","Senape e miele","Sweet honey mustard",0.5,"10",[],"Salse Extra (€ 0,50)"],
+["Salsa Extra · Sweet Chili","Extra Dip · Sweet Chili","Salsa agrodolce leggermente piccante","Mildly spicy sweet chili sauce",0.5,"",[],"Salse Extra (€ 0,50)"],
+["Salsa Extra · Sriracha","Extra Dip · Sriracha","Salsa piccante al peperoncino","Fiery chili Sriracha sauce",0.5,"",["piccante"],"Salse Extra (€ 0,50)"],
+["Salsa Extra · Classic Mustard","Extra Dip · Classic Mustard","Senape classica","Classic yellow mustard",0.5,"10",[],"Salse Extra (€ 0,50)"],
+["Salsa Extra · Ketchup / Maionese","Extra Dip · Ketchup / Mayonnaise","Disponibili su richiesta (specificare nelle note)","Available on request",0.5,"3",[],"Salse Extra (€ 0,50)"],
+["Salsa Premium · Fonduta di Formaggio","Premium Dip · Melted Cheese Sauce","Salsa calda al formaggio fuso","Warm melted cheese sauce",1,"7",[],"Salse Premium (€ 1,00)"],
+["Salsa Premium · Crema di Avocado","Premium Dip · Creamy Guacamole","Guacamole cremoso","Creamy avocado guacamole",1,"",[],"Salse Premium (€ 1,00)"]
+]},
+{t:"5. Le Piadine",de:"5. Fladenbrote",en:"5. Traditional Italian Flatbread",s:"Piadine tradizionali farcite e scaldate alla piastra",sen:"Warm traditional Italian flatbreads",nw:0,i:[
+["Piadina Cotto e Brie","Classic Ham & Brie","Piadina tradizionale con prosciutto cotto, formaggio Brie, lattuga e pomodoro fresco","Warm traditional Italian flatbread stuffed with cooked ham, creamy Brie cheese, crisp lettuce, and fresh tomatoes",7.5,"1, 7",[],""],
+["Piadina Crudo e Bufala","Parma Ham & Buffalo Mozzarella","Piadina tradizionale con prosciutto crudo, mozzarella di bufala e rucola","Warm traditional Italian flatbread stuffed with cured Parma ham, buffalo milk mozzarella, and fresh rocket",8.5,"1, 7",[],""],
+["Piadina Salsiccia e Scamorza","Sausage & Scamorza","Piadina tradizionale con salsiccia alla griglia, scamorza affumicata, peperoni e cipolle caramellate","Warm traditional Italian flatbread stuffed with grilled sausage, smoked Scamorza cheese, roasted peppers, and caramelized onions",9,"1, 7",[],""]
+]},
+{t:"6. I Wrap",de:"6. Wraps",en:"6. Homelywood Wraps",s:"Morbide tortillas arrotolate e farcite",sen:"Soft rolled flour tortillas",nw:0,i:[
+["Wrap al Tonno","Tuna Wrap","Wrap con tonno, pomodoro fresco, cetrioli, lattuga e maionese","Soft flour tortilla rolled with tuna, fresh tomatoes, cucumber, crisp lettuce, and mayonnaise",9,"1, 3, 4",[],""],
+["Wrap ai Falafel di Ceci*","Chickpea Falafel Wrap*","Wrap con falafel di ceci, zucchine grigliate, pomodoro fresco, lattuga, guacamole e salsa sweet chili","Soft flour tortilla rolled with crispy chickpea falafel, grilled zucchini, fresh tomatoes, crisp lettuce, creamy guacamole, and sweet chili sauce",9,"1",["vegano"],""],
+["Wrap al Pollo Grigliato","Grilled Chicken Wrap","Wrap con straccetti di pollo grigliato, lattuga, pomodoro fresco e salsa Homelywood","Soft flour tortilla rolled with grilled chicken breast strips, crisp lettuce, fresh tomatoes, and Homelywood Sauce",9.5,"1, 3, 10",[],""],
+["Wrap al Pollo Croccante*","Crispy Chicken Wrap*","Wrap con pollo croccante, cheddar, lattuga, cipolla cruda e salsa BBQ","Soft flour tortilla rolled with crispy chicken, cheddar cheese, crisp lettuce, red onion, and smoky BBQ sauce",9.5,"1, 7",[],""],
+["Wrap di Carne Angus*","Angus Beef Wrap*","Wrap con carne di Angus, formaggio cheddar, bacon croccante, pomodoro, cetriolo, cipolla, lattuga e Homelywood Sauce","Soft flour tortilla rolled with juicy Angus beef, cheddar cheese, crispy bacon, fresh tomatoes, cucumber, red onion, crisp lettuce, and Homelywood Sauce",11,"1, 3, 7, 10",[],""]
+]},
+{t:"7. Burritos Gratinati",de:"7. Gebackene Burritos",en:"7. Oven-Baked Burritos",s:"Gratinati al forno con salsa di pomodoro e mozzarella filante, serviti con nachos croccanti, guacamole e salsa honey mustard",sen:"Baked in the oven with tomato sauce & melted mozzarella, served with nachos, guacamole & honey mustard",nw:1,i:[
+["Burrito al Chili Messicano","Mexican Chili Burrito","Grande tortilla ripiena di chili con carne piccante, bacon croccante, fagioli, jalapeños, peperoni, cipolla, riso e salsa al formaggio fuso","Large flour tortilla stuffed with spicy chili con carne, crispy bacon, beans, jalapeños, roasted peppers, onion, rice, and warm melted cheese sauce",14,"1, 7, 10",["new"],""],
+["Burrito al Pollo Marinato","Marinated Chicken Burrito","Grande tortilla ripiena di pollo marinato al lime, bacon croccante, pomodoro fresco e salsa al formaggio fuso","Large flour tortilla stuffed with lime-marinated grilled chicken, crispy bacon, fresh tomatoes, and warm melted cheese sauce",14,"1, 7, 10",["new"],""]
+]},
+{t:"8. Pasta & Forno",de:"8. Pasta & Ofenspezialitaten",en:"8. Fresh Pasta & Oven Specialties",s:"Pasta fresca fatta in casa ogni giorno in formati a rotazione. Chiedi allo staff i formati disponibili oggi!",sen:"Homemade fresh pasta crafted daily in rotating shapes",nw:1,i:[
+["Maccheroni al Forno al Whisky e Bacon","Whisky & Bacon Mac and Cheese","Maccheroni al forno avvolti in una cremosa fonduta di cheddar e mozzarella sfumata al whisky, con bacon croccante e cipolla fritta croccante","Oven-baked macaroni pasta enveloped in a rich cheddar and mozzarella cheese sauce infused with smooth whisky, crispy smoked bacon, and crunchy fried onions",14.5,"1, 7",["new"],"Le Specialità al Forno del Pub"],
+["Lasagne al Forno alla Birra Guinness","Guinness Beef Lasagna","Lasagne fatte in casa al forno con ragù di manzo sfumato alla birra Guinness, besciamella, mozzarella e Parmigiano","Homemade oven-baked lasagna layered with rich beef ragù slow-cooked in Guinness stout, creamy béchamel, mozzarella, and Parmesan cheese",14.5,"1, 3, 7, 9, 12",["new"],"Le Specialità al Forno del Pub"],
+["Burro di Montagna e Salvia","Butter & Sage","Pasta fresca fatta in casa mantecata con burro di montagna, salvia fresca e Parmigiano","Homemade fresh pasta tossed in rich melted alpine butter and fragrant fresh sage leaves, topped with aged Parmesan",12,"1, 3, 7",["vegetariano"],"Pasta Fresca con i Sughi del Pub"],
+["Ragù di Verdure","Garden Veggie Ragù","Pasta fresca fatta in casa con ragù ricco di verdure di stagione ed erbe aromatiche","Homemade fresh pasta tossed in a slow-simmered, rich vegetable ragù with aromatic herbs",13,"1, 3, 9",["vegetariano"],"Pasta Fresca con i Sughi del Pub"],
+["Crema al Gorgonzola e Cipolla Caramellata","Alpine Gorgonzola Cream","Pasta fresca fatta in casa avvolta in una vellutata crema al Gorgonzola con cipolle caramellate e scaglie di Parmigiano","Homemade fresh pasta enveloped in a velvety Gorgonzola blue cheese sauce, topped with caramelized onions and Parmesan shavings",13.5,"1, 3, 7",["vegetariano"],"Pasta Fresca con i Sughi del Pub"],
+["Pasta alla Birrarbonara","Birrarbonara","Pasta fresca fatta in casa con crema vellutata al tuorlo d'uovo e Parmigiano, bacon croccante sfumato alla birra e pepe nero","Homemade fresh pasta tossed in a velvety egg yolk and Parmesan cheese cream with crispy bacon deglazed in craft beer and freshly cracked black pepper",13.5,"1, 3, 7",["new"],"Pasta Fresca con i Sughi del Pub"],
+["Ragù alla Bolognese Sfumato alla Guinness","Guinness Bolognese Ragù","Pasta fresca fatta in casa con ragù di manzo cotto lentamente alla birra scura Guinness e scaglie di Parmigiano (aggiungi polpette fatte in casa a +3,50 €)","Homemade fresh pasta topped with slow-cooked beef ragù infused with dark Guinness stout and Parmesan shavings (add homemade meatballs +€3.50)",13.5,"1, 3, 7, 9, 12",[],"Pasta Fresca con i Sughi del Pub"]
+]},
+{t:"9. I Nostri Burger",de:"9. Unsere Burger",en:"9. Our Burgers",s:"100% Australian Black Angus · Serviti nel cestello con patatine Fry'n'Dip (sostituibili con Crunchy Petals, Sweet Potato Sticks o Onion Rings a +1,50 €)",sen:"100% Australian Pasture-Raised Beef · Served in a basket with Fry'n'Dip fries",nw:0,i:[
+["Cheese Burger","Cheese Burger","Burger di Angus con formaggio cheddar, cetriolini, cipolla fresca, ketchup e senape","Angus beef burger with melted cheddar cheese, pickles, raw onion, ketchup, and mustard",[["175g",14],["350g",18.5]],"1, 7, 10, 11",[],"Angus Burger (175g / 350g)"],
+["Cheese Bacon","Cheese Bacon","Burger di Angus con formaggio cheddar e pancetta croccante","Angus beef burger with melted cheddar cheese and crispy bacon",[["175g",14.5],["350g",19]],"1, 7, 11",[],"Angus Burger (175g / 350g)"],
+["Cheese Deluxe","Cheese Deluxe","Burger di Angus con formaggio cheddar, lattuga, pomodoro fresco, cetriolo e cipolla","Angus beef burger with melted cheddar cheese, crisp lettuce, fresh tomatoes, cucumber, and raw onion",[["175g",15.5],["350g",20]],"1, 7, 11",[],"Angus Burger (175g / 350g)"],
+["New Yorker","New Yorker","Burger di Angus con formaggio cheddar, pancetta croccante e uovo fritto","Angus beef burger with melted cheddar cheese, crispy bacon, and a fried egg",[["175g",15.5],["350g",20]],"1, 3, 7, 11",[],"Angus Burger (175g / 350g)"],
+["The Blue (hot)","The Blue (hot)","Burger di Angus con formaggio zola, salame piccante, jalapeños e salsa piccante","Angus beef burger with creamy Gorgonzola blue cheese, spicy salami, jalapeños, and hot chili sauce",[["175g",16],["350g",20]],"1, 7, 11",["piccante"],"Angus Burger (175g / 350g)"],
+["Smoke House","Smoke House","Burger di Angus con scamorza affumicata, pancetta croccante, lattuga, cipolla fresca e salsa barbecue","Angus beef burger with smoked Scamorza cheese, crispy bacon, crisp lettuce, raw onion, and smoky BBQ sauce",[["175g",17],["350g",21.5]],"1, 7, 11",[],"Angus Burger (175g / 350g)"],
+["El Paso (hot)*","El Paso (hot)*","Burger di Angus con lardo pancettato, scamorza affumicata, Red Hot Jalapeños ripieni di formaggio, salsa Sriracha e BBQ","Angus beef burger with cured rolled lardo, smoked Scamorza cheese, crispy cheese-stuffed red jalapeños, Sriracha, and smoky BBQ sauce",[["175g",17.5],["350g",22]],"1, 7, 11",["new","piccante"],"Angus Burger (175g / 350g)"],
+["Pepper Jack","Pepper Jack","Burger di Angus con formaggio brie, lardo pancettato, zucchine grigliate e cipolla caramellata","Angus beef burger with creamy Brie cheese, cured rolled lardo, grilled zucchini, and caramelized onions",[["175g",17.5],["350g",22]],"1, 7, 11",[],"Angus Burger (175g / 350g)"],
+["New Mexico (hot)","New Mexico (hot)","Burger di Angus con fonduta di formaggio, chili con carne, nachos, fagioli e jalapeños","Angus beef burger with warm melted cheese sauce, savory chili con carne, crunchy nachos, beans, and jalapeños",[["175g",18],["350g",22.5]],"1, 7, 11",["piccante"],"Angus Burger (175g / 350g)"],
+["Grabby Patty","Grabby Patty","Burger di Angus con scamorza affumicata fritta, coppa di maiale, lattuga, pomodoro fresco e salsa senape e miele","Angus beef burger with crispy fried smoked Scamorza cheese, cured pork neck (coppa), crisp lettuce, fresh tomatoes, and honey mustard sauce",[["175g",19],["350g",23.5]],"1, 3, 7, 10, 11, 12",[],"Angus Burger (175g / 350g)"],
+["Juicy Lucy – Cuore Fuso al Tegame","Juicy Lucy – Melted Core","Burger di Angus da 175g con cuore segreto di cheddar fuso all'interno, bacon affumicato, lattuga iceberg e jalapeños sott'aceto. Servito tagliato a metà in un tegame caldo su un letto fumante di salsa cheddar calda","Handcrafted Angus beef burger (175 gr) with a secret molten cheddar cheese core, smoked bacon, crisp lettuce, and pickled jalapeños. Served cut in half in a hot iron skillet on a sizzling bed of hot cheddar sauce",19.5,"1, 7, 11",[],"I Tegami dello Chef"],
+["Fonduta Svizzera al Tegame*","Swiss Fondue*","Burger di Angus da 175g con formaggio Brie fuso, coppa croccante, funghi trifolati, cipolla caramellata e petali di patate croccanti. Servito tagliato a metà in un tegame caldo su un letto fumante di fonduta al formaggio","Angus beef burger (175 gr) with creamy Brie cheese, crispy cured pork neck (coppa), sautéed mushrooms, caramelized onions, and crunchy potato petals. Served cut in half in a hot iron skillet on a sizzling bed of warm cheese fondue sauce",19.5,"1, 7, 11, 12",["new"],"I Tegami dello Chef"],
+["Burger Vegetariano Zucchine e Brie*","Zucchini & Brie Veggie Burger*","Burger vegetariano con formaggio brie, zucchine grigliate, cipolla caramellata e rucola fresca","Vegetarian patty topped with creamy Brie cheese, grilled zucchini, caramelized onions, and fresh rocket",15.5,"1, 7, 11",["vegetariano"],"Le Specialità"],
+["Panino con Polpette al Ragù","Meatballs Burger","Polpette di manzo fatte in casa cotte nel ragù di pomodoro, con mozzarella filante e scaglie di Parmigiano","Homemade juicy beef meatballs slow-cooked in rich tomato ragù, topped with melted mozzarella cheese and Parmesan shavings",16.5,"1, 3, 7, 9, 11",["new"],"Le Specialità"],
+["Doppio Smash Burger","Homelywood Double Smash","Doppio smash burger di Angus con doppio formaggio cheddar, bacon croccante, cipolla fritta croccante, cetriolini e salsa Homelywood","Two crispy-edged smashed Angus beef patties with double melted cheddar cheese, crispy bacon, crispy fried onions, pickles, and Homelywood Sauce",18,"1, 3, 7, 10, 11",["new"],"Le Specialità"],
+["Burger alla Carbonara","The Carbonaro","Burger di Angus con crema alla carbonara, bacon croccante, scaglie di Parmigiano e pepe nero","Angus beef burger topped with creamy carbonara egg & Pecorino sauce, crispy bacon, Parmesan shavings, and freshly cracked black pepper",18.5,"1, 3, 7, 11",["new"],"Le Specialità"],
+["Double BLT","Double BLT","Due burger di Angus con doppio formaggio cheddar, bacon croccante, lardo pancettato, insalata e pomodoro fresco","Two Angus beef patties (350 gr) with double cheddar cheese, crispy bacon, cured rolled lardo, crisp lettuce, and fresh tomatoes",20.5,"1, 7, 11",[],"Le Specialità"],
+["Double Tasty*","Double Tasty*","Burger di Angus con formaggio cheddar, pancetta croccante, filetto di pollo panato, anelli di cipolla e salsa barbecue","Angus beef burger layered with melted cheddar cheese, crispy bacon, crispy fried chicken fillet, crunchy onion rings, and smoky BBQ sauce",22.5,"1, 7, 11",[],"Le Specialità"],
+["Godzilla","Godzilla","Solo per grandi stomaci! (Triplo burger a sorpresa dello chef)","Only for big appetites! (Chef's surprise triple burger)",28.5,"1, 3, 7, 11",[],"Le Specialità"],
+["Pollo Croccante*","Crispy Chicken*","Filetto di pollo panato e speziato croccante con lattuga, pomodoro fresco e salsa Homelywood","Seasoned and breaded crispy chicken fillet with crisp lettuce, fresh tomatoes, and Homelywood Sauce",15,"1, 3, 10, 11",[],"Burger di Pollo"],
+["Pollo Croccante e Bacon*","Tender Crispy*","Filetto di pollo panato e speziato croccante con formaggio cheddar, cipolle caramellate e pancetta croccante","Seasoned and breaded crispy chicken fillet with melted cheddar cheese, caramelized onions, and crispy bacon",15.5,"1, 7, 11",[],"Burger di Pollo"],
+["Pollo Grigliato Crudo e Bufala","Royal Chicken","Filetto di petto di pollo grigliato con mozzarella di bufala, prosciutto crudo, pomodoro fresco e rucola","Grilled chicken breast fillet topped with buffalo milk mozzarella, cured Parma ham, fresh tomatoes, and fresh rocket",16.5,"1, 7, 11",["new"],"Burger di Pollo"],
+["Pollo Croccante Scamorza e Coppa*","Buffalo House*","Filetto di pollo panato e speziato croccante con scamorza affumicata, coppa croccante, lattuga, cipolla e salsa barbecue","Seasoned and breaded crispy chicken fillet with smoked Scamorza cheese, crispy pork neck (coppa), crisp lettuce, raw onion, and smoky BBQ sauce",16.5,"1, 7, 11, 12",[],"Burger di Pollo"]
+]},
+{t:"10. Le Pizze",de:"10. Pizzen",en:"10. Pizza",s:"Classiche, bianche, calzoni e novità 2027",sen:"Classic, white, calzoni & 2027 specials",nw:0,i:[
+["Margherita","Margherita","Salsa di pomodoro e mozzarella","Tomato sauce and mozzarella cheese",8.5,"1, 7",["vegetariano"],""],
+["Prosciutto e Funghi","Prosciutto e Funghi","Salsa di pomodoro, mozzarella, prosciutto cotto e funghi","Tomato sauce, mozzarella cheese, cooked ham, and mushrooms",9.5,"1, 7",[],""],
+["Diavola","Diavola","Salsa di pomodoro, mozzarella e salame piccante","Tomato sauce, mozzarella cheese, and spicy salami",9.5,"1, 7",[],""],
+["Romana","Romana","Salsa di pomodoro, mozzarella, acciughe, capperi e origano","Tomato sauce, mozzarella cheese, anchovies, capers, and oregano",10,"1, 4, 7",[],""],
+["Tonno e Cipolle","Tonno e Cipolle","Salsa di pomodoro, mozzarella, tonno e cipolla","Tomato sauce, mozzarella cheese, tuna, and red onion",10,"1, 4, 7",[],""],
+["Calzone / Pizza Ripiena","Calzone","Pizza ripiena con salsa di pomodoro, mozzarella, prosciutto cotto e funghi","Folded pizza filled with tomato sauce, mozzarella cheese, cooked ham, and mushrooms",10,"1, 7",[],""],
+["Americana*","Americana*","Salsa di pomodoro, mozzarella, wurstel e patatine Fry'n'Dip","Tomato sauce, mozzarella cheese, pork frankfurters, and crispy Fry'n'Dip fries",11,"1, 6, 7",[],""],
+["Coppa e Brie","Coppa e Brie","Salsa di pomodoro, mozzarella, formaggio brie e coppa","Tomato sauce, mozzarella cheese, creamy Brie, and cured pork neck (coppa)",11,"1, 7, 12",[],""],
+["Mazzini","Mazzini","Salsa di pomodoro, mozzarella, salame piccante, peperoni, cipolla, aglio e peperoncino","Tomato sauce, mozzarella cheese, spicy salami, peppers, onion, garlic, and chili",11,"1, 7",[],""],
+["Vegetariana","Vegetariana","Salsa di pomodoro, mozzarella, zucchine grigliate, peperoni e funghi","Tomato sauce, mozzarella cheese, grilled zucchini, roasted peppers, and mushrooms",11,"1, 7",["vegetariano"],""],
+["Fumè* / Pizza Bianca","Fumè*","Bianca con mozzarella, scamorza affumicata, pancetta croccante e patatine Fry'n'Dip","Mozzarella cheese, smoked Scamorza cheese, crispy bacon, and Fry'n'Dip fries",11.5,"1, 7",[],""],
+["Quattro Formaggi","Quattro Formaggi","Salsa di pomodoro, mozzarella, brie, zola e cheddar","Tomato sauce, mozzarella cheese, creamy Brie, Gorgonzola blue cheese, and cheddar",11.5,"1, 7",["vegetariano"],""],
+["Capricciosa","Capricciosa","Salsa di pomodoro, mozzarella, prosciutto cotto, funghi, salsiccia e peperoni","Tomato sauce, mozzarella cheese, cooked ham, mushrooms, pork sausage, and peppers",11.5,"1, 7",[],""],
+["Bufalina","Bufalina","Salsa di pomodoro, mozzarella di bufala, pomodoro fresco e rucola","Tomato sauce, buffalo milk mozzarella, fresh tomatoes, and fresh rocket",12,"1, 7",["vegetariano"],""],
+["Sicilia","Sicilia","Salsa di pomodoro, mozzarella di bufala, salame piccante, salsiccia, aglio e peperoncino","Tomato sauce, buffalo milk mozzarella, spicy salami, pork sausage, garlic, and chili",12,"1, 7",[],""],
+["Preziosa","Preziosa","Salsa di pomodoro, mozzarella, prosciutto crudo, pomodoro fresco, rucola e grana","Tomato sauce, mozzarella cheese, cured Parma ham, fresh tomatoes, rocket, and Parmesan shavings",12,"1, 7",[],""],
+["Pizza Carbonara","Pizza Carbonara","Bianca con mozzarella, crema alla carbonara, bacon croccante, scaglie di Parmigiano e pepe nero","Mozzarella cheese, creamy carbonara egg & Pecorino sauce, crispy bacon, Parmesan shavings, and freshly cracked black pepper",12,"1, 3, 7",["new"],""],
+["Hiroshima (hot)","Hiroshima (hot)","Una bomba!!","A really spicy bomb!!",12,"1, 7",["piccante"],""],
+["Pizza con Polpette al Ragù","Meatballs Pizza","Salsa di pomodoro, mozzarella, polpette di manzo fatte in casa nel ragù e scaglie di Parmigiano","Tomato sauce, mozzarella cheese, homemade beef meatballs in rich ragù, and Parmesan shavings",12.5,"1, 3, 7, 9",["new"],""],
+["Pizza Wrap*","Pizza Wrap*","Salsa di pomodoro, mozzarella, pollo fritto, cipolla, salsa al formaggio, BBQ e lattuga","Tomato sauce, mozzarella cheese, crispy fried chicken, onion, melted cheese sauce, BBQ sauce, and crisp lettuce",13.5,"1, 3, 6, 7, 10",[],""],
+["Calzone Ripieno di Lasagna","Calzone Lasagna","Pizza ripiena farcita con lasagna fatta in casa al ragù, mozzarella filante e scaglie di Parmigiano","Folded pizza stuffed with homemade beef lasagna, melted mozzarella cheese, and Parmesan shavings",16,"1, 3, 7, 9",["new"],""]
+]},
+{t:"11. I Secondi Piatti",de:"11. Hauptgerichte",en:"11. Main Dishes",s:"Secondi di carne, insalatone e grandi classici",sen:"Grilled meats, salads & classics",nw:0,i:[
+["Insalatona con Pollo alla Griglia","Homelywood Grilled Chicken Salad","Insalatona fresca con lattuga, pomodoro fresco, cetrioli, straccetti di petto di pollo alla griglia e scaglie di Grana","Large fresh mixed salad with crisp lettuce, fresh tomatoes, cucumber, grilled chicken breast strips, and aged Parmesan shavings",13.5,"7",[],""],
+["Polpette Fatte in Casa al Ragù","Homemade Meatballs in Ragù","Polpette di manzo fatte in casa cotte nel ragù di pomodoro, con scaglie di Parmigiano e servite con riso in bianco o patatine Fry'n'Dip","Juicy homemade beef meatballs slow-cooked in rich tomato ragù, topped with Parmesan shavings and served with steamed white rice or crispy Fry'n'Dip fries",15,"1, 3, 7, 9",["new"],""],
+["Cotoletta di Vitello Impanata","Crispy Veal Cotoletta","Cotoletta di vitello impanata e dorata, servita con patatine Fry'n'Dip","Golden breaded veal cutlet fried to perfection, served with crispy Fry'n'Dip fries",18.5,"1, 3",["new"],""],
+["Arrosticini Tradizionali*","Traditional Italian Arrosticini*","Arrosticini di agnello grigliati, serviti con patatine Fry'n'Dip","Grilled traditional lamb skewers, served with crispy Fry'n'Dip fries",18.5,"1",[],""],
+["Costine di Maiale in Salsa BBQ*","Slow-Cooked BBQ Pork Ribs*","Costine di maiale cotte lentamente e glassate in salsa barbecue affumicata, con anelli di cipolla croccanti e patatine Fry'n'Dip","Tender pork ribs glazed in smoky barbecue sauce, topped with crunchy onion rings and served with crispy Fry'n'Dip fries",19.5,"1",["new"],""],
+["Tagliata di Black Angus","Sliced Black Angus Steak","250 gr di tagliata di Black Angus su letto di rucola fresca e scaglie di Grana, servita con patatine Fry'n'Dip","250 gr of grilled Black Angus beef steak served on a bed of fresh rocket and Parmesan shavings, accompanied by crispy Fry'n'Dip fries",19.5,"1, 7",[],""]
+]},
+{t:"12. La Griglia Churrasco*",de:"12. Grill-Churrasco*",en:"12. Brazilian Churrasco*",s:"Tutti i nostri spiedi di churrasco sono serviti con petali di patate extra-croccanti Crunchy Petals e anelli di cipolla dorati Onion Rings",sen:"All churrasco skewers are served with Crunchy Petals potato slices and golden Onion Rings",nw:0,i:[
+["Pollo Marinato allo Spiedo*","Churrasco Chicken (Frango)*","500 gr di pollo disossato marinato con birra e spezie, cucinato allo spiedo","500 gr of boneless chicken marinated in craft beer and aromatic spices, grilled on a skewer",23,"1, 12",[],""],
+["Punta di Sottofesa di Black Angus allo Spiedo*","Picanha*","500 gr di punta di sottofesa di Black Angus australiano cucinata allo spiedo","500 gr of prime grilled Australian Black Angus rump cap (picanha) cooked on a skewer",32,"1",[],""],
+["Controfiletto di Black Angus allo Spiedo*","Asado*","500 gr di controfiletto di Black Angus australiano cucinato allo spiedo","500 gr of tender grilled Australian Black Angus sirloin cooked on a skewer",36,"1",[],""],
+["Grigliata Mista Churrasco (Consigliato per 2 persone)*","Maxi Churrasco (Recommended for 2 people)*","Selezione abbondante di carne alla griglia: pollo marinato, punta di sottofesa, controfiletto, salsiccia, cucinata allo spiedo","A generous selection of grilled meats (marinated chicken, picanha, Black Angus sirloin, pork sausage) cooked on a skewer",48,"1, 12",[],""]
+]},
+{t:"Birre alla spina",de:"Bier am Zapfhahn",en:"Draft Beers",s:"Da consumare al locale · Quotazioni live in Borsa della Birra",sen:"Draft beers served at the pub",nw:0,nb:1,i:[
+["Ganesha Double IPA","Ganesha Double IPA","Double IPA luppolata e intensa","Hoppy intense Double IPA",7,"1",[],""],
+["West Coast IPA 5 Minute Window","West Coast IPA 5 Minute Window","IPA stile West Coast secca e agrumata","Crisp citrusy West Coast IPA",6,"1",[],""],
+["Luppoloid IPA","Luppoloid IPA","IPA aromatica bilanciata","Balanced aromatic IPA",6,"1",[],""],
+["Franziskaner Weiss","Franziskaner Weiss","Birra di frumento bavarese non filtrata","Unfiltered Bavarian wheat beer",6,"1",[],""],
+["White Shock White IPA","White Shock White IPA","White IPA fresca con note speziate","Fresh spiced White IPA",6,"1",[],""],
+["Pilsner Urquell","Pilsner Urquell","Lager ceca originale dal gusto luppolato","Original Czech pilsner",6,"1",[],""],
+["Ichnusa Non Filtrata","Ichnusa Non Filtrata","Lager sarda non filtrata","Unfiltered Sardinian lager",5,"1",[],""],
+["Leffe Rouge","Leffe Rouge","Abbazia ambrata corposa e maltata","Full-bodied malty amber abbey beer",6,"1",[],""],
+["Hoegaarden","Hoegaarden","Blanche belga con scorza d'arancia e coriandolo","Belgian witbier with orange peel & coriander",6,"1",[],""],
+["Spaten","Spaten","Helles bavarese morbida e dissetante","Smooth Bavarian Helles",5,"1",[],""],
+["Guinness","Guinness","Stout irlandese cremosa alla spina","Creamy Irish draft stout",6.5,"1",[],""]
+]}
+];
+
+
+
+
 const BURGER_GROUP_VARIANTS=new Set([3502,3503,3504,3505,3506,3507,3508,3509,3512,3513,3515,3517,3518,3519,3521,3525,3527,3528,3529,3530,3531,3532,3533,3534,3535,3538,3555,3573]);
 const DOUBLE_BURGER_PRODUCTS=new Set([2301,2317,2307,2308,9071,2315,9072,2314,9073,2328]);
-function variationLabel(v){return String(v.short_description||v.description1||v.description2||'').trim();}
-function variationPriceLabel(v){const n=Number(v.price)||0;return n>0?' +'+eu(n):n<0?' '+eu(n):'';}
-async function loadMenuFromSupabase(){
-  const host=$('#mi');if(host)host.innerHTML='<p class="note">Caricamento menu aggiornato da Bacco…</p>';
-  try{
-    const results=await Promise.all([
-      supabaseClient.from('categories').select('id,name,sort_order,active,bacco_code,description_short').eq('active',true).order('sort_order'),
-      supabaseClient.from('products').select('id,category_id,name,description,price,available,sort_order,bacco_code,bacco_group_code').eq('available',true).order('sort_order'),
-      supabaseClient.from('variations').select('bacco_code,description1,description2,short_description,price,gr_app,mod_prz,mod_prz_base,use_mod_prz_variation,use_dominant_variation,use_price_balancing'),
-      supabaseClient.from('bacco_product_variations').select('product_code,variation_code'),
-      supabaseClient.from('bacco_group_variations').select('group_code,variation_code')
-    ]);
-    for(const result of results){if(result.error)throw result.error;}
-    const categories=results[0].data||[],products=results[1].data||[],variations=results[2].data||[],direct=results[3].data||[],byGroup=results[4].data||[];
-    const categoryById=new Map(categories.map(c=>[c.id,c]));
-    const variationByCode=new Map(variations.map(v=>[Number(v.bacco_code),v]));
-    const directByProduct=new Map(),groupByCode=new Map();
-    direct.forEach(link=>{const key=Number(link.product_code);if(!directByProduct.has(key))directByProduct.set(key,[]);directByProduct.get(key).push(Number(link.variation_code));});
-    byGroup.forEach(link=>{const key=Number(link.group_code);if(!groupByCode.has(key))groupByCode.set(key,[]);groupByCode.get(key).push(Number(link.variation_code));});
-    const grouped=new Map();
-    categories.forEach(c=>{const code=Number(c.bacco_code),labels=CATEGORY_LABELS[code]||{};grouped.set(code,{t:labels.it||c.name,de:labels.de||c.name,en:labels.en||c.name,s:c.description_short||'',sen:c.description_short||'',nw:[9032,9033,9034,9035,9036].includes(code)?1:0,i:[]});});
-    products.forEach(p=>{
-      const source=categoryById.get(p.category_id);if(!source)return;
-      let categoryCode=Number(source.bacco_code);if([2244,2213].includes(Number(p.bacco_code)))categoryCode=9032;
-      const bucket=grouped.get(categoryCode);if(!bucket)return;
-      const productCode=Number(p.bacco_code),groupCode=Number(p.bacco_group_code);
-      const codes=new Set(directByProduct.get(productCode)||[]);
-      let inherited=[];
-      if(groupCode===2300){
-        inherited=(groupByCode.get(2300)||[]).filter(code=>BURGER_GROUP_VARIANTS.has(code)&& (code!==3521||DOUBLE_BURGER_PRODUCTS.has(productCode)));
-      }else if(groupCode===2500){
-        inherited=[...(groupByCode.get(3600)||[]),...(groupByCode.get(3500)||[])];
-      }else if(groupCode){inherited=groupByCode.get(groupCode)||[];}
-      inherited.forEach(code=>codes.add(Number(code)));
-      if(groupCode===2300&&!DOUBLE_BURGER_PRODUCTS.has(productCode))codes.delete(3521);
-      const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
-      const name=String(p.name||'').trim(),description=String(p.description||'').trim();
-      bucket.i.push([name,name,description,description,Number(p.price)||0,'',[], '',productCode,mods]);
-    });
-    const visible=new Map([...grouped.entries()].filter(entry=>entry[1].i.length));
-    M.splice(0,M.length,...CATEGORY_ORDER.map(code=>visible.get(code)).filter(Boolean));
-    M.forEach(c=>c.i.sort((a,b)=>a[8]-b[8]));cat=Math.min(cat,Math.max(0,M.length-1));rMenu();
-    const note=$('#v-menu .note');if(note)note.textContent='Menu e prezzi letti da Supabase, sincronizzati dal gestionale Bacco. Modificatori mostrati solo quando associati al prodotto o al gruppo e compatibili.';
-  }catch(error){console.error('Homelywood menu Supabase:',error);if(host)host.innerHTML='<p class="note">Menu temporaneamente non disponibile. Riprova tra poco o contatta lo staff.</p>';}
+const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM BUFFALO MOZZARELLA":"PIADINA CRUDO E BUFALA","CHICKEN POPCORN":"HOMELYWOOD CINEMA CHICKEN POPCORN","PIZZA WRAP":"ROLLED PIZZA WRAP"};
+function normalizeProductName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g," ").replace(/\*/g," ").replace(/[^a-z0-9]+/gi," ").trim().toUpperCase()}
+function priceOptions(item){return Array.isArray(item[4])?item[4]:[["",Number(item[4])||0]]}
+function variationLabel(v){return String(v.short_description||v.description1||v.description2||"").trim()}
+function visibleCustomOptions(item){const mods=item[9]||[];return priceOptions(item).length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))?mods.filter(v=>Number(v.code)!==3521):mods}
+async function loadMenuModifiers(){
+ const status=$("#menu-modifier-status");
+ try{
+  const results=await Promise.all([
+   supabaseClient.from("products").select("bacco_code,name,bacco_group_code").eq("available",true),
+   supabaseClient.from("variations").select("bacco_code,description1,description2,short_description,price"),
+   supabaseClient.from("bacco_product_variations").select("product_code,variation_code"),
+   supabaseClient.from("bacco_group_variations").select("group_code,variation_code")
+  ]);
+  for(const result of results){if(result.error)throw result.error}
+  const products=results[0].data||[],variations=results[1].data||[],direct=results[2].data||[],byGroup=results[3].data||[];
+  const productByName=new Map(products.map(p=>[normalizeProductName(p.name),p]));
+  const variationByCode=new Map(variations.map(v=>[Number(v.bacco_code),v]));
+  const directByProduct=new Map(),groupByCode=new Map();
+  direct.forEach(link=>{const key=Number(link.product_code);if(!directByProduct.has(key))directByProduct.set(key,[]);directByProduct.get(key).push(Number(link.variation_code))});
+  byGroup.forEach(link=>{const key=Number(link.group_code);if(!groupByCode.has(key))groupByCode.set(key,[]);groupByCode.get(key).push(Number(link.variation_code))});
+  let mapped=0,customizable=0;
+  M.forEach(category=>(category.i||[]).forEach(item=>{
+   const menuName=normalizeProductName(item[1]||item[0]),lookupName=MENU_PRODUCT_ALIASES[menuName]||item[1]||item[0];
+   const product=productByName.get(normalizeProductName(lookupName));if(!product)return;
+   const productCode=Number(product.bacco_code),groupCode=Number(product.bacco_group_code),codes=new Set(directByProduct.get(productCode)||[]);
+   let inherited=[];
+   if(groupCode===2300)inherited=(groupByCode.get(2300)||[]).filter(code=>BURGER_GROUP_VARIANTS.has(Number(code))&&(Number(code)!==3521||DOUBLE_BURGER_PRODUCTS.has(productCode)));
+   else if(groupCode===2500)inherited=[...(groupByCode.get(3600)||[]),...(groupByCode.get(3500)||[])];
+   else if(groupCode)inherited=groupByCode.get(groupCode)||[];
+   inherited.forEach(code=>codes.add(Number(code)));
+   if(groupCode===2300&&!DOUBLE_BURGER_PRODUCTS.has(productCode))codes.delete(3521);
+   const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
+   item[8]=productCode;item[9]=mods;mapped++;if(mods.length)customizable++;
+  }));
+  if(status){status.hidden=false;status.textContent="Personalizzazioni caricate: "+customizable+" prodotti. Catalogo e prezzi del menu restano quelli approvati; le opzioni sono lette dallo staging Bacco.";status.classList.remove("error")}
+  console.info("Homelywood staging menu mapping:",{mapped,customizable,products:products.length,variations:variations.length});
+  rMenu();
+ }catch(error){console.error("Homelywood menu modifiers:",error);if(status){status.hidden=false;status.textContent="Personalizzazioni non disponibili al momento. Il menu resta consultabile, ma gli articoli verranno aggiunti senza modificatori.";status.classList.add("error")}}
 }
 function tagHtml(tags){
   const map={new:["NEW","new"],vegetariano:["V","veg"],vegano:["V / VE","veg"],piccante:["HOT","hot"]};
   return (tags||[]).map(t=>`<span class="tag ${map[t][1]}">${map[t][0]}</span>`).join("");
 }
 
+
 function renderItem(x,catIdx,itemIdx,isBeer){
-  const mainName=lang==='it'?x[0]:lang==='de'?(x[6]||x[1]):x[1];
-  const desc=lang==='it'?x[2]:lang==='de'?(x[7]||x[3]):x[3];
-  const price=x[4],alg=x[5],tags=x[6],mods=x[9]||[];
-  if(isBeer)return `<div class="row"><div><div class="nm">${esc(mainName)}</div><div class="ds">${esc(desc)}</div></div><div class="pr">${eu(price)}</div></div>`;
-  const action=mods.length?`data-customize="${catIdx}.${itemIdx}"`:`data-add="${catIdx}.${itemIdx}.0"`;
-  const label=mods.length?'Personalizza e aggiungi':'Aggiungi al carrello';
-  return `<div class="row"><div class="item-copy"><div class="nm">${esc(mainName)}${tagHtml(tags)}</div><div class="ds">${esc(desc)}</div>${alg?`<div class="meta"><span class="alg">Allergeni: ${esc(alg)}</span></div>`:''}</div><div class="pr"><div class="vr"><span>${eu(Number(price)||0)}</span><button class="add" ${action} aria-label="${label}: ${esc(x[0])}">+</button></div></div></div>`;
+ const mainName=lang==="it"?x[0]:lang==="de"?(x[1]||x[0]):x[1],secName=lang==="it"?(x[1]!==x[0]?x[1]:""):"",desc=lang==="it"?x[2]:x[3],price=x[4],alg=x[5],tags=x[6],mods=x[9]||[];
+ if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div></div><div class="pr">'+eu(Number(price)||0)+'</div></div>';
+ const variants=priceOptions(x);
+ return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+(alg?'<div class="meta"><span class="alg">Allergeni: '+esc(alg)+'</span></div>':"")+'</div><div class="pr">'+variants.map((v,index)=>{
+  const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
+  return '<div class="vr"><span>'+(v[0]?esc(v[0])+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' aria-label="'+(mods.length?'Personalizza e aggiungi ':'Aggiungi ')+esc(x[0])+' al carrello">+</button></div>';
+ }).join("")+'</div></div>';
 }
 function rMenu(){
-  if(!M.length){$("#chips").innerHTML="";$("#mi").innerHTML='<p class="note">Caricamento menu da Bacco…</p>';return;}
   $("#chips").innerHTML=M.map((c,i)=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${esc(lang==="it"?c.t:lang==="de"?c.de:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
   if(qStr.trim()){
     const q=qStr.trim().toLowerCase();
@@ -675,74 +793,73 @@ function rMenu(){
   $("#mi").innerHTML=`<h2 class="ct">${esc(lang==="it"?c.t:lang==="de"?c.de:c.en)}</h2><span class="sub">${esc(lang==="it"?c.s:(c.sen||c.s))}</span>${body}`;
 }
 
+
 function add(k){
-  const[a,b,c]=k.split(".").map(Number),x=M[a].i[b],v=Array.isArray(x[4])?x[4][c]:["",x[4]];
-  cart[k]=cart[k]||{n:x[0]+(v[0]?" ("+v[0]+")":""),p:v[1],q:0,productCode:x[8]||null,options:[],selectedOptions:[],variationCodes:[]};
-  cart[k].q++;
-  rCart();
+ const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
+ const variant=priceOptions(item)[c]||priceOptions(item)[0],variantLabel=String(variant[0]||"").trim(),key=a+"."+b+"."+c+".";
+ cart[key]=cart[key]||{n:item[0],p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
+ cart[key].q++;rCart();
 }
-let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),customizerQty=1;
-function closeCustomizer(){
-  const el=$("#customizer");if(!el)return;
-  el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;activeEditCartKey=null;customizerSelected.clear();customizerQty=1;
-}
+let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),customizerQty=1,activeVariantIndex=0;
+function closeCustomizer(){const el=$("#customizer");if(!el)return;el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;activeEditCartKey=null;customizerSelected.clear();customizerQty=1;activeVariantIndex=0}
 function customizationPrice(){
-  if(!activeCustomization)return 0;
-  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];
-  return (Number(item[4])||0)+item[9].filter(v=>customizerSelected.has(v.code)).reduce((sum,v)=>sum+(Number(v.price)||0),0);
+ if(!activeCustomization)return 0;
+ const[a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];if(!item)return 0;
+ const variant=priceOptions(item)[activeVariantIndex]||priceOptions(item)[0],base=Number(variant[1])||0;
+ const extras=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))).reduce((sum,v)=>sum+(Number(v.price)||0),0);
+ return Math.max(0,base+extras);
 }
 function renderCustomizer(){
-  if(!activeCustomization)return;
-  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b],mods=item[9]||[];
-  $("#customizer-title").textContent=item[0];
-  $("#customizer-description").textContent=item[2]||"";
-  $("#customizer-base-price").textContent=eu(Number(item[4])||0);
-  $("#customizer-qty").textContent=customizerQty;
-  $("#customizer-options").innerHTML=mods.map(v=>{
-    const selected=customizerSelected.has(v.code);
-    const delta=Number(v.price)||0;
-    const price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";
-    return `<button type="button" class="customizer-option${selected?" selected":""}" data-toggle-mod="${v.code}" aria-pressed="${selected}"><span class="customizer-check">${selected?"✓":""}</span><span class="customizer-option-name">${esc(v.label)}</span><strong>${price}</strong></button>`;
-  }).join("");
-  $("#customizer-total").textContent=eu(Math.max(0,customizationPrice())*customizerQty);
+ if(!activeCustomization)return;
+ const[a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
+ const options=priceOptions(item),variant=options[activeVariantIndex]||options[0],mods=visibleCustomOptions(item);
+ $("#customizer-title").textContent=lang==="it"?item[0]:item[1];
+ $("#customizer-description").textContent=lang==="it"?item[2]:item[3];
+ $("#customizer-base-price").textContent=eu(Number(variant[1])||0);$("#customizer-qty").textContent=customizerQty;
+ const variantHost=$("#customizer-variants");
+ if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>Formato</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||("Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
+ else{variantHost.hidden=true;variantHost.innerHTML=""}
+ $("#customizer-options").innerHTML=mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(v.label)+'</span><strong>'+price+'</strong></button>'}).join("");
+ $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
-function openCustomizer(key,editCartKey=null){
-  const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
-  if(!(item[9]||[]).length){if(!editCartKey)add(key+".0");return;}
-  activeCustomization=key;activeEditCartKey=editCartKey;customizerSelected=new Set();customizerQty=1;
-  if(editCartKey&&cart[editCartKey]){
-    const existing=cart[editCartKey];
-    (existing.variationCodes||[]).forEach(code=>customizerSelected.add(Number(code)));
-    customizerQty=existing.q||1;
-  }
-  $("#customizer-add").textContent=editCartKey?"SALVA MODIFICHE":"AGGIUNGI AL CARRELLO";
-  const el=$("#customizer");el.hidden=false;el.setAttribute("aria-hidden","false");renderCustomizer();
+function openCustomizer(key,variantIndex=0,editCartKey=null){
+ const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
+ if(!(item[9]||[]).length){if(!editCartKey)add(key+"."+variantIndex);return}
+ activeCustomization=a+"."+b;activeEditCartKey=editCartKey;customizerSelected=new Set();customizerQty=1;activeVariantIndex=variantIndex||0;
+ if(editCartKey&&cart[editCartKey]){const existing=cart[editCartKey];(existing.variationCodes||[]).forEach(code=>{if(!(priceOptions(item).length>1&&Number(code)===3521))customizerSelected.add(Number(code))});customizerQty=existing.q||1;activeVariantIndex=Number(existing.variantIndex)||0}
+ $("#customizer-add").textContent=editCartKey?"SALVA MODIFICHE":"AGGIUNGI AL CARRELLO";
+ const el=$("#customizer");el.hidden=false;el.setAttribute("aria-hidden","false");renderCustomizer();
 }
 function addCustomizedToCart(){
-  if(!activeCustomization)return;
-  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];
-  const selected=(item[9]||[]).filter(v=>customizerSelected.has(v.code));
-  const codes=selected.map(v=>v.code).sort((x,y)=>x-y);
-  const key=a+"."+b+"."+codes.join("-");
-  const labels=selected.map(v=>v.label);
-  const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,price_delta:Number(v.price)||0}));
-  const price=Math.max(0,customizationPrice());
-  const quantity=activeEditCartKey&&cart[activeEditCartKey]?cart[activeEditCartKey].q:customizerQty;
-  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
-  if(!cart[key])cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:0,productCode:item[8],variationCodes:codes};
-  cart[key].options=labels;cart[key].selectedOptions=selectedOptions;cart[key].p=price;cart[key].q+=quantity;
-  rCart();closeCustomizer();
+ if(!activeCustomization)return;
+ const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b],options=priceOptions(item),variant=options[activeVariantIndex]||options[0];
+ const selected=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))),selectedCodes=selected.map(v=>Number(v.code));
+ const isDoubleSize=options.length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))&&normalizeProductName(variant[0]).replace(/\s/g,"").includes("350G");
+ const doubleMod=(item[9]||[]).find(v=>Number(v.code)===3521);
+ if(isDoubleSize&&doubleMod&&!selectedCodes.includes(3521))selected.push({...doubleMod,display_label:"Formato 350g"});
+ const codes=selected.map(v=>Number(v.code)).sort((x,y)=>x-y),key=a+"."+b+"."+activeVariantIndex+"."+codes.join("-");
+ const labels=selected.map(v=>v.display_label||v.label);
+ const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,display_label:v.display_label||v.label,price_delta:Number(v.price)||0}));
+ const price=customizationPrice(),quantity=activeEditCartKey&&cart[activeEditCartKey]?cart[activeEditCartKey].q:customizerQty;
+ if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
+ cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:quantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
+ rCart();closeCustomizer();
 }
 function rCart(){
-  const e=Object.entries(cart),t=e.reduce((s,[,i])=>s+i.p*i.q,0),q=e.reduce((s,[,i])=>s+i.q,0);
-  $("#cq").textContent=q;$("#cartb").hidden=!q;
-  $("#cl").innerHTML=e.length?e.map(([k,i])=>`<div class="cr"><div class="cr-info"><div class="cr-name">${esc(i.n)}</div>${i.options?.length?`<div class="cr-options">${i.options.map(esc).join(" · ")}</div><button type="button" class="cr-edit" data-edit-cart="${k}" aria-label="Modifica aggiunte di ${esc(i.n)}">Modifica aggiunte</button>`:''}</div><div class="cr-qty"><button class="add s" data-dec="${k}" aria-label="Togli uno">−</button><span>${i.q}</span><button class="add s" data-inc="${k}" aria-label="Aggiungi uno">+</button></div><b class="cr-price">${eu(i.p*i.q)}</b></div>`).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
-  $("#tot").textContent=eu(t);$("#ordf").hidden=!e.length;
+ const entries=Object.entries(cart),total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0),quantity=entries.reduce((sum,[,item])=>sum+item.q,0);
+ $("#cq").textContent=quantity;$("#cartb").hidden=!quantity;
+ $("#cl").innerHTML=entries.length?entries.map(([key,item])=>{
+  const variant=item.variantLabel?'<div class="cr-options">'+esc(item.variantLabel)+'</div>':"";
+  const options=item.options?.length?'<div class="cr-options">'+item.options.map(esc).join(" · ")+'</div>':"";
+  const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="Modifica aggiunte di '+esc(item.n)+'">Modifica aggiunte</button>':"";
+  return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(item.n)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="Togli uno">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="Aggiungi uno">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
+ }).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
+ $("#tot").textContent=eu(total);$("#ordf").hidden=!entries.length;
 }
 const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
 
 /* BORSA DELLA BIRRA */
-const B=[["Ganesha Double IPA",7],["West Coast IPA 5 Minute Window",6],["Luppoloid IPA",6],["Franziskaner Weiss",6],["White Shock White IPA",6],["Pilsner Urquell",6],["Ichnusa Non Filtrata",5],["Leffe Rouge",6],["Hoegaarden",6],["Spaten",5],["Guinness",6.5]];
+const B=M[M.length-1].i.map(x=>[x[0],x[4]]);
 let bs=B.map(([n,b])=>({n,b,p:b,pv:b,h:[b],cu:0})),fav=new Set(sv("hw_fav")||[]);
 const lo=b=>b.b-1.5,hi=b=>b.b+1.5;let AC;
 function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(AC.currentTime+.4)}catch(e){}}
@@ -831,14 +948,9 @@ $("#ordf").onsubmit=async e=>{
     });
     if(orderError)throw orderError;
     const items=entries.map(([,item])=>({
-      order_id:orderId,
-      bacco_product_code:item.productCode||null,
-      product_name:item.n,
-      variant_label:item.options?.length?item.options.join(" · "):null,
-      selected_options:item.selectedOptions||[],
-      quantity:item.q,
-      unit_price:Number(item.p.toFixed(2)),
-      line_total:Number((item.p*item.q).toFixed(2))
+      order_id:orderId,product_name:item.n,variant_label:item.variantLabel||null,
+      bacco_product_code:item.productCode||null,selected_options:Array.isArray(item.selectedOptions)?item.selectedOptions:[],
+      quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:Number((item.p*item.q).toFixed(2))
     }));
     const {error:itemError}=await supabaseClient.from("customer_order_items").insert(items);
     if(itemError)throw itemError;
@@ -850,28 +962,32 @@ $("#ordf").onsubmit=async e=>{
   }finally{submit.disabled=false;submit.textContent=T[lang]?.cartSubmit||"INVIA ORDINE"}
 };
 
+
 $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
 addEventListener("click",e=>{
-  const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
-  if(d.cat!==undefined){cat=+d.cat;qStr="";$("#msearch").value="";rMenu()}
-  else if(d.lang){lang=d.lang;$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem('hw_lang',lang)}
-  else if(d.customize){openCustomizer(d.customize)}
-  else if(d.editCart){const parts=d.editCart.split(".");openCustomizer(parts[0]+"."+parts[1],d.editCart)}
-  else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code);renderCustomizer()}
-  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
-  else if(d.addCustomized!==undefined){addCustomizedToCart()}
-  else if(d.add){add(d.add)}
-  else if(d.inc){cart[d.inc].q++;rCart()}
-  else if(d.dec){if(--cart[d.dec].q<1)delete cart[d.dec];rCart()}
-  else if(d.fav){fav.has(d.fav)?fav.delete(d.fav):(fav.size>=3&&fav.delete([...fav][0]),fav.add(d.fav));sv("hw_fav",[...fav]);beep();rB()}
-  else if(t.id=="cartb")op(1);else if(t.id=="dc")op(0);else if(t.id=="customizer-add")addCustomizedToCart();else if(d.customizerClose!==undefined)closeCustomizer();
-  else if(t.id=="sim"){const f=bs.filter(b=>!b.cu&&fav.has(b.n)),a=f.length?f:bs.filter(b=>!b.cu);if(a.length)crash(a[Math.floor(Math.random()*a.length)]);rB()}
+ const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
+ if(d.cat!==undefined){cat=+d.cat;qStr="";$("#msearch").value="";rMenu()}
+ else if(d.lang){lang=d.lang;$$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);updateLangBtn(lang);localStorage.setItem("hw_lang",lang)}
+ else if(d.customize){const parts=d.customize.split(".");openCustomizer(parts[0]+"."+parts[1],Number(parts[2])||0)}
+ else if(d.editCart){const item=cart[d.editCart];if(item)openCustomizer(item.sourceKey,item.variantIndex,d.editCart)}
+ else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code);renderCustomizer()}
+ else if(d.customizerVariant!==undefined){activeVariantIndex=Number(d.customizerVariant)||0;renderCustomizer()}
+ else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
+ else if(d.add){add(d.add)}
+ else if(d.inc){cart[d.inc].q++;rCart()}
+ else if(d.dec){if(--cart[d.dec].q<1)delete cart[d.dec];rCart()}
+ else if(d.fav){fav.has(d.fav)?fav.delete(d.fav):(fav.size>=3&&fav.delete([...fav][0]),fav.add(d.fav));sv("hw_fav",[...fav]);beep();rB()}
+ else if(t.id==="cartb")op(1);
+ else if(t.id==="dc")op(0);
+ else if(t.id==="customizer-add")addCustomizedToCart();
+ else if(d.customizerClose!==undefined)closeCustomizer();
+ else if(t.id==="sim"){const f=bs.filter(b=>!b.cu&&fav.has(b.n)),a=f.length?f:bs.filter(b=>!b.cu);if(a.length)crash(a[Math.floor(Math.random()*a.length)]);rB()}
 });
-addEventListener("keydown",e=>{if(e.key=="Escape"){closeCustomizer();op(0)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeCustomizer();op(0)}});
+
 const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
-addEventListener("hashchange",route);route();rB();loadMenuFromSupabase();setInterval(tick,7000);setInterval(sec,1000);
+addEventListener("hashchange",route);route();rMenu();rB();loadMenuModifiers();setInterval(tick,7000);setInterval(sec,1000);
 </script>
 
-<!-- Homelywood v14 live-menu preview -->
 </body></html>
