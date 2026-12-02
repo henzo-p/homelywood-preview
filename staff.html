@@ -100,6 +100,19 @@
   const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
+  function auditDeviceInfo(){
+    const ua=navigator.userAgent||"";
+    return {
+      device:/iPhone|iPad|iPod|Android/.test(ua)?"Mobile":/Macintosh|Windows|Linux/.test(ua)?"Desktop":"Dispositivo",
+      browser:/Edg\\//.test(ua)?"Edge":/Chrome\\//.test(ua)?"Chrome":/Firefox\\//.test(ua)?"Firefox":/Safari\\//.test(ua)?"Safari":"Browser",
+      os:/iPhone|iPad|iPod/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS/.test(ua)?"macOS":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"Non rilevato",
+      user_agent:ua.slice(0,350)
+    };
+  }
+  async function audit(action,description){
+    try{await db.rpc("record_staff_activity",{p_action:action,p_area_key:"kitchen",p_description:description||null,p_device_info:auditDeviceInfo()})}
+    catch(error){console.warn("Audit non disponibile:",error)}
+  }
 
   let currentProfile = null;
   let refreshTimer = null;
@@ -180,14 +193,20 @@
       .select("id,full_name,role,active")
       .eq("id",userId).maybeSingle();
     if(error){await db.auth.signOut();showLogin("Errore lettura profilo staff: "+error.message);return;}
-    if(!data || !data.active || !["kitchen","manager"].includes(data.role)){
+    if(!data || !data.active){
       await db.auth.signOut();
-      showLogin("Account non abilitato alla Kitchen Dashboard. Serve un profilo attivo con ruolo kitchen o manager.");
+      showLogin("Account non attivo o non autorizzato.");
+      return;
+    }
+    const {data:areaAllowed,error:areaError}=await db.rpc("staff_has_area_access",{p_area_key:"kitchen"});
+    if(areaError||!areaAllowed){
+      showLogin("Il tuo account non dispone del privilegio di accesso alla Kitchen Dashboard.");
       return;
     }
     currentProfile=data;
     $("welcome").textContent=(data.full_name || "Staff Homelywood")+" · "+data.role.toUpperCase();
     showDashboard();
+    await audit("area_access","Accesso alla Kitchen Dashboard");
     await loadOrders();
     startRealtime();
     if(refreshTimer)clearInterval(refreshTimer);
@@ -384,6 +403,7 @@
     refreshTimer=null;
     if(realtimeChannel){await db.removeChannel(realtimeChannel);realtimeChannel=null;}
     currentProfile=null;
+    await audit("logout","Disconnessione dalla Kitchen Dashboard");
     await db.auth.signOut();
     showLogin("Sessione terminata.");
   });
@@ -433,6 +453,7 @@
       const key=source+":"+id;
       pendingNewOrderIds.delete(key);
       acknowledgedOrderIds.add(key);
+      await audit("order_status_updated","Ordine "+id+" aggiornato a "+nextStatus);
       await loadOrders();
     }catch(error){
       console.error("Aggiornamento stato ordine:",error);
