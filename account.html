@@ -89,6 +89,20 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg
 const POLICY_VERSION = "v1.0-draft";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
+let activityLoggedUserId=null;
+function deviceAuditInfo(){
+ const ua=navigator.userAgent||"";
+ const browser=/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Browser";
+ const os=/iPhone|iPad|iPod/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS/.test(ua)?"macOS":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"Sistema non rilevato";
+ const device=/iPhone|iPad|iPod|Android/.test(ua)?"Mobile":/Macintosh|Windows|Linux/.test(ua)?"Desktop":"Dispositivo";
+ return {browser,os,device,user_agent:ua.slice(0,350)};
+}
+async function logAccountActivity(user,action,area="account"){
+ if(!user?.id||activityLoggedUserId===user.id)return;
+ activityLoggedUserId=user.id;
+ try{await supabaseClient.rpc("record_staff_activity",{p_action:action,p_area_key:area,p_description:"Attività account Homelywood",p_device_info:deviceAuditInfo()})}
+ catch(error){console.warn("Audit activity non disponibile:",error)}
+}
 const forms = ["loginForm","signupForm","resetForm","newPasswordForm"];
 function message(text,error=false){$("message").textContent=text;$("message").classList.toggle("error",error);$("message").style.display="block"}
 function clearMessage(){$("message").style.display="none"}
@@ -100,6 +114,7 @@ async function renderAccount(user){
     .eq("id",user.id).maybeSingle();
   if(profileError)throw profileError;
   if(!profile||!profile.active)throw new Error("Account non attivo o profilo Homelywood non disponibile.");
+  await logAccountActivity(user,"account_access","account");
 
   if(profile.is_admin||profile.is_manager||profile.role==="manager"){
     location.replace("./manager-preview.html");
