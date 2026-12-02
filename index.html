@@ -807,7 +807,7 @@ function tagHtml(tags){
 
 
 function renderItem(x,catIdx,itemIdx,isBeer){
- const chickenBurger=x[7]==="Burger di Pollo",mainName=chickenBurger?x[1]:(lang==="it"?x[0]:x[1]),secName=chickenBurger?(x[0]!==x[1]?x[0]:""):(lang==="it"?(x[1]!==x[0]?x[1]:""):(x[0]!==x[1]?x[0]:"")),desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
+ const commercialEnglishName=["Burger di Pollo","I Tegami dello Chef","Le Specialità"].includes(x[7]),mainName=commercialEnglishName?x[1]:(lang==="it"?x[0]:x[1]),secName=commercialEnglishName?(x[0]!==x[1]?x[0]:""):(lang==="it"?(x[1]!==x[0]?x[1]:""):(x[0]!==x[1]?x[0]:"")),desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
  const allergenMarkup=alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(Number(price)||0)+'</div></div>';
  const variants=priceOptions(x);
@@ -844,7 +844,7 @@ function rMenu(){
     if(x[11]===false||isHiddenMenuItem(x))return;
     if(x[7] && x[7]!==lastSub){
       lastSub=x[7];
-      body+=`<div class="subh">${esc(lastSub==="Burger di Pollo"?(lang==="en"?"Chicken Burgers":"Burger di Pollo"):lastSub)}</div>`;
+      const subgroupLabels={"Burger di Pollo":{it:"Burger di Pollo",en:"Chicken Burgers"},"I Tegami dello Chef":{it:"I Tegami dello Chef",en:"Chef\'s Skillet Burgers"},"Le Specialità":{it:"Le Specialità",en:"Our Specialties"}};body+=`<div class="subh">${esc(subgroupLabels[lastSub]?.[lang]||lastSub)}</div>`;
     }
     body+=renderItem(x,cat,j,!!c.nb);
   });
