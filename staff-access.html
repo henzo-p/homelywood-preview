@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11130f"><title>Homelywood · Account Staff</title>
+<style>
+:root{color-scheme:dark;--bg:#11130f;--panel:#1b2019;--line:#394235;--text:#f4f2e9;--muted:#a9b09f;--lime:#a5e65a;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{width:min(980px,calc(100% - 28px));margin:28px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}.kicker{color:var(--lime);font-size:11px;letter-spacing:.16em;font-weight:800}.title{font:42px/1 "Arial Narrow",Impact,sans-serif;margin:8px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px;color:var(--muted);font-size:12px}.field input,.field select{background:#10130f;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:11px;min-height:42px}.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.area{border:1px solid var(--line);padding:10px;border-radius:8px}.area h3{font-size:13px;color:var(--lime);margin:0 0 8px}.opts{display:grid;gap:7px}.opts label,.area-check{display:flex;gap:8px;align-items:center;font-size:12px}.btn{border:1px solid var(--line);background:#252d21;color:var(--text);padding:10px 14px;border-radius:8px;cursor:pointer}.primary{background:var(--lime);border-color:var(--lime);color:#182012;font-weight:900}.muted{color:var(--muted)}.msg{display:none;padding:12px;border:1px solid var(--lime);border-radius:8px;margin:12px 0}.msg.error{border-color:var(--red);color:var(--red)}.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}input[type=checkbox]{accent-color:var(--lime);width:17px;height:17px}@media(max-width:650px){.grid,.areas{grid-template-columns:1fr}.title{font-size:36px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main class="wrap">
+<header class="top"><div><div class="kicker">HOMELYWOOD ID · CONTROL ROOM</div><h1 class="title">ACCOUNT <span style="color:var(--lime)">STAFF.</span></h1><div class="muted">Crea account e configura aree e operazioni autorizzate.</div></div><a class="btn" href="./manager-preview.html">← TORNA ALLA CONTROL ROOM</a></header>
+<div id="message" class="msg" role="status"></div>
+<section class="card">
+<h2>CREAZIONE ACCOUNT</h2><p class="muted">Inserisci i dati dell'operatore. Riceverà un invito via email per attivare il proprio accesso.</p>
+<form id="staffForm">
+<div class="grid">
+<label class="field">Nome e cognome<input id="fullName" required maxlength="100" autocomplete="name"></label>
+<label class="field">Email<input id="email" type="email" required autocomplete="email"></label>
+<label class="field">Ruolo operativo<select id="role"><option value="waiter">Sala</option><option value="kitchen">Cucina</option><option value="cashier">Cassa</option><option value="delivery">Delivery</option><option value="manager">Manager operativo</option></select></label>
+</div>
+<h3>AREE VISIBILI</h3><div id="areas" class="areas"></div>
+<h3 style="margin-top:22px">OPERAZIONI CONSENTITE</h3><p class="muted">Le operazioni sono selezionabili solo per le aree abilitate. Le autorizzazioni non selezionate restano negate.</p>
+<div id="operations" class="areas"></div>
+<div class="actions"><button class="btn" type="reset">ANNULLA</button><button id="submit" class="btn primary" type="submit">CREA ACCOUNT E INVIA INVITO</button></div>
+</form></section>
+</main>
+<script>
+(()=> {
+const URL="https://osilbdyogneeeaeaudns.supabase.co",KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg",db=window.supabase.createClient(URL,KEY);
+const areas={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community"};
+const ops={management:{view_dashboard:"Visualizzare dashboard",manage_staff:"Gestire account staff",manage_settings:"Modificare impostazioni",view_reports:"Consultare report"},kitchen:{view_orders:"Visualizzare comande",acknowledge_orders:"Prendere visione",update_order_status:"Aggiornare stato ordini",manage_stock:"Gestire scorte"},cash:{view_orders:"Visualizzare ordini",register_payment:"Registrare pagamenti",issue_refund:"Gestire rimborsi",close_cash:"Chiusura cassa"},waiter:{view_tables:"Visualizzare tavoli",create_order:"Creare ordini",edit_order:"Modificare ordini",cancel_order:"Annullare ordini",manage_reservations:"Gestire prenotazioni"},delivery:{view_deliveries:"Visualizzare consegne",assign_delivery:"Assegnare consegne",update_delivery_status:"Aggiornare stato consegne"},community:{view_customers:"Visualizzare clienti",manage_customer_profiles:"Gestire profili clienti",manage_promotions:"Gestire promozioni"}};
+const $=id=>document.getElementById(id);
+function message(t,error=false){$("message").textContent=t;$("message").classList.toggle("error",error);$("message").style.display="block"}
+function device(){return {user_agent:navigator.userAgent.slice(0,350),device:/iPhone|Android|iPad/.test(navigator.userAgent)?"Mobile":"Desktop"}}
+function render(){
+ $("areas").innerHTML=Object.entries(areas).map(([k,v])=>'<label class="area-check area"><input type="checkbox" data-area="'+k+'">'+v+'</label>').join("");
+ $("operations").innerHTML=Object.entries(ops).map(([area,items])=>'<section class="area" data-op-section="'+area+'"><h3>'+areas[area]+'</h3><div class="opts">'+Object.entries(items).map(([key,label])=>'<label><input type="checkbox" data-op-area="'+area+'" data-op="'+key+'">'+label+'</label>').join("")+'</div></section>').join("");
+ $("areas").addEventListener("change",sync);sync();
+}
+function sync(){const allowed=new Set([...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area));$("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.disabled=!allowed.has(x.dataset.opArea);if(x.disabled)x.checked=false})}
+async function init(){
+ const {data:{session}}=await db.auth.getSession();if(!session){location.replace("./account.html?next=manager-preview.html");return}
+ const {data,error}=await db.rpc("is_homelywood_admin");if(error||!data){message("Accesso riservato all'Admin.",true);$("staffForm").classList.add("hidden");return}
+}
+$("staffForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("submit");button.disabled=true;button.textContent="CREAZIONE…";
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Sessione scaduta.");
+  const selected=[...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area);if(!selected.length)throw new Error("Seleziona almeno un'area.");
+  const permissions={};for(const area of Object.keys(ops))permissions[area]=[...$("operations").querySelectorAll('[data-op-area="'+area+'"]:checked')].map(x=>x.dataset.op);
+  const response=await fetch(URL+"/functions/v1/admin-create-staff",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({full_name:$("fullName").value.trim(),email:$("email").value.trim(),role:$("role").value,areas:selected,operations:permissions,device_info:device()})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"Creazione non riuscita.");
+  message("Account creato. Invito inviato a "+result.email+". L'operatore dovrà aprire l'email e impostare la propria password.");
+  $("staffForm").reset();sync();
+ }catch(err){message(err.message||"Errore durante la creazione.",true)}
+ finally{button.disabled=false;button.textContent="CREA ACCOUNT E INVIA INVITO"}
+});
+$("staffForm").addEventListener("reset",()=>setTimeout(sync,0));
+render();init().catch(e=>message(e.message,true));
+})();
+</script></body></html>
