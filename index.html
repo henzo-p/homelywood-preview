@@ -871,9 +871,9 @@ function renderCustomizer(){
   $("#customizer .customizer-help").textContent=lang==="en"?"Choose the available options for this item. Extra charges and removals update the price in real time.":"Seleziona le opzioni disponibili per questo prodotto. I supplementi e le rimozioni aggiornano il prezzo in tempo reale.";
   $("#customizer .customizer-quantity > span").textContent=lang==="en"?"Quantity":"Quantità";
   $("#customizer .customizer-total > span").textContent=lang==="en"?"Total":"Totale";
-  $("[data-customizer-close]").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Close":"Chiudi"));
-  $("[data-customizer-qty='-1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Decrease quantity":"Diminuisci quantità"));
-  $("[data-customizer-qty='1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Increase quantity":"Aumenta quantità"));
+  $$("[data-customizer-close]").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Close":"Chiudi"));
+  $$("[data-customizer-qty='-1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Decrease quantity":"Diminuisci quantità"));
+  $$("[data-customizer-qty='1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Increase quantity":"Aumenta quantità"));
  $("#customizer-base-price").textContent=eu(Number(variant[1])||0);$("#customizer-qty").textContent=customizerQty;
  const variantHost=$("#customizer-variants");
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
