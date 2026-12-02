@@ -381,7 +381,7 @@ const T = {
 const applyLang = (lang) => {
   const langData = T[lang] || T.it;
   const hoy = document.getElementById('hoy');
-  if (hoy) hoy.textContent = langData.hoy;
+  if (hoy) hoy.textContent = lang === "en" ? ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()] + ": " + H[new Date().getDay()] : "Oggi (" + D[new Date().getDay()].toLowerCase() + "): " + H[new Date().getDay()];
   
   const heroEyebrow = document.querySelector('.hero-in .eyebrow');
   if (heroEyebrow) heroEyebrow.textContent = langData.heroEyebrow;
@@ -439,6 +439,9 @@ const applyLang = (lang) => {
   const infoNote = document.querySelector('#v-info .note');
   if (infoNote) infoNote.textContent = langData.infoNote;
   
+  const cartButton=document.querySelector("#cartb");if(cartButton)cartButton.firstChild.textContent=lang==="en"?"CART · ":"CARRELLO · ";
+  const total=document.querySelector("#dr .row .nm");if(total)total.textContent=lang==="en"?"TOTAL":"TOTALE";
+  const close=document.querySelector("#dc");if(close)close.setAttribute("aria-label",lang==="en"?"Close cart":"Chiudi il carrello");
   const cartTitle = document.querySelector('#dr h2');
   if (cartTitle) cartTitle.innerHTML = langData.cartTitle.replace("IL TUO ", "IL TUO <b>").replace("YOUR ", "YOUR <b>").replace("IHR ", "IHR <b>") + "</b>";
   
@@ -448,8 +451,12 @@ const applyLang = (lang) => {
     segLabels[1].lastChild.textContent = langData.cartOptions.consegna;
   }
   
+  const checkoutLabels=document.querySelectorAll("#ordf > label");
+  if(checkoutLabels.length>=6){const labels=lang==="en"?["Name","Phone","Delivery address","Pickup / delivery time","Notes (allergies, intolerances...)","Payment"]:["Nome","Telefono","Indirizzo di consegna","Orario","Note (allergie, intolleranze…)","Pagamento"];checkoutLabels.forEach((el,i)=>{el.firstChild.textContent=labels[i]});const p=checkoutLabels[5].querySelector("option");if(p)p.textContent=lang==="en"?"Payment on collection or delivery":"Pagamento al ritiro o alla consegna";}
+  const asap=document.querySelector("#oh option");if(asap)asap.textContent=lang==="en"?"As soon as possible":"Prima possibile";
+  const fee=document.querySelector("#ordf .note");if(fee)fee.textContent=lang==="en"?"Delivery fee: to be confirmed.":"Costo di consegna: da definire.";
   const ordSubmit = document.querySelector('#ordf button[type="submit"]');
-  if (ordSubmit) ordSubmit.textContent = langData.cartSubmit;
+  if (ordSubmit) ordSubmit.textContent = lang==="en"?"PLACE ORDER":langData.cartSubmit;
 
   // Aggiorna la leggenda degli allergeni
   const legendTitle = document.querySelector('.legend-box h3');
