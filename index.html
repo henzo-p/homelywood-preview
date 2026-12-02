@@ -23,7 +23,6 @@
     <div class="lang-dd-menu" style="display: none;" hidden="">
       <button type="button" data-lang="it" class="on">Italiano</button>
       <button type="button" data-lang="en" class="">English</button>
-      <button type="button" data-lang="de" class="">Deutsch</button>
     </div>
   </div>
 </header>
@@ -333,7 +332,7 @@ const T = {
     footerPrenota: "Book",
     footerInfo: "Info"
   },
-  de: {
+  /* de: {
     hoy: "Heute (Mittwoch): 12:00–23:00",
     heroEyebrow: "OFFIZIELLES FOODMENU 2027 · LIVIGNO",
     heroTitle: "BURGERS, PASTA, PIZZA & BIERBÖRSE",
@@ -375,7 +374,7 @@ const T = {
     footerBorsa: "Bier",
     footerPrenota: "Reservieren",
     footerInfo: "Info"
-  }
+  } */
 };
 
 // Funzione per applicare la lingua globale
@@ -707,8 +706,8 @@ const M=[
 
 const BURGER_GROUP_VARIANTS=new Set([3502,3503,3504,3505,3506,3507,3508,3509,3512,3513,3515,3517,3518,3519,3521,3525,3527,3528,3529,3530,3531,3532,3533,3534,3535,3538,3555,3573]);
 const DOUBLE_BURGER_PRODUCTS=new Set([2301,2317,2307,2308,9071,2315,9072,2314,9073,2328]);
-const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM BUFFALO MOZZARELLA":"PIADINA CRUDO E BUFALA","CHICKEN POPCORN":"HOMELYWOOD CINEMA CHICKEN POPCORN","PIZZA WRAP":"ROLLED PIZZA WRAP","ALPINE GORGONZOLA CREAM":"ALPINE GORGONZOLA, WALNUTS & CARAMELIZED ONION","FUME":"FUMÈ (WHITE PIZZA)"};
-const HIDDEN_MENU_PRODUCT_NAMES=new Set(["BUFFALO HOUSE"]);
+const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM BUFFALO MOZZARELLA":"PIADINA CRUDO E BUFALA","CHICKEN POPCORN":"HOMELYWOOD CINEMA CHICKEN POPCORN","PIZZA WRAP":"ROLLED PIZZA WRAP","ALPINE GORGONZOLA CREAM":"ALPINE GORGONZOLA, WALNUTS & CARAMELIZED ONION","BUFFALO HOUSE":"BUFFALO WILD","FUME":"FUMÈ (WHITE PIZZA)"};
+const HIDDEN_MENU_PRODUCT_NAMES=new Set();
 let menuModifiersReady=false;
 function normalizeProductName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g," ").replace(/\*/g," ").replace(/[^a-z0-9]+/gi," ").trim().toUpperCase()}
 function isHiddenMenuItem(item){return HIDDEN_MENU_PRODUCT_NAMES.has(normalizeProductName(item?.[1]||item?.[0]));}
@@ -777,8 +776,8 @@ function tagHtml(tags){
 
 
 function renderItem(x,catIdx,itemIdx,isBeer){
- const mainName=lang==="it"?x[0]:lang==="de"?(x[1]||x[0]):x[1],secName=lang==="it"?(x[1]!==x[0]?x[1]:""):"",desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
- const allergenMarkup=alg?'<div class="meta"><span class="alg">Allergeni: '+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">Allergeni: informazioni da verificare con lo staff</span></div>';
+ const mainName=lang==="it"?x[0]:x[1],secName=lang==="it"?(x[1]!==x[0]?x[1]:""):"",desc=lang==="it"?x[2]:x[3],price=x[4],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
+ const allergenMarkup=alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(Number(price)||0)+'</div></div>';
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
@@ -790,10 +789,10 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  }).join("")+'</div></div>';
 }
 function rMenu(){
-  $("#chips").innerHTML=M.map((c,i)=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${esc(lang==="it"?c.t:lang==="de"?c.de:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
+  $("#chips").innerHTML=M.map((c,i)=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${esc(lang==="it"?c.t:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
   if(qStr.trim()){
     const q=qStr.trim().toLowerCase();
-    let html=`<h2 class="ct">RISULTATI RICERCA</h2><span class="sub">Filtro attivo: "${esc(qStr.trim())}"</span>`;
+    let html=`<h2 class="ct">${lang==="it"?"RISULTATI RICERCA":"SEARCH RESULTS"}</h2><span class="sub">${lang==="it"?"Filtro attivo:":"Active filter:"} "${esc(qStr.trim())}"</span>`;
     let count=0;
     M.forEach((c,ci)=>{
       c.i.forEach((x,ji)=>{
@@ -818,7 +817,7 @@ function rMenu(){
     }
     body+=renderItem(x,cat,j,!!c.nb);
   });
-  $("#mi").innerHTML=`<h2 class="ct">${esc(lang==="it"?c.t:lang==="de"?c.de:c.en)}</h2><span class="sub">${esc(lang==="it"?c.s:(c.sen||c.s))}</span>${body}`;
+  $("#mi").innerHTML=`<h2 class="ct">${esc(lang==="it"?c.t:c.en)}</h2><span class="sub">${esc(lang==="it"?c.s:(c.sen||c.s))}</span>${body}`;
 }
 
 
@@ -845,9 +844,9 @@ function renderCustomizer(){
  $("#customizer-description").textContent=lang==="it"?item[2]:item[3];
  $("#customizer-base-price").textContent=eu(Number(variant[1])||0);$("#customizer-qty").textContent=customizerQty;
  const variantHost=$("#customizer-variants");
- if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>Formato</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||("Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
+ if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||("Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
  else{variantHost.hidden=true;variantHost.innerHTML=""}
- $("#customizer-options").innerHTML=mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(v.label)+'</span><strong>'+price+'</strong></button>'}).join("");
+ $("#customizer-options").innerHTML=(mods.length?'<h3>'+(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes")+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(v.label)+'</span><strong>'+price+'</strong></button>'}).join("");
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
 function openCustomizer(key,variantIndex=0,editCartKey=null){
@@ -855,7 +854,7 @@ function openCustomizer(key,variantIndex=0,editCartKey=null){
  if(!(item[9]||[]).length){if(!editCartKey)add(key+"."+variantIndex);return}
  activeCustomization=a+"."+b;activeEditCartKey=editCartKey;customizerSelected=new Set();customizerQty=1;activeVariantIndex=variantIndex||0;
  if(editCartKey&&cart[editCartKey]){const existing=cart[editCartKey];(existing.variationCodes||[]).forEach(code=>{if(!(priceOptions(item).length>1&&Number(code)===3521))customizerSelected.add(Number(code))});customizerQty=existing.q||1;activeVariantIndex=Number(existing.variantIndex)||0}
- $("#customizer-add").textContent=editCartKey?"SALVA MODIFICHE":"AGGIUNGI AL CARRELLO";
+ $("#customizer-add").textContent=editCartKey?(lang==="it"?"SALVA MODIFICHE":"SAVE CHANGES"):(lang==="it"?"AGGIUNGI AL CARRELLO":"ADD TO CART");
  const el=$("#customizer");el.hidden=false;el.setAttribute("aria-hidden","false");renderCustomizer();
 }
 function addCustomizedToCart(){
@@ -998,7 +997,7 @@ $("#ordf").onsubmit=async e=>{
   if(orderError)throw orderError;
   if(!createdOrderId)throw new Error("Il server non ha restituito l'identificativo dell'ordine.");
   pendingOrderDraft=null;
-  $("#ordok").innerHTML='<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>';
+  $("#ordok").innerHTML=lang==="it"?'<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>':'<div class="ok"><h2>ORDER REQUEST SENT</h2><p>Order <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Payment on collection or delivery. Your order is awaiting staff acceptance.</p></div>';
   cart={};rCart();form.reset();
  }catch(err){
   console.error("Errore invio ordine:",err);
