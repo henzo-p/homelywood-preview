@@ -435,6 +435,8 @@ const applyLang = (lang) => {
     resfLabels[5].firstChild.textContent = langData.prenotaLabels.note;
   }
   
+  const partySelect=document.querySelector('#resf select[name="p"]');
+  if(partySelect)Array.from(partySelect.options).forEach((option,index)=>{option.textContent=lang==="en"?(index===0?"1 guest":(index+1)+" guests"):(index===0?"1 persona":(index+1)+" persone")});
   const resfSubmit = document.querySelector('#resf button[type="submit"]');
   if (resfSubmit) resfSubmit.textContent = langData.prenotaLabels.submit;
   
