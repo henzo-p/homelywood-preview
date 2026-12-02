@@ -84,4 +84,53 @@ The following work is technically relevant to the agreed Homelywood roadmap and 
 
 ## 8. Current status
 
-This document records the recovery analysis only. It does not claim that the Manager code has been integrated, that migrations have been applied, that a database backup exists, or that end-to-end testing has passed.
+The initial audit was created without changing the approved baseline. The candidate implementation and verification details are recorded below; this does not change the approval status of any new code.
+
+
+## 9. Candidate implementation progress (not an approval)
+
+A separate candidate branch has been created from the approved baseline plus the audit document:
+
+- Branch: `recovery/manager-menu-module-candidate`
+- Current candidate commit: `9d19d56aa3dffc9cbcc3d62216a766db618515a1`
+- Preview: https://homelywood-staging-preview-ghvkptfvb-henzo-org.vercel.app/
+- Menu Manager route: https://homelywood-staging-preview-ghvkptfvb-henzo-org.vercel.app/manager-menu-preview.html
+- Manager dashboard route: https://homelywood-staging-preview-ghvkptfvb-henzo-org.vercel.app/manager-preview.html
+- Vercel state: `READY`, target `preview`
+
+Ported as isolated files from the Manager candidate:
+
+- `assets/manager-menu.css`
+- `assets/manager-menu.js`
+- `manager-menu-preview.html`
+
+The existing approved `manager-preview.html` received one navigation link to the Menu Manager. The Menu Manager unauthenticated redirect was changed from the older `account-preview.html` to the approved `account.html` entry flow. The customer `index.html` was not changed; comparison against the approved SHA reports no `index.html` modification.
+
+## 10. Read-only staging compatibility checks
+
+Read-only inspection of Supabase staging (`osilbdyogneeeaeaudns`) confirmed the required columns and tables already exist, including product/category sale-mode flags, display overrides, AFTERPARTY fields and the Manager add-on/audit tables. RLS is enabled on the inspected tables.
+
+The Manager module calls these existing RPCs:
+
+- `manager_save_product_batch(jsonb)`
+- `manager_save_addon_batch(jsonb)`
+- `manager_set_addon_group_assignments(uuid, uuid[], uuid[])`
+
+The two role-check RPCs `is_homelywood_manager()` and `is_homelywood_admin()` are also present. The three save/assignment RPCs are invoker functions executable by `authenticated`, not by `anon`; the role-check RPCs are executable by `authenticated`, not by `anon`. The table policies inspected restrict Manager writes to authenticated Manager-role checks. These were read-only checks; no migration or database write was executed in this recovery step.
+
+The recorded staging migration history currently ends at `20261202093552_manager_menu_pricing_batch_fixes`. Do not assume the later candidate checkout migrations are applied.
+
+## 11. Candidate limitations / next checks
+
+This candidate is an isolated Manager module, not yet the complete Manager-to-customer workflow:
+
+- Customer menu `index.html` has deliberately been preserved unchanged. The customer-facing menu has not yet been wired to reflect the new Manager sale-mode flags or dynamic AFTERPARTY prices.
+- Effective AFTERPARTY pricing and price snapshots in customer orders are not integrated by this candidate.
+- Price-change batch records are written, but the email service is not implemented. The UI explicitly states that email delivery remains to be completed.
+- The source UI shows 02:00–11:00 as the initial example schedule. This remains a configurable source default, not an approved operating rule.
+- New add-ons are initially marked AFTERPARTY-eligible by the current source code; that default needs a business-rule review.
+- Category updates are issued as individual table updates, not as one atomic batch. This is a candidate improvement to make before relying on bulk edits.
+
+Vercel's static build completed and the Preview deployment reached `READY`. The build log reports a static output build; this is not evidence of JavaScript runtime correctness, authenticated Manager access, successful RPC writes, or end-to-end browser behavior. Those checks remain open.
+
+This candidate branch is **not an approved checkpoint** and must not be merged into the baseline or promoted to production without further verification and explicit approval of its exact commit.
