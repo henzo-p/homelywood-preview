@@ -193,6 +193,7 @@
     <div class="row"><div class="nm">TOTALE</div><div class="pr" id="tot"></div></div>
     <p id="cart-price-notice" class="note" role="status" hidden></p>
     <div id="modeWarning" class="note" role="status" aria-live="polite" hidden></div>
+    <div id="addonWarning" class="note" role="status" aria-live="polite" hidden></div>
     <form id="ordf" hidden="">
       <div class="seg order-mode">
         <label><input type="radio" name="tp" value="Mangia qui">Mangia qui</label>
@@ -789,17 +790,52 @@ const VARIATION_EN_LABELS={3401:"Buffalo style",3402:"Mexican style",3405:"+ BBQ
 function variationDisplayLabel(v,language){return language==="en"?(VARIATION_EN_LABELS[Number(v.code)]||v.label):v.label}
 function variantDisplayLabel(label,language){const value=String(label||"");return language==="en"?value.replace(/(\d+)\s*pz\b/gi,"$1 pcs"):value}
 function visibleCustomOptions(item){const mods=item[9]||[];return priceOptions(item).length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))?mods.filter(v=>Number(v.code)!==3521):mods}
+// Manager digital addons are distinct from Bacco variations. The catalogue RPC
+// is deployed atomically with the server-side checkout validator.
+function managerGroupsForProduct(catalog,product){
+ if(!catalog||!product)return [];
+ const groupIds=new Set([...catalog.category_links.filter(x=>x.category_id===product.category_id),...catalog.product_links.filter(x=>x.product_id===product.id)].map(x=>x.group_id));
+ const excluded=new Set(catalog.exclusions.filter(x=>x.product_id===product.id).map(x=>x.addon_id));
+ return catalog.groups.filter(g=>groupIds.has(g.id)).map(g=>({...g,addons:catalog.addons.filter(a=>a.group_id===g.id&&!excluded.has(a.id))}));
+}
+function managerAddonMap(groups){return new Map(groups.flatMap(g=>g.addons.map(a=>[a.id,{...a,allowQuantity:g.allow_quantity}])))}
+function managerSelectionValid(groups,selected){
+ const options=managerAddonMap(groups);
+ for(const [id,q] of selected)if(!options.has(id)||!Number.isInteger(q)||q<1||q>20||(!options.get(id).allowQuantity&&q!==1))return false;
+ for(const g of groups){
+  const count=g.addons.reduce((sum,a)=>sum+(selected.get(a.id)||0),0);
+  if(count<Math.max(Number(g.min_select)||0,g.required?1:0)||(g.max_select!=null&&count>Number(g.max_select)))return false;
+ }
+ return true;
+}
+function managerSelectedOptions(groups,selected){
+ const options=managerAddonMap(groups);
+ return [...selected.entries()].filter(([id])=>options.has(id)).sort(([a],[b])=>a.localeCompare(b)).map(([id,q])=>{const a=options.get(id);return {addon_id:id,group_id:a.group_id,label:a.name,quantity:q,price_delta:Number(a.price)}});
+}
+function managerAddonLabel(option){return option.label+(Number(option.quantity)>1?" × "+option.quantity:"")}
+function hasMenuCustomization(item){return (item[9]||[]).length>0||(item.managerGroups||[]).length>0}
+async function readManagerAddonCatalog(){
+ const {data,error}=await supabaseClient.rpc("customer_manager_addon_catalog");
+ if(error){
+  if(error.code==="PGRST202")return null;
+  throw error;
+ }
+ if(data?.version!==1||!["groups","addons","category_links","product_links","exclusions"].every(k=>Array.isArray(data[k])))throw new Error("Invalid Manager addon catalogue");
+ return data;
+}
 async function readMenuModifiers(){
  const status=$("#menu-modifier-status");
  try{
   const results=await Promise.all([
-   supabaseClient.from("products").select("bacco_code,name,bacco_group_code,category_id,price,display_price,description,available,dine_in_override,takeaway_override,delivery_override"),
+   supabaseClient.from("products").select("id,bacco_code,name,bacco_group_code,category_id,price,display_price,description,available,dine_in_override,takeaway_override,delivery_override"),
    supabaseClient.from("categories").select("id,active,dine_in_allowed,takeaway_allowed,delivery_allowed"),
    supabaseClient.from("variations").select("bacco_code,description1,description2,short_description,price"),
    supabaseClient.from("bacco_product_variations").select("product_code,variation_code"),
-   supabaseClient.from("bacco_group_variations").select("group_code,variation_code")
+   supabaseClient.from("bacco_group_variations").select("group_code,variation_code"),
+   readManagerAddonCatalog()
   ]);
-  for(const result of results){if(result.error)throw result.error}
+  for(const result of results.slice(0,5)){if(result.error)throw result.error}
+  const managerCatalog=results[5];
   const products=results[0].data||[],categories=results[1].data||[],variations=results[2].data||[],direct=results[3].data||[],byGroup=results[4].data||[];
   const categoryById=new Map(categories.map(c=>[c.id,c]));
   if(!variations.length)throw new Error("Varianti non disponibili");
@@ -819,6 +855,7 @@ async function readMenuModifiers(){
    if(product)knownMenuCodes.set(item,Number(product.bacco_code));
    livePriceOptions.delete(item);
    item.orderModes=resolveOrderModes(product,categoryById.get(product?.category_id));
+   item.managerGroups=managerGroupsForProduct(managerCatalog,product);
    if(!product){item[8]=null;item[9]=[];item[11]=expectedCode!==null?false:null;if(expectedCode!==null)unavailable++;else if(!category.nb)unmapped++;return;}
    const productCode=Number(product.bacco_code),groupCode=Number(product.bacco_group_code),codes=new Set(directByProduct.get(productCode)||[]);
    if(productCode===9054)WINGS_BACCO_SIZE_CODES.forEach(sizeCode=>(directByProduct.get(sizeCode)||[]).forEach(code=>codes.add(Number(code))));
@@ -945,10 +982,10 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
-  const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
+  const action=hasMenuCustomization(x)?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
   const hasBaccoProduct=Number(x[8])>0&&x[11]!==false;
   const disabled=menuModifiersReady&&hasBaccoProduct?"":"disabled";
-  const label=hasBaccoProduct?(mods.length?(lang==="en"?"Customise and add ":"Personalizza e aggiungi "):(lang==="en"?"Add ":"Aggiungi ")):(lang==="en"?"Not available online: ":"Non disponibile online: ");
+  const label=hasBaccoProduct?(hasMenuCustomization(x)?(lang==="en"?"Customise and add ":"Personalizza e aggiungi "):(lang==="en"?"Add ":"Aggiungi ")):(lang==="en"?"Not available online: ":"Non disponibile online: ");
   return '<div class="vr"><span>'+(v[0]?esc(variantDisplayLabel(v[0],lang))+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(lang==="en"?x[1]:x[0])+(lang==="en"?" to cart":" al carrello")+'">+</button></div>';
  }).join("")+'</div></div>';
 }
@@ -991,14 +1028,41 @@ function add(k){
  cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:String(item[10]?.name||item[0]),p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
  cart[key].q++;rCart();
 }
-let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),customizerQty=1,activeVariantIndex=0;
-function closeCustomizer(){const el=$("#customizer");if(!el)return;el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;activeEditCartKey=null;customizerSelected.clear();customizerQty=1;activeVariantIndex=0}
+let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),managerAddonSelected=new Map(),customizerQty=1,activeVariantIndex=0;
+function closeCustomizer(){const el=$("#customizer");if(!el)return;el.hidden=true;el.setAttribute("aria-hidden","true");activeCustomization=null;activeEditCartKey=null;customizerSelected.clear();managerAddonSelected.clear();customizerQty=1;activeVariantIndex=0}
 function customizationPrice(){
  if(!activeCustomization)return 0;
  const[a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];if(!item)return 0;
  const variant=priceOptions(item)[activeVariantIndex]||priceOptions(item)[0],base=Number(variant[1])||0;
  const extras=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))).reduce((sum,v)=>sum+(Number(v.price)||0),0);
- return Math.max(0,priceInCents(base)+priceInCents(extras))/100;
+ const digital=managerSelectedOptions(item.managerGroups||[],managerAddonSelected).reduce((sum,o)=>sum+priceInCents(o.price_delta)*o.quantity,0);
+ return Math.max(0,priceInCents(base)+priceInCents(extras)+digital)/100;
+}
+function renderManagerAddonGroups(item){
+ const groups=item.managerGroups||[],host=$("#customizer-options");
+ if(!groups.length)return;
+ const html=groups.map(g=>{
+  const min=Math.max(Number(g.min_select)||0,g.required?1:0),max=g.max_select==null?null:Number(g.max_select);
+  const count=g.addons.reduce((sum,a)=>sum+(managerAddonSelected.get(a.id)||0),0);
+  const limits=(min?(lang==="en"?"Minimum ":"Minimo ")+min:"")+(min&&max!==null?" · ":"")+(max!==null?(lang==="en"?"Maximum ":"Massimo ")+max:"");
+  const rows=g.addons.map(a=>{
+   const q=managerAddonSelected.get(a.id)||0,disabled=q===0&&max!==null&&count>=max;
+   return '<div><button type="button" class="customizer-option'+(q?' selected':'')+'" data-manager-addon="'+esc(a.id)+'" aria-pressed="'+!!q+'" '+(disabled?'disabled':'')+'><span class="customizer-check">'+(q?'✓':'')+'</span><span class="customizer-option-name">'+esc(a.name)+(a.description?' · '+esc(a.description):'')+'</span><strong>+'+eu(Number(a.price))+'</strong></button>'+
+   (q&&g.allow_quantity?'<div class="cr-qty"><button type="button" class="add s" data-addon-qty="'+esc(a.id)+'" data-delta="-1" aria-label="'+(lang==="en"?"Decrease":"Diminuisci")+'">−</button><span>'+q+'</span><button type="button" class="add s" data-addon-qty="'+esc(a.id)+'" data-delta="1" '+(q>=20||(max!==null&&count>=max)?'disabled':'')+' aria-label="'+(lang==="en"?"Increase":"Aumenta")+'">+</button></div>':'')+'</div>';
+  }).join("");
+  return '<h3>'+esc(g.name)+(limits?' · '+esc(limits):'')+'</h3>'+(g.description?'<p class="note">'+esc(g.description)+'</p>':'')+(rows||'<p class="note">'+(lang==="en"?"No options available.":"Nessuna opzione disponibile.")+'</p>');
+ }).join("");
+ host.insertAdjacentHTML("beforeend",html);
+}
+function changeManagerAddon(id,delta){
+ if(!activeCustomization)return;
+ const [a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];
+ const g=(item?.managerGroups||[]).find(g=>g.addons.some(x=>x.id===id));if(!g)return;
+ const current=managerAddonSelected.get(id)||0,next=delta===null?(current?0:1):current+delta;
+ const total=g.addons.reduce((sum,x)=>sum+(managerAddonSelected.get(x.id)||0),0);
+ if(next<0||next>20||(!g.allow_quantity&&next>1)||(next>current&&g.max_select!=null&&total-current+next>Number(g.max_select)))return;
+ if(next)managerAddonSelected.set(id,next);else managerAddonSelected.delete(id);
+ renderCustomizer();
 }
 function renderCustomizer(){
  if(!activeCustomization)return;
@@ -1020,19 +1084,24 @@ function renderCustomizer(){
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(variantDisplayLabel(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)),lang))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
  else{variantHost.hidden=true;variantHost.innerHTML=""}
  $("#customizer-options").innerHTML=(mods.length?'<h3>'+(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes")+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
+ renderManagerAddonGroups(item);
+ const valid=managerSelectionValid(item.managerGroups||[],managerAddonSelected);
+ $("#customizer-add").disabled=!menuModifiersReady||!valid;
+ if(!valid)$("#customizer .customizer-help").textContent=lang==="en"?"Check the required extras and selection limits.":"Verifica le aggiunte obbligatorie e i limiti di selezione.";
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
 function openCustomizer(key,variantIndex=0,editCartKey=null){
  const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false)return;
- if(!(item[9]||[]).length){if(!editCartKey)add(key+"."+variantIndex);return}
- activeCustomization=a+"."+b;activeEditCartKey=editCartKey;customizerSelected=new Set();customizerQty=1;activeVariantIndex=variantIndex||0;
- if(editCartKey&&cart[editCartKey]){const existing=cart[editCartKey];(existing.variationCodes||[]).forEach(code=>{if(!(priceOptions(item).length>1&&Number(code)===3521))customizerSelected.add(Number(code))});customizerQty=existing.q||1;activeVariantIndex=Number(existing.variantIndex)||0}
+ if(!hasMenuCustomization(item)&&!editCartKey){add(key+"."+variantIndex);return}
+ activeCustomization=a+"."+b;activeEditCartKey=editCartKey;customizerSelected=new Set();managerAddonSelected=new Map();customizerQty=1;activeVariantIndex=variantIndex||0;
+ if(editCartKey&&cart[editCartKey]){const existing=cart[editCartKey];(existing.variationCodes||[]).forEach(code=>{if(!(priceOptions(item).length>1&&Number(code)===3521))customizerSelected.add(Number(code))});managerAddonSelected=new Map((existing.selectedOptions||[]).filter(o=>o.addon_id&&managerAddonMap(item.managerGroups||[]).has(o.addon_id)).map(o=>[o.addon_id,Number(o.quantity)]));customizerQty=existing.q||1;activeVariantIndex=Number(existing.variantIndex)||0}
  $("#customizer-add").textContent=editCartKey?(lang==="it"?"SALVA MODIFICHE":"SAVE CHANGES"):(lang==="it"?"AGGIUNGI AL CARRELLO":"ADD TO CART");
  const el=$("#customizer");el.hidden=false;el.setAttribute("aria-hidden","false");renderCustomizer();
 }
 function addCustomizedToCart(){
  if(!activeCustomization)return;
  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];if(!item||!(Number(item[8])>0)||item[11]===false){closeCustomizer();return;}
+ if(!menuModifiersReady||!managerSelectionValid(item.managerGroups||[],managerAddonSelected)){renderCustomizer();return;}
  const options=priceOptions(item),variant=options[activeVariantIndex]||options[0];
  const selected=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))),selectedCodes=selected.map(v=>Number(v.code));
  const isClassicWings=Number(item[8])===9054;
@@ -1040,9 +1109,10 @@ function addCustomizedToCart(){
  const isDoubleSize=isDoubleBurgerSize(item,variant);
  const doubleMod=(item[9]||[]).find(v=>Number(v.code)===3521);
  if(isDoubleSize&&doubleMod&&!selectedCodes.includes(3521))selected.push({...doubleMod,display_label:"Formato 350g"});
- const codes=selected.map(v=>Number(v.code)).sort((x,y)=>x-y),key=a+"."+b+"."+activeVariantIndex+"."+codes.join("-");
- const labels=selected.map(v=>lang==="en"?variationDisplayLabel(v,lang):(v.display_label||v.label));
- const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,display_label:v.display_label||v.label,price_delta:Number(v.price)||0}));
+ const digital=managerSelectedOptions(item.managerGroups||[],managerAddonSelected);
+ const codes=selected.map(v=>Number(v.code)).sort((x,y)=>x-y),key=a+"."+b+"."+activeVariantIndex+"."+codes.join("-")+(digital.length?"."+digital.map(o=>o.addon_id+":"+o.quantity).join(";"):"");
+ const labels=selected.map(v=>lang==="en"?variationDisplayLabel(v,lang):(v.display_label||v.label)).concat(digital.map(managerAddonLabel));
+ const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,display_label:v.display_label||v.label,price_delta:Number(v.price)||0})).concat(digital);
  const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
  const mergedQuantity=quantity+(cart[key]?.q||0);
@@ -1059,9 +1129,13 @@ function syncCartPrices(){
   const variant=priceOptions(item)[line.variantIndex];
   if(!variant)continue;
   const options=new Map((item[9]||[]).map(option=>[Number(option.code),option.price]));
+  const groups=item.managerGroups||[],addonMap=managerAddonMap(groups),selection=new Map(line.selectedOptions.filter(o=>o.addon_id).map(o=>[o.addon_id,Number(o.quantity)]));
+  line.addonInvalid=!managerSelectionValid(groups,selection);
+  if(groups.length||selection.size)line.customizable=true;
   const doubleSize=isDoubleBurgerSize(item,variant);
   let cents=priceInCents(variant[1]);
   for(const option of line.selectedOptions){
+   if(option.addon_id){const a=addonMap.get(option.addon_id);if(a){option.price_delta=Number(a.price);option.label=a.name;option.group_id=a.group_id;}cents+=priceInCents(option.price_delta)*Number(option.quantity);continue;}
    option.price_delta=options.get(Number(option.bacco_code))??option.price_delta;
    if(!doubleSize||Number(option.bacco_code)!==3521)cents+=priceInCents(option.price_delta);
   }
@@ -1099,7 +1173,10 @@ function renderModeValidation(){
  else if(!menuModifiersReady)warning.textContent=lang==="en"?"Availability could not be verified. Your cart has been kept.":"Disponibilità non verificata. Il carrello è stato conservato.";
  else if(!mode)warning.textContent=lang==="en"?"Choose how you would like to receive your order.":"Scegli come vuoi ricevere il tuo ordine.";
  else warning.innerHTML='<strong>'+(lang==="en"?"Some products are unavailable for this mode.":"Alcuni prodotti non sono disponibili per questa modalità.")+'</strong><p>'+(lang==="en"?"Remove the unavailable items or choose another order mode.":"Rimuovi gli articoli incompatibili oppure scegli un’altra modalità.")+'</p>'+incompatible.map(([key,line])=>'<p>'+esc(lang==="en"?(line.nameEn||line.n):(line.nameIt||line.n))+' <button type="button" class="cr-edit" data-remove-unavailable="'+esc(key)+'">'+(lang==="en"?"Remove":"Rimuovi")+'</button></p>').join("");
- submit.disabled=orderSubmitting||!entries.length||!mode||!menuModifiersReady||incompatible.length>0;
+ const invalidAddons=entries.filter(([,line])=>line.addonInvalid),addonWarning=$("#addonWarning");
+ addonWarning.hidden=!invalidAddons.length;
+ addonWarning.innerHTML=invalidAddons.length?'<strong>'+(lang==="en"?"Some extras need to be reviewed.":"Alcune aggiunte devono essere verificate.")+'</strong>'+invalidAddons.map(([key,line])=>'<p>'+esc(lang==="en"?(line.nameEn||line.n):(line.nameIt||line.n))+' <button type="button" class="cr-edit" data-edit-cart="'+esc(key)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button> <button type="button" class="cr-edit" data-remove-unavailable="'+esc(key)+'">'+(lang==="en"?"Remove":"Rimuovi")+'</button></p>').join(""):"";
+ submit.disabled=orderSubmitting||!entries.length||!mode||!menuModifiersReady||incompatible.length>0||invalidAddons.length>0;
  submit.textContent=orderSubmitting?(lang==="en"?"SENDING…":"INVIO IN CORSO…"):lang==="en"?"PLACE ORDER":(T[lang]?.cartSubmit||"INVIA ORDINE");
  updateCheckoutFulfillmentFields();
 }
@@ -1109,7 +1186,7 @@ function rCart(){
  $("#cl").innerHTML=entries.length?entries.map(([key,item])=>{
   const displayName=lang==="en"?(item.nameEn||item.n):(item.nameIt||item.n);
   const variant=item.variantLabel?'<div class="cr-options">'+esc(variantDisplayLabel(item.variantLabel,lang))+'</div>':"";
-   const optionLabels=item.selectedOptions?.length?item.selectedOptions.map(v=>lang==="en"?variationDisplayLabel({code:v.bacco_code,label:v.label},lang):(v.display_label||v.label)):(item.options||[]);
+   const optionLabels=item.selectedOptions?.length?item.selectedOptions.map(v=>v.addon_id?managerAddonLabel(v):lang==="en"?variationDisplayLabel({code:v.bacco_code,label:v.label},lang):(v.display_label||v.label)):(item.options||[]);
    const options=optionLabels.length?'<div class="cr-options">'+optionLabels.map(esc).join(" · ")+"</div>":"";
   const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(displayName)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
   return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(displayName)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="'+(lang==="en"?"Remove one":"Togli uno")+'">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="'+(lang==="en"?"Add one":"Aggiungi uno")+'">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
@@ -1215,7 +1292,7 @@ $("#ordf").onsubmit=async e=>{
   }
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
   const orderType=selectedOrderMode();
-   if(!orderType||initialMode!==orderType||unavailableCartItems(orderType).length){renderModeValidation();return;}
+   if(!orderType||initialMode!==orderType||unavailableCartItems(orderType).length||entries.some(([,line])=>line.addonInvalid)){renderModeValidation();return;}
   const items=entries.map(([,item])=>({
    product_name:item.baccoName||item.n,variant_label:item.variantLabel||null,
    bacco_product_code:item.baccoProductCode||item.productCode||null,
@@ -1254,6 +1331,7 @@ $("#ordf").onsubmit=async e=>{
    $("#ordok").textContent=lang==="en"?"Availability changed. Your cart has been kept. Review it before retrying.":"La disponibilità è cambiata. Il carrello è stato conservato. Controllalo prima di riprovare.";
    return;
   }
+  if(/addon_not_available|addon_group_selection_invalid|invalid_or_duplicate_addon/i.test([err?.message,err?.details,err?.hint].filter(Boolean).join(" "))){await loadMenuModifiers();rCart();$("#ordok").textContent=lang==="en"?"Extras changed. Your cart has been kept. Review it before retrying.":"Le aggiunte sono cambiate. Il carrello è stato conservato. Controllalo prima di riprovare.";return;}
   const priceMismatch=/order_item_price_changed|order_total_changed/i.test([err?.message,err?.details,err?.hint].filter(Boolean).join(" "));
   if(priceMismatch){
    if(await loadMenuModifiers()){cartPricesChanged=true;rCart();}
@@ -1273,6 +1351,8 @@ addEventListener("click",e=>{
  else if(d.lang){lang=d.lang;$$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);rCart();updateLangBtn(lang);localStorage.setItem("hw_lang",lang)}
  else if(d.customize){const parts=d.customize.split(".");openCustomizer(parts[0]+"."+parts[1],Number(parts[2])||0)}
  else if(d.editCart){const item=cart[d.editCart];if(item)openCustomizer(item.sourceKey,item.variantIndex,d.editCart)}
+ else if(d.managerAddon!==undefined){changeManagerAddon(d.managerAddon,null)}
+ else if(d.addonQty!==undefined){changeManagerAddon(d.addonQty,Number(d.delta))}
  else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);if(WINGS_STYLE_CODES.has(code)){if(!customizerSelected.has(code)){WINGS_STYLE_CODES.forEach(other=>customizerSelected.delete(other));customizerSelected.add(code)}}else{customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code)}renderCustomizer()}
  else if(d.customizerVariant!==undefined){activeVariantIndex=Number(d.customizerVariant)||0;renderCustomizer()}
  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
