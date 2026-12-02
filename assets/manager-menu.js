@@ -8,6 +8,10 @@ const money = n => new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR
 const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user=null,isAdmin=false,products=[],categories=[],settings={},groups=[],addons=[],catLinks=[],productLinks=[],drafts=new Map(),categoryDrafts=new Map(),addonDrafts=new Map(),sortDirection=1,editingProductId=null,assignmentGroupId=null,liveChannel=null,toastTimer=null;
 
+const addonFields=["name","price","active","afterparty_eligible"];
+let saving=false,refreshPending=false,refreshRunning=false,saveVersion=0,remoteVersion=0;
+let savedSettings={},afterpartyBaseline={},afterpartyPatch={};
+
 function message(text,error=false){$("mmMessage").textContent=text;$("mmMessage").classList.toggle("error",error);$("mmMessage").hidden=false}
 function hideMessage(){$("mmMessage").hidden=true}
 function toast(text){const el=$("mmToast");el.textContent=text;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
@@ -23,8 +27,10 @@ function updateKpis(){
  $("kpiProducts").textContent=products.length;$("kpiCategories").textContent=categories.length;$("kpiDirty").textContent=changedCount();
  $("saveProducts").disabled=drafts.size===0;$("saveProductCount").textContent=drafts.size;
  $("saveCategories").disabled=categoryDrafts.size===0;$("saveCategoryCount").textContent=categoryDrafts.size;
+ $("saveAddons").disabled=saving||addonDrafts.size===0;$("saveAddonCount").textContent=addonDrafts.size;
  const active=isAfterpartyActive();$("kpiAfterparty").textContent=active?"ON":"OFF";$("kpiAfterpartyMeta").textContent=(settings.afterparty_start_time||"02:00").slice(0,5)+" — "+(settings.afterparty_end_time||"11:00").slice(0,5);
  $("kpiAfterparty").parentElement.classList.toggle("is-on",active);
+ if(refreshPending&&!hasEdits()&&!saving&&!refreshRunning)queueMicrotask(flushRefresh);
 }
 function showPanel(name){
  document.querySelectorAll(".mm-tab").forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on));});
@@ -96,7 +102,9 @@ function renderCategories(){
  updateKpis();
 }
 function renderAddons(){
+ const selectedGroup=$("newAddonGroup").value;
  $("newAddonGroup").innerHTML='<option value="">Seleziona gruppo</option>'+groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join("");
+ if(groups.some(g=>g.id===selectedGroup))$("newAddonGroup").value=selectedGroup;
  $("addonsList").innerHTML=groups.length?groups.map(g=>{
   const list=addons.filter(a=>a.group_id===g.id);
   return '<section class="mm-addon-group"><div class="mm-addon-group-head"><div><h3>'+esc(g.name)+'</h3><small>'+list.length+' aggiunte · '+(g.active?'Gruppo attivo':'Gruppo disattivato')+'</small></div><div class="mm-addon-group-actions"><button class="mm-secondary-btn" data-assign-group="'+g.id+'">ASSEGNA ↗</button><button class="mm-ghost-btn" data-toggle-group="'+g.id+'">'+(g.active?'DISATTIVA':'ATTIVA')+'</button></div></div>'+
@@ -106,17 +114,19 @@ function renderAddons(){
  }).join(""):'<div class="mm-empty">Crea il primo gruppo di aggiunte per iniziare.</div>';
  updateKpis();
 }
-function renderAfterparty(){
- $("afterpartyEnabled").checked=!!settings.afterparty_enabled;
- $("afterpartyStart").value=(settings.afterparty_start_time||"02:00").slice(0,5);
- $("afterpartyEnd").value=(settings.afterparty_end_time||"11:00").slice(0,5);
- $("afterpartyPercent").value=Number(settings.afterparty_percent??30);
- $("afterpartyOverride").value=settings.afterparty_manual_override||"";
- $("roundingMode").value=settings.rounding_mode||"tiered";
- $("roundingThreshold").value=Number(settings.rounding_threshold??10);
- $("roundingBelow").value=String(settings.rounding_step_below??.5);
- $("roundingAbove").value=String(settings.rounding_step_at_or_above??1);
- $("roundingFixed").value=String(settings.rounding_step_fixed??.5);
+function renderAfterparty(syncInputs=true){
+ if(syncInputs){
+  $("afterpartyEnabled").checked=!!settings.afterparty_enabled;
+  $("afterpartyStart").value=(settings.afterparty_start_time||"02:00").slice(0,5);
+  $("afterpartyEnd").value=(settings.afterparty_end_time||"11:00").slice(0,5);
+  $("afterpartyPercent").value=Number(settings.afterparty_percent??30);
+  $("afterpartyOverride").value=settings.afterparty_manual_override||"";
+  $("roundingMode").value=settings.rounding_mode||"tiered";
+  $("roundingThreshold").value=Number(settings.rounding_threshold??10);
+  $("roundingBelow").value=String(settings.rounding_step_below??.5);
+  $("roundingAbove").value=String(settings.rounding_step_at_or_above??1);
+  $("roundingFixed").value=String(settings.rounding_step_fixed??.5);
+ }
  $("tieredRoundingFields").hidden=settings.rounding_mode!=="tiered";
  $("fixedRoundingFields").hidden=settings.rounding_mode!=="fixed";
  $("afterpartyState").textContent=isAfterpartyActive()?"AFTERPARTY ATTIVO":"AFTERPARTY DISATTIVATO";
@@ -131,7 +141,7 @@ function renderAfterparty(){
  }).join("");
  updateKpis();
 }
-async function loadData(){
+async function loadData(canApply=()=>true){
  const [p,c,s,g,a,cg,pg]=await Promise.all([
   sb.from("products").select("id,category_id,name,description,price,display_name,display_description,display_price,available,takeaway_allowed,delivery_allowed,sort_order,bacco_code,bacco_group_code,dine_in_override,takeaway_override,delivery_override,afterparty_eligible").order("sort_order").order("bacco_code"),
   sb.from("categories").select("id,name,slug,sort_order,active,bacco_code,dine_in_allowed,takeaway_allowed,delivery_allowed").order("sort_order"),
@@ -142,10 +152,15 @@ async function loadData(){
   sb.from("manager_product_addon_groups").select("product_id,group_id")
  ]);
  for(const x of [p,c,s,g,a,cg,pg])if(x.error)throw x.error;
- products=p.data||[];categories=c.data||[];settings=s.data||{};groups=g.data||[];addons=a.data||[];catLinks=cg.data||[];productLinks=pg.data||[];
+ if(!canApply())return false;
+ const selectedCategory=$("categoryFilter").value;
+ products=p.data||[];categories=c.data||[];settings=savedSettings=s.data||{};groups=g.data||[];addons=a.data||[];catLinks=cg.data||[];productLinks=pg.data||[];
  $("categoryFilter").innerHTML='<option value="all">Tutte le categorie</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
+ if(categories.some(c=>c.id===selectedCategory))$("categoryFilter").value=selectedCategory;
  $("catalogSync").textContent="Ultimo caricamento: "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
  renderProductRows();renderCategories();renderAddons();renderAfterparty();
+ afterpartyBaseline=afterpartyValues();
+ return true;
 }
 function updateProductDraft(id,field,value){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -170,10 +185,63 @@ function updateCategoryDraft(id,field,value){
 function updateAddonDraft(id,field,value){
  const a=addons.find(x=>x.id===id);if(!a)return;
  const d={...currentAddon(a),[field]:value};
- const equal=["name","price","active","afterparty_eligible","group_id"].every(k=>String(d[k])===String(a[k]));
+ const equal=addonFields.every(k=>sameValue(d[k],a[k]));
  if(equal)addonDrafts.delete(id);else addonDrafts.set(id,d);
  updateKpis();document.querySelectorAll('[data-addon-row="'+id+'"]').forEach(el=>el.classList.toggle("mm-unsaved",addonDrafts.has(id)));
 }
+function sameValue(a,b){return String(a??"")===String(b??"");}
+
+function changedFields(draft,base,fields){
+ return Object.fromEntries(fields.filter(key=>!sameValue(draft[key],base[key])).map(key=>[key,draft[key]]));
+}
+
+function checkRemoteVersion(version){
+ if(version!==remoteVersion)throw new Error("Il catalogo è cambiato durante la verifica. Le modifiche locali sono state conservate. Riprova il salvataggio.");
+}
+
+async function checkConflicts(table,changes,base){
+ const version=remoteVersion;
+ const fields=[...new Set(changes.flatMap(change=>Object.keys(change)))];
+ const query=sb.from(table).select(fields.join(","));
+ const {data,error}=await (table==="manager_pricing_settings"?query.eq("id",true).single():query.in("id",changes.map(change=>change.id)));
+ if(error)throw error;
+ checkRemoteVersion(version);
+ const conflicts=changes.filter(change=>{
+  const latest=(Array.isArray(data)?data:[data]).find(row=>row?.id===change.id);
+  if(!latest)throw new Error("Un elemento modificato non è più disponibile. La bozza è stata conservata.");
+  const original=base.find(row=>row.id===change.id);
+  return Object.keys(change).some(key=>{
+   if(key==="id")return false;
+   const normalize=value=>key==="afterparty_start_time"||key==="afterparty_end_time"?String(value??"").slice(0,5):value;
+   return !sameValue(normalize(latest[key]),normalize(original[key]))&&!sameValue(normalize(latest[key]),normalize(change[key]));
+  });
+ });
+ if(!conflicts.length)return true;
+ message("Alcuni campi sono stati modificati da un’altra sessione. Le bozze sono ancora disponibili.",true);
+ return confirm("Alcuni campi sono stati modificati da un’altra sessione. Vuoi sostituire i valori remoti con le tue modifiche?");
+}
+
+function applyChanges(rows,changes){
+ for(const change of changes)Object.assign(rows.find(row=>row.id===change.id),change);
+}
+
+async function runSave(save){
+ if(saving)return;
+ saving=true;
+ saveVersion++;
+ hideMessage();
+ const editingAreas=[document.querySelector(".mm-shell"),$("descriptionModal"),$("assignmentModal")];
+ editingAreas.forEach(area=>area.inert=true);
+ updateKpis();
+ try{await save();}
+ catch(error){console.error(error);message("Operazione non riuscita: "+error.message,true);}
+ finally{
+  saving=false;
+  editingAreas.forEach(area=>area.inert=false);
+  updateKpis();
+ }
+}
+
 async function saveProducts(){
  if(!drafts.size)return;
  const payload=[...drafts.values()].map(d=>{
@@ -187,52 +255,61 @@ async function saveProducts(){
  if(!payload.length){drafts.clear();renderProductRows();return;}
  $("saveProducts").disabled=true;
  try{
+  if(!await checkConflicts("products",payload,products))return;
   const {data:batchId,error}=await sb.rpc("manager_save_product_batch",{p_changes:payload});
   if(error)throw error;
-  drafts.clear();await loadData();
+  applyChanges(products,payload);drafts.clear();renderProductRows();queueRefresh();
   if(batchId)message("Modifiche salvate. Rilevata una variazione di prezzo: registrata nel riepilogo email Admin. Invio email da completare con il servizio di posta.",false);
   else toast("Modifiche prodotto salvate.");
  }catch(e){console.error(e);message("Salvataggio non riuscito: "+(e.message||"verifica la connessione e i permessi."),true);$("saveProducts").disabled=false;}
+ finally{updateKpis();}
 }
 async function saveCategories(){
  if(!categoryDrafts.size)return;
- $("saveCategories").disabled=true;
+ const payload=[...categoryDrafts.values()].map(d=>{
+  const base=categories.find(c=>c.id===d.id);
+  return {id:d.id,...changedFields(d,base,Object.keys(d).filter(key=>key!=="id"))};
+ });
  try{
-  for(const d of categoryDrafts.values()){
-   const {error}=await sb.from("categories").update({active:d.active,dine_in_allowed:d.dine_in_allowed,takeaway_allowed:d.takeaway_allowed,delivery_allowed:d.delivery_allowed}).eq("id",d.id);
+  if(!await checkConflicts("categories",payload,categories))return;
+  for(const {id,...patch} of payload){
+   const {error}=await sb.from("categories").update(patch).eq("id",id);
    if(error)throw error;
+   applyChanges(categories,[{id,...patch}]);
+   categoryDrafts.delete(id);
+   queueRefresh();
   }
-  categoryDrafts.clear();await loadData();toast("Regole categoria salvate.");
- }catch(e){console.error(e);message("Non è stato possibile salvare le categorie: "+(e.message||""),true);$("saveCategories").disabled=false;}
+  toast("Regole categoria salvate.");
+ }catch(e){console.error(e);message("Non è stato possibile salvare le categorie: "+(e.message||""),true);}
+ finally{renderCategories();}
 }
 async function saveAddons(){
  if(!addonDrafts.size)return;
- const payload=[...addonDrafts.values()].map(d=>({id:d.id,name:d.name,price:Number(d.price),active:d.active,afterparty_eligible:d.afterparty_eligible,group_id:d.group_id}));
+ const payload=[...addonDrafts.values()].map(d=>({
+  id:d.id,...changedFields(d,addons.find(a=>a.id===d.id),addonFields)
+ }));
+ if(payload.some(change=>"price" in change&&(!Number.isFinite(change.price)||change.price<0))){
+  message("Inserisci un prezzo valido per le aggiunte modificate.",true);
+  return;
+ }
  try{
-  const {data:batchId,error}=await sb.rpc("manager_save_addon_batch",{p_changes:payload});if(error)throw error;
-  addonDrafts.clear();await loadData();
+  if(!await checkConflicts("manager_addons",payload,addons))return;
+  const {data:batchId,error}=await sb.rpc("manager_save_addon_batch",{p_changes:payload});
+  if(error)throw error;
+  applyChanges(addons,payload);
+  addonDrafts.clear();renderAddons();queueRefresh();
   if(batchId)message("Aggiunte salvate. La variazione prezzo è registrata nel riepilogo email Admin; invio email da completare con il servizio di posta.",false);
   else toast("Aggiunte salvate.");
  }catch(e){console.error(e);message("Salvataggio aggiunte non riuscito: "+(e.message||""),true);}
 }
 async function saveAfterparty(){
- const patch={
-  afterparty_enabled:$("afterpartyEnabled").checked,
-  afterparty_start_time:$("afterpartyStart").value,
-  afterparty_end_time:$("afterpartyEnd").value,
-  afterparty_percent:Number($("afterpartyPercent").value),
-  afterparty_manual_override:$("afterpartyOverride").value||null,
-  rounding_mode:$("roundingMode").value,
-  rounding_threshold:Number($("roundingThreshold").value),
-  rounding_step_below:Number($("roundingBelow").value),
-  rounding_step_at_or_above:Number($("roundingAbove").value),
-  rounding_step_fixed:Number($("roundingFixed").value),
-  updated_by:user.id,
-  updated_at:new Date().toISOString()
- };
  try{
+  if(!Object.keys(afterpartyPatch).length)return;
+  if(!await checkConflicts("manager_pricing_settings",[{id:true,...afterpartyPatch}],[savedSettings]))return;
+  const patch={...afterpartyPatch,updated_by:user.id,updated_at:new Date().toISOString()};
   const {error}=await sb.from("manager_pricing_settings").update(patch).eq("id",true);if(error)throw error;
-  settings={...settings,...patch};renderAfterparty();toast("Configurazione AFTERPARTY aggiornata.");
+  savedSettings=settings={...settings,...patch};afterpartyPatch={};
+  renderAfterparty();afterpartyBaseline=afterpartyValues();queueRefresh();toast("Configurazione AFTERPARTY aggiornata.");
  }catch(e){console.error(e);message("Configurazione AFTERPARTY non salvata: "+(e.message||""),true);}
 }
 function openDescription(id){
@@ -251,23 +328,26 @@ function saveDescription(){
 async function createGroup(){
  const name=$("newGroupName").value.trim();if(!name)return toast("Inserisci il nome del gruppo.");
  const {error}=await sb.from("manager_addon_groups").insert({name,sort_order:groups.length+1});if(error){message("Creazione gruppo non riuscita: "+error.message,true);return;}
- $("newGroupName").value="";await loadData();toast("Gruppo creato.");
+ $("newGroupName").value="";queueRefresh();toast("Gruppo creato.");
 }
 async function createAddon(){
  const groupId=$("newAddonGroup").value,name=$("newAddonName").value.trim(),price=Number($("newAddonPrice").value);
  if(!groupId||!name||!Number.isFinite(price)||price<0)return toast("Completa gruppo, nome e prezzo.");
  const {error}=await sb.from("manager_addons").insert({group_id:groupId,name,price,afterparty_eligible:true,sort_order:addons.filter(a=>a.group_id===groupId).length+1});if(error){message("Creazione aggiunta non riuscita: "+error.message,true);return;}
- $("newAddonName").value="";$("newAddonPrice").value="";await loadData();toast("Aggiunta creata.");
+ $("newAddonName").value="";$("newAddonPrice").value="";queueRefresh();toast("Aggiunta creata.");
 }
 async function toggleGroup(id){
  const g=groups.find(x=>x.id===id);if(!g)return;
- const {error}=await sb.from("manager_addon_groups").update({active:!g.active}).eq("id",id);if(error){message("Modifica gruppo non riuscita: "+error.message,true);return;}
- await loadData();toast(g.active?"Gruppo disattivato.":"Gruppo riattivato.");
+ const active=!g.active;
+ if(!await checkConflicts("manager_addon_groups",[{id,active}],groups))return;
+ const {error}=await sb.from("manager_addon_groups").update({active}).eq("id",id);if(error){message("Modifica gruppo non riuscita: "+error.message,true);return;}
+ g.active=active;renderAddons();queueRefresh();toast(active?"Gruppo riattivato.":"Gruppo disattivato.");
 }
 async function deleteAddon(id){
  const a=addons.find(x=>x.id===id);if(!a||!confirm('Eliminare l\'aggiunta "'+a.name+'"?'))return;
  const {error}=await sb.from("manager_addons").delete().eq("id",id);if(error){message("Eliminazione non riuscita: "+error.message,true);return;}
- await loadData();toast("Aggiunta eliminata.");
+ addonDrafts.delete(id);addons=addons.filter(addon=>addon.id!==id);renderAddons();
+ queueRefresh();toast("Aggiunta eliminata.");
 }
 function openAssignments(groupId){
  assignmentGroupId=groupId;
@@ -283,8 +363,21 @@ async function saveAssignments(){
  const catIds=[...document.querySelectorAll("[data-assignment-category]:checked")].map(x=>x.dataset.assignmentCategory);
  const productIds=[...document.querySelectorAll("[data-assignment-product]:checked")].map(x=>x.dataset.assignmentProduct);
  try{
+  const version=remoteVersion;
+  const [remoteCategories,remoteProducts]=await Promise.all([
+   sb.from("manager_category_addon_groups").select("category_id,group_id"),
+   sb.from("manager_product_addon_groups").select("product_id,group_id")
+  ]);
+  if(remoteCategories.error||remoteProducts.error)throw remoteCategories.error||remoteProducts.error;
+  checkRemoteVersion(version);
+  const groupLinks=(rows,key)=>JSON.stringify(rows.filter(row=>row.group_id===assignmentGroupId).map(row=>row[key]).sort());
+  if((groupLinks(remoteCategories.data,"category_id")!==groupLinks(catLinks,"category_id")||
+      groupLinks(remoteProducts.data,"product_id")!==groupLinks(productLinks,"product_id"))&&
+      !confirm("Le associazioni sono cambiate in un’altra sessione. Vuoi sostituirle con quelle selezionate?"))return;
   const {error}=await sb.rpc("manager_set_addon_group_assignments",{p_group_id:assignmentGroupId,p_category_ids:catIds,p_product_ids:productIds});if(error)throw error;
-  $("assignmentModal").hidden=true;await loadData();toast("Associazioni aggiornate.");
+  catLinks=[...catLinks.filter(row=>row.group_id!==assignmentGroupId),...catIds.map(category_id=>({category_id,group_id:assignmentGroupId}))];
+  productLinks=[...productLinks.filter(row=>row.group_id!==assignmentGroupId),...productIds.map(product_id=>({product_id,group_id:assignmentGroupId}))];
+  $("assignmentModal").hidden=true;queueRefresh();toast("Associazioni aggiornate.");
  }catch(e){console.error(e);message("Errore nel salvataggio delle associazioni: "+e.message,true);}
 }
 function bindRealtime(){
@@ -295,43 +388,88 @@ function bindRealtime(){
   .on("postgres_changes",{event:"*",schema:"public",table:"manager_addons"},()=>refreshRemote("aggiunte"))
   .subscribe(status=>$("connectionStatus").classList.toggle("online",status==="SUBSCRIBED"));
 }
-let refreshPending=false;
-async function refreshRemote(what){
- if(changedCount()){refreshPending=true;message("Aggiornamenti "+what+" rilevati da un'altra sessione. Salva o annulla le tue modifiche prima di ricaricare.",false);return;}
- try{await loadData();toast("Dati "+what+" aggiornati.");}catch(e){console.warn(e);}
+function hasEdits(){
+ return changedCount()>0||Object.keys(afterpartyPatch).length>0||
+  !$("descriptionModal").hidden||!$("assignmentModal").hidden||
+  ["newGroupName","newAddonName","newAddonPrice"].some(id=>$(id).value!=="");
+}
+function queueRefresh(){
+ refreshPending=true;
+ if(!saving&&!hasEdits())queueMicrotask(flushRefresh);
+}
+function refreshRemote(what){
+ remoteVersion++;
+ if(hasEdits()){
+  $("mmRefreshStatus").textContent="Aggiornamenti "+what+" rilevati da un’altra sessione. Saranno caricati dopo la risoluzione delle modifiche locali.";
+  $("mmRefreshStatus").hidden=false;
+ }
+ queueRefresh();
+}
+async function flushRefresh(){
+ if(!refreshPending||refreshRunning||saving||hasEdits())return;
+ refreshPending=false;
+ refreshRunning=true;
+ const version=saveVersion;
+ try{
+  if(!await loadData(()=>!saving&&!hasEdits()&&saveVersion===version))refreshPending=true;
+  else if(!refreshPending)$("mmRefreshStatus").hidden=true;
+ }catch(error){
+  console.warn(error);
+  refreshPending=true;
+  message("Aggiornamento del catalogo non riuscito. Riprova sincronizzando la pagina.",true);
+  return;
+ }finally{refreshRunning=false;}
+ if(refreshPending&&!saving&&!hasEdits())queueMicrotask(flushRefresh);
+}
+function afterpartyValues(){
+ return {
+  afterparty_enabled:$("afterpartyEnabled").checked,
+  afterparty_percent:Number($("afterpartyPercent").value),
+  afterparty_start_time:$("afterpartyStart").value,
+  afterparty_end_time:$("afterpartyEnd").value,
+  afterparty_manual_override:$("afterpartyOverride").value||null,
+  rounding_mode:$("roundingMode").value,
+  rounding_threshold:Number($("roundingThreshold").value),
+  rounding_step_below:Number($("roundingBelow").value),
+  rounding_step_at_or_above:Number($("roundingAbove").value),
+  rounding_step_fixed:Number($("roundingFixed").value)
+ };
 }
 function bindEvents(){
  document.querySelectorAll(".mm-tab").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.tab)));
  $("productSearch").addEventListener("input",renderProductRows);$("categoryFilter").addEventListener("change",renderProductRows);$("publishedFilter").addEventListener("change",renderProductRows);
  $("sortBacco").addEventListener("click",()=>{sortDirection*=-1;$("sortArrow").textContent=sortDirection===1?"↑":"↓";renderProductRows();});
- $("saveProducts").addEventListener("click",saveProducts);$("saveCategories").addEventListener("click",saveCategories);$("saveAfterparty").addEventListener("click",saveAfterparty);
+ for(const [id,save] of Object.entries({saveProducts,saveCategories,saveAddons,saveAfterparty,createGroup,createAddon,saveAssignments})){
+  $(id).addEventListener("click",()=>runSave(save));
+ }
+ ["newGroupName","newAddonName","newAddonPrice"].forEach(id=>$(id).addEventListener("input",updateKpis));
  $("productsTableBody").addEventListener("input",productFieldEvent);$("productsTableBody").addEventListener("change",productFieldEvent);
  $("productsCards").addEventListener("input",productFieldEvent);$("productsCards").addEventListener("change",productFieldEvent);
  function productFieldEvent(e){const el=e.target.closest("[data-product-field]");if(!el)return;let value=el.type==="checkbox"?el.checked:el.value;updateProductDraft(el.dataset.id,el.dataset.productField,value);if(el.dataset.productField==="display_name"){document.querySelectorAll('[data-product-row="'+el.dataset.id+'"] .mm-product-card h3').forEach(x=>x.textContent=value||products.find(p=>p.id===el.dataset.id)?.name||"");}}
  $("productsTableBody").addEventListener("click",productClick);$("productsCards").addEventListener("click",productClick);
  function productClick(e){const copy=e.target.closest("[data-copy-code]");if(copy){navigator.clipboard?.writeText(copy.dataset.copyCode).then(()=>toast("Codice Bacco copiato."));return;}const edit=e.target.closest("[data-edit-description]");if(edit)openDescription(edit.dataset.editDescription);}
  $("categoriesList").addEventListener("change",e=>{const el=e.target.closest("[data-category-field]");if(el)updateCategoryDraft(el.dataset.id,el.dataset.categoryField,el.checked);});
- $("addonsList").addEventListener("input",e=>{const el=e.target.closest("[data-addon-field]");if(el)updateAddonDraft(el.dataset.id,el.dataset.addonField,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);});
- $("addonsList").addEventListener("change",e=>{const el=e.target.closest("[data-addon-field]");if(el)updateAddonDraft(el.dataset.id,el.dataset.addonField,el.type==="checkbox"?el.checked:el.type==="number"?Number(el.value):el.value);});
- $("addonsList").addEventListener("click",e=>{const a=e.target.closest("[data-assign-group]");if(a)openAssignments(a.dataset.assignGroup);const t=e.target.closest("[data-toggle-group]");if(t)toggleGroup(t.dataset.toggleGroup);const d=e.target.closest("[data-delete-addon]");if(d)deleteAddon(d.dataset.deleteAddon);});
- $("createGroup").addEventListener("click",createGroup);$("createAddon").addEventListener("click",createAddon);$("saveAssignments").addEventListener("click",saveAssignments);
+ $("addonsList").addEventListener("input",e=>{const el=e.target.closest("[data-addon-field]");if(el)updateAddonDraft(el.dataset.id,el.dataset.addonField,el.type==="checkbox"?el.checked:el.type==="number"?el.valueAsNumber:el.value);});
+ $("addonsList").addEventListener("change",e=>{const el=e.target.closest("[data-addon-field]");if(el)updateAddonDraft(el.dataset.id,el.dataset.addonField,el.type==="checkbox"?el.checked:el.type==="number"?el.valueAsNumber:el.value);});
+ $("addonsList").addEventListener("click",e=>{const a=e.target.closest("[data-assign-group]");if(a)openAssignments(a.dataset.assignGroup);const t=e.target.closest("[data-toggle-group]");if(t)runSave(()=>toggleGroup(t.dataset.toggleGroup));const d=e.target.closest("[data-delete-addon]");if(d)runSave(()=>deleteAddon(d.dataset.deleteAddon));});
  $("assignmentSearch").addEventListener("input",()=>{const q=$("assignmentSearch").value.trim().toLowerCase();document.querySelectorAll("[data-assignment-product-row]").forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
- $("afterpartyEnabled").addEventListener("change",renderAfterpartyPreview);$("afterpartyPercent").addEventListener("input",renderAfterpartyPreview);$("roundingMode").addEventListener("change",()=>{renderAfterpartyPreview();$("tieredRoundingFields").hidden=$("roundingMode").value!=="tiered";$("fixedRoundingFields").hidden=$("roundingMode").value!=="fixed";});
+ $("afterpartyEnabled").addEventListener("change",renderAfterpartyPreview);$("afterpartyPercent").addEventListener("input",renderAfterpartyPreview);$("roundingMode").addEventListener("change",renderAfterpartyPreview);
  ["afterpartyStart","afterpartyEnd","afterpartyOverride","roundingThreshold","roundingBelow","roundingAbove","roundingFixed"].forEach(id=>$(id).addEventListener("input",renderAfterpartyPreview));
  function renderAfterpartyPreview(){
-  const old={...settings};
-  settings={...settings,afterparty_enabled:$("afterpartyEnabled").checked,afterparty_percent:Number($("afterpartyPercent").value),afterparty_start_time:$("afterpartyStart").value,afterparty_end_time:$("afterpartyEnd").value,afterparty_manual_override:$("afterpartyOverride").value||null,rounding_mode:$("roundingMode").value,rounding_threshold:Number($("roundingThreshold").value),rounding_step_below:Number($("roundingBelow").value),rounding_step_at_or_above:Number($("roundingAbove").value),rounding_step_fixed:Number($("roundingFixed").value)};
-  renderAfterparty();settings={...old,...settings};
+  const form=afterpartyValues();
+  afterpartyPatch=changedFields(form,afterpartyBaseline,Object.keys(form));
+  settings={...savedSettings,...form};
+  renderAfterparty(false);
  }
- document.querySelectorAll("[data-close-modal]").forEach(x=>x.addEventListener("click",()=>{ $("descriptionModal").hidden=true;$("assignmentModal").hidden=true; }));
+ document.querySelectorAll("[data-close-modal]").forEach(x=>x.addEventListener("click",()=>{ $("descriptionModal").hidden=true;$("assignmentModal").hidden=true;updateKpis(); }));
  $("saveDescription").addEventListener("click",saveDescription);
- $("assignmentModal").addEventListener("click",e=>{if(e.target.classList.contains("mm-modal-backdrop"))$("assignmentModal").hidden=true;});
- $("descriptionModal").addEventListener("click",e=>{if(e.target.classList.contains("mm-modal-backdrop"))$("descriptionModal").hidden=true;});
+ $("assignmentModal").addEventListener("click",e=>{if(e.target.classList.contains("mm-modal-backdrop")){$("assignmentModal").hidden=true;updateKpis();}});
+ $("descriptionModal").addEventListener("click",e=>{if(e.target.classList.contains("mm-modal-backdrop")){$("descriptionModal").hidden=true;updateKpis();}});
 }
 async function boot(){
  try{
   const {data:{session}}=await sb.auth.getSession();
-  if(!session?.user){location.replace("./account-preview.html?next=manager-menu-preview.html");return;}
+  if(!session?.user){location.replace("./account.html");return;}
   user=session.user;
   const [m,a]=await Promise.all([sb.rpc("is_homelywood_manager"),sb.rpc("is_homelywood_admin")]);
   if(m.error||!m.data){location.replace("./manager-preview.html?denied=1");return;}

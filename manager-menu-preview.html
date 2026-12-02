@@ -29,6 +29,7 @@
   </section>
 
   <div id="mmMessage" class="mm-message" role="status" aria-live="polite" hidden></div>
+  <div id="mmRefreshStatus" class="mm-message" role="status" hidden></div>
 
   <section class="mm-kpis" aria-label="Riepilogo menu">
     <article class="mm-kpi"><small>PRODOTTI</small><strong id="kpiProducts">—</strong><span>Catalogo staging</span></article>
@@ -84,7 +85,7 @@
   </section>
 
   <section id="panel-addons" class="mm-panel" role="tabpanel" hidden>
-    <div class="mm-panel-head"><div><div class="mm-section-kicker">CUSTOMIZATION ENGINE</div><h2>AGGIUNTE <b>&amp; PERSONALIZZAZIONI</b></h2><p>Catalogo Homelywood indipendente dagli articoli/varianti Bacco. Crea i gruppi e assegnali a categorie o singoli prodotti.</p></div></div>
+    <div class="mm-panel-head"><div><div class="mm-section-kicker">CUSTOMIZATION ENGINE</div><h2>AGGIUNTE <b>&amp; PERSONALIZZAZIONI</b></h2><p>Catalogo Homelywood indipendente dagli articoli/varianti Bacco. Crea i gruppi e assegnali a categorie o singoli prodotti.</p></div><button id="saveAddons" class="mm-primary-btn" type="button" disabled>SALVA AGGIUNTE <span id="saveAddonCount">0</span></button></div>
     <div class="mm-addon-create">
       <div class="mm-inline-create"><input id="newGroupName" placeholder="Nuovo gruppo (es. EXTRA BURGER)"><button id="createGroup" class="mm-secondary-btn">+ CREA GRUPPO</button></div>
       <div class="mm-inline-create"><select id="newAddonGroup"><option value="">Seleziona gruppo</option></select><input id="newAddonName" placeholder="Nome aggiunta"><input id="newAddonPrice" type="number" min="0" step="0.01" placeholder="Prezzo €"><button id="createAddon" class="mm-secondary-btn">+ AGGIUNGI</button></div>
