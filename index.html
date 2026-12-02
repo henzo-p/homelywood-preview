@@ -936,7 +936,7 @@ function rB(){
 }
 function sec(){
   const n=Date.now();let al="";
-  bs.forEach(b=>{if(b.cu&&n>=b.cu){b.cu=0;b.pv=b.p;b.p=Math.round((b.b-.75)*2)/2;b.h.push(b.p);rB();return}if(b.cu&&fav.has(b.n)&&!al)al=`💥 CRASH: ${b.n} a ${eu(b.p)} · ${Math.ceil((b.cu-n)/1000)} s`});
+  bs.forEach(b=>{if(b.cu&&n>=b.cu){b.cu=0;b.pv=b.p;b.p=Math.round((b.b-.75)*2)/2;b.h.push(b.p);rB();return}if(b.cu&&fav.has(b.n)&&!al)al=lang==="en"?`💥 PRICE DROP: ${b.n} at ${eu(b.p)} · ${Math.ceil((b.cu-n)/1000)} s`:`💥 CRASH: ${b.n} a ${eu(b.p)} · ${Math.ceil((b.cu-n)/1000)} s`});
   $$("[data-t]").forEach(e=>e.textContent=Math.max(0,Math.ceil((e.dataset.t-n)/1000))+" s");
   const a=$("#al");a.textContent=al;a.classList.toggle("o",!!al);
 }
