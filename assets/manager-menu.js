@@ -151,6 +151,7 @@ function updateProductDraft(id,field,value){
  const p=products.find(x=>x.id===id);if(!p)return;
  const d={...currentProduct(p)};
  if(field.endsWith("_override"))d[field]=value==="inherit"?null:value==="true"?true:value==="false"?false:value;
+ else if(field==="display_price")d[field]=value===""?null:Number(value);
  else d[field]=value;
  const base={display_name:p.display_name,display_description:p.display_description,display_price:p.display_price,available:p.available,dine_in_override:p.dine_in_override,takeaway_override:p.takeaway_override,delivery_override:p.delivery_override,afterparty_eligible:p.afterparty_eligible};
  const equal=Object.keys(base).every(k=>String(d[k]??"")===String(base[k]??""));
@@ -282,10 +283,7 @@ async function saveAssignments(){
  const catIds=[...document.querySelectorAll("[data-assignment-category]:checked")].map(x=>x.dataset.assignmentCategory);
  const productIds=[...document.querySelectorAll("[data-assignment-product]:checked")].map(x=>x.dataset.assignmentProduct);
  try{
-  const del1=await sb.from("manager_category_addon_groups").delete().eq("group_id",assignmentGroupId);if(del1.error)throw del1.error;
-  const del2=await sb.from("manager_product_addon_groups").delete().eq("group_id",assignmentGroupId);if(del2.error)throw del2.error;
-  if(catIds.length){const r=await sb.from("manager_category_addon_groups").insert(catIds.map(category_id=>({category_id,group_id:assignmentGroupId})));if(r.error)throw r.error;}
-  if(productIds.length){const r=await sb.from("manager_product_addon_groups").insert(productIds.map(product_id=>({product_id,group_id:assignmentGroupId})));if(r.error)throw r.error;}
+  const {error}=await sb.rpc("manager_set_addon_group_assignments",{p_group_id:assignmentGroupId,p_category_ids:catIds,p_product_ids:productIds});if(error)throw error;
   $("assignmentModal").hidden=true;await loadData();toast("Associazioni aggiornate.");
  }catch(e){console.error(e);message("Errore nel salvataggio delle associazioni: "+e.message,true);}
 }
