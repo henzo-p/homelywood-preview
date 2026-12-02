@@ -737,6 +737,8 @@ const BURGER_GROUP_VARIANTS=new Set([3502,3503,3504,3505,3506,3507,3508,3509,351
 const DOUBLE_BURGER_PRODUCTS=new Set([2301,2317,2307,2308,9071,2315,9072,2314,9073,2328]);
 const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM BUFFALO MOZZARELLA":"PIADINA CRUDO E BUFALA","CHICKEN POPCORN":"HOMELYWOOD CINEMA CHICKEN POPCORN","PIZZA WRAP":"ROLLED PIZZA WRAP","ALPINE GORGONZOLA CREAM":"ALPINE GORGONZOLA, WALNUTS & CARAMELIZED ONION","BUFFALO HOUSE":"BUFFALO WILD","FUME":"FUMÈ (WHITE PIZZA)"};
 const HIDDEN_MENU_PRODUCT_NAMES=new Set();
+const WINGS_BACCO_SIZE_CODES=[2215,2216,2217];
+const WINGS_STYLE_CODES=new Set([3401,3402]);
 let menuModifiersReady=false;
 function normalizeProductName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g," ").replace(/\*/g," ").replace(/[^a-z0-9]+/gi," ").trim().toUpperCase()}
 function isHiddenMenuItem(item){return HIDDEN_MENU_PRODUCT_NAMES.has(normalizeProductName(item?.[1]||item?.[0]));}
@@ -769,6 +771,7 @@ async function loadMenuModifiers(){
    const product=productByName.get(normalizeProductName(lookupName));
    if(!product){item[8]=null;item[9]=[];item[11]=null;if(!category.nb)unmapped++;return;}
    const productCode=Number(product.bacco_code),groupCode=Number(product.bacco_group_code),codes=new Set(directByProduct.get(productCode)||[]);
+   if(productCode===9054)WINGS_BACCO_SIZE_CODES.forEach(sizeCode=>(directByProduct.get(sizeCode)||[]).forEach(code=>codes.add(Number(code))));
    item[8]=productCode;item[11]=product.available!==false;
    mapped++;
    if(!item[11]){unavailable++;return;}
@@ -902,6 +905,8 @@ function addCustomizedToCart(){
  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];if(!item||!(Number(item[8])>0)||item[11]===false){closeCustomizer();return;}
  const options=priceOptions(item),variant=options[activeVariantIndex]||options[0];
  const selected=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))),selectedCodes=selected.map(v=>Number(v.code));
+ const isClassicWings=Number(item[8])===9054;
+ if(isClassicWings&&!selectedCodes.some(code=>WINGS_STYLE_CODES.has(code))){const help=$("#customizer .customizer-help");if(help)help.textContent=lang==="en"?"Choose one preparation style before adding this item.":"Scegli una sola preparazione prima di aggiungere il prodotto.";return;}
  const isDoubleSize=options.length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))&&normalizeProductName(variant[0]).replace(/\s/g,"").includes("350G");
  const doubleMod=(item[9]||[]).find(v=>Number(v.code)===3521);
  if(isDoubleSize&&doubleMod&&!selectedCodes.includes(3521))selected.push({...doubleMod,display_label:"Formato 350g"});
@@ -911,7 +916,9 @@ function addCustomizedToCart(){
  const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
  const mergedQuantity=quantity+(cart[key]?.q||0);
- cart[key]={n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:String(item[10]?.name||item[0]),options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
+ const wingsSizeIndex=isClassicWings?Math.max(0,Math.min(WINGS_BACCO_SIZE_CODES.length-1,activeVariantIndex)):null;
+ const wingsBaccoNames=["WINGS 6 PZ","WINGS 10 PZ","WINGS 14 PZ"];
+ cart[key]={n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:isClassicWings?wingsBaccoNames[wingsSizeIndex]:String(item[10]?.name||item[0]),options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,baccoProductCode:isClassicWings?WINGS_BACCO_SIZE_CODES[wingsSizeIndex]:null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
  rCart();closeCustomizer();
 }
 function rCart(){
@@ -1007,7 +1014,7 @@ $("#ordf").onsubmit=async e=>{
  const orderType=f.tp==="Consegna"?"delivery":"takeaway";
  const items=entries.map(([,item])=>({
   product_name:item.baccoName||item.n,variant_label:item.variantLabel||null,
-  bacco_product_code:item.productCode||null,
+  bacco_product_code:item.baccoProductCode||item.productCode||null,
   selected_options:Array.isArray(item.selectedOptions)?item.selectedOptions:[],
   quantity:item.q,unit_price:Number(item.p.toFixed(2)),
   line_total:Number((item.p*item.q).toFixed(2))
@@ -1053,7 +1060,7 @@ addEventListener("click",e=>{
  else if(d.lang){lang=d.lang;$$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));rMenu();applyLang(lang);rCart();updateLangBtn(lang);localStorage.setItem("hw_lang",lang)}
  else if(d.customize){const parts=d.customize.split(".");openCustomizer(parts[0]+"."+parts[1],Number(parts[2])||0)}
  else if(d.editCart){const item=cart[d.editCart];if(item)openCustomizer(item.sourceKey,item.variantIndex,d.editCart)}
- else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code);renderCustomizer()}
+ else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);if(WINGS_STYLE_CODES.has(code)){if(!customizerSelected.has(code)){WINGS_STYLE_CODES.forEach(other=>customizerSelected.delete(other));customizerSelected.add(code)}}else{customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code)}renderCustomizer()}
  else if(d.customizerVariant!==undefined){activeVariantIndex=Number(d.customizerVariant)||0;renderCustomizer()}
  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
  else if(d.add){add(d.add)}
