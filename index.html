@@ -96,7 +96,7 @@
   <section class="v" id="v-menu">
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
-      <div class="note">Aggiungi i piatti al carrello per asporto o consegna a Livigno. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
+      <div class="note">Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
       <div id="menu-modifier-status" class="note" role="status" hidden></div>
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
@@ -192,8 +192,10 @@
     <div id="cl"></div>
     <div class="row"><div class="nm">TOTALE</div><div class="pr" id="tot"></div></div>
     <p id="cart-price-notice" class="note" role="status" hidden></p>
+    <div id="modeWarning" class="note" role="status" aria-live="polite" hidden></div>
     <form id="ordf" hidden="">
-      <div class="seg">
+      <div class="seg order-mode">
+        <label><input type="radio" name="tp" value="Mangia qui">Mangia qui</label>
         <label><input type="radio" name="tp" value="Asporto" checked="">Asporto</label>
         <label><input type="radio" name="tp" value="Consegna">Consegna a Livigno</label>
       </div>
@@ -253,7 +255,7 @@ const T = {
     heroTitle: "BURGER, PASTA, PIZZA & BORSA DELLA BIRRA",
     heroSubtitle: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
     menuTitle: "IL MENÙ 2027",
-    menuNote: "Aggiungi i piatti al carrello per asporto o consegna a Livigno. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
+    menuNote: "Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
     searchPlaceholder: "Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BORSA DELLA BIRRA",
     borsaNote: "Prezzi live delle birre alla spina. ★ = i tuoi preferiti (max 3): quando uno crolla ti avvisiamo con timer. Modalità demo: i prezzi si muovono da soli ogni pochi secondi.",
@@ -296,7 +298,7 @@ const T = {
     heroTitle: "BURGERS, PASTA, PIZZA & BEER MARKET",
     heroSubtitle: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
     menuTitle: "THE 2027 MENU",
-    menuNote: "Add dishes to your cart for takeaway or delivery to Livigno. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
+    menuNote: "Add dishes to your cart and choose dine in, takeaway or delivery. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
     searchPlaceholder: "Search dish or ingredient (e.g. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BEER MARKET",
     borsaNote: "Live beer prices. ★ = your favorites (max 3): when one crashes, we notify you with a timer. Demo mode: prices move randomly every few seconds.",
@@ -466,14 +468,15 @@ const applyLang = (lang) => {
   const cartTitle = document.querySelector('#dr h2');
   if (cartTitle) cartTitle.innerHTML = langData.cartTitle.replace("IL TUO ", "IL TUO <b>").replace("YOUR ", "YOUR <b>").replace("IHR ", "IHR <b>") + "</b>";
   
-  const segLabels = document.querySelectorAll('.seg label');
-  if (segLabels.length >= 2) {
-    segLabels[0].lastChild.textContent = langData.cartOptions.asporto;
-    segLabels[1].lastChild.textContent = langData.cartOptions.consegna;
+  const segLabels = document.querySelectorAll('#ordf .order-mode label');
+  if (segLabels.length >= 3) {
+    segLabels[0].lastChild.textContent = lang==='en'?'Dine in':'Mangia qui';
+    segLabels[1].lastChild.textContent = langData.cartOptions.asporto;
+    segLabels[2].lastChild.textContent = langData.cartOptions.consegna;
   }
   
   const checkoutLabels=document.querySelectorAll("#ordf > label");
-  if(checkoutLabels.length>=6){const labels=lang==="en"?["Name","Phone","Delivery address","Pickup / delivery time","Notes (allergies, intolerances...)","Payment"]:["Nome","Telefono","Indirizzo di consegna","Orario","Note (allergie, intolleranze…)","Pagamento"];checkoutLabels.forEach((el,i)=>{el.firstChild.textContent=labels[i]});const p=checkoutLabels[5].querySelector("option");if(p)p.textContent=lang==="en"?"Payment on collection or delivery":"Pagamento al ritiro o alla consegna";}
+  if(checkoutLabels.length>=6){const labels=lang==="en"?["Name","Phone","Delivery address","Pickup / delivery time","Notes (allergies, intolerances...)","Payment"]:["Nome","Telefono","Indirizzo di consegna","Orario","Note (allergie, intolleranze…)","Pagamento"];checkoutLabels.forEach((el,i)=>{el.firstChild.textContent=labels[i]});const p=checkoutLabels[5].querySelector("option");if(p)p.textContent=selectedOrderMode()==="dine_in"?(lang==="en"?"Payment on site":"Pagamento in locale"):(lang==="en"?"Payment on collection or delivery":"Pagamento al ritiro o alla consegna");}
   const asap=document.querySelector("#oh option");if(asap)asap.textContent=lang==="en"?"As soon as possible":"Prima possibile";
   const fee=document.querySelector("#ordf .note");if(fee)fee.textContent=lang==="en"?"Delivery fee: to be confirmed.":"Costo di consegna: da definire.";
   const ordSubmit = document.querySelector('#ordf button[type="submit"]');
@@ -741,7 +744,7 @@ const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM
 const HIDDEN_MENU_PRODUCT_NAMES=new Set();
 const WINGS_BACCO_SIZE_CODES=[2215,2216,2217];
 const WINGS_STYLE_CODES=new Set([3401,3402]);
-let menuModifiersReady=false,menuLoad=null,menuRefreshTimer=null,cartPriceRevision=0,cartPricesChanged=false;
+let menuModifiersReady=false,menuLoad=null,menuRefreshTimer=null,cartPriceRevision=0,cartPricesChanged=false,orderSubmitting=false;
 const livePriceOptions=new WeakMap();
 let pricedWingsCodes=new Set();
 function normalizeProductName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g," ").replace(/\*/g," ").replace(/[^a-z0-9]+/gi," ").trim().toUpperCase()}
@@ -775,13 +778,15 @@ async function readMenuModifiers(){
  const status=$("#menu-modifier-status");
  try{
   const results=await Promise.all([
-   supabaseClient.from("products").select("bacco_code,name,bacco_group_code,price,display_price,description,available"),
+   supabaseClient.from("products").select("bacco_code,name,bacco_group_code,category_id,price,display_price,description,available,dine_in_override,takeaway_override,delivery_override"),
+   supabaseClient.from("categories").select("id,active,dine_in_allowed,takeaway_allowed,delivery_allowed"),
    supabaseClient.from("variations").select("bacco_code,description1,description2,short_description,price"),
    supabaseClient.from("bacco_product_variations").select("product_code,variation_code"),
    supabaseClient.from("bacco_group_variations").select("group_code,variation_code")
   ]);
   for(const result of results){if(result.error)throw result.error}
-  const products=results[0].data||[],variations=results[1].data||[],direct=results[2].data||[],byGroup=results[3].data||[];
+  const products=results[0].data||[],categories=results[1].data||[],variations=results[2].data||[],direct=results[3].data||[],byGroup=results[4].data||[];
+  const categoryById=new Map(categories.map(c=>[c.id,c]));
   if(!products.length||!variations.length)throw new Error("Catalogo prodotti o varianti non disponibile");
   const productByName=new Map(products.map(p=>[normalizeProductName(p.name),p]));
   const productByCode=new Map(products.map(p=>[Number(p.bacco_code),p]));
@@ -796,6 +801,7 @@ async function readMenuModifiers(){
    const menuName=normalizeProductName(item[1]||item[0]),lookupName=MENU_PRODUCT_ALIASES[menuName]||item[1]||item[0];
    const product=productByName.get(normalizeProductName(lookupName));
    livePriceOptions.delete(item);
+   item.orderModes=resolveOrderModes(product,categoryById.get(product?.category_id));
    if(!product){item[8]=null;item[9]=[];item[11]=null;if(!category.nb)unmapped++;return;}
    const productCode=Number(product.bacco_code),groupCode=Number(product.bacco_group_code),codes=new Set(directByProduct.get(productCode)||[]);
    if(productCode===9054)WINGS_BACCO_SIZE_CODES.forEach(sizeCode=>(directByProduct.get(sizeCode)||[]).forEach(code=>codes.add(Number(code))));
@@ -829,12 +835,12 @@ async function readMenuModifiers(){
   menuModifiersReady=true;
   if(status){status.hidden=false;status.dataset.state="ready";status.dataset.unmapped=String(!!unmapped);status.textContent=lang==="en"?(unmapped?"Menu synced. Some informational items are not linked to a Bacco item and cannot be ordered online.":"Menu and Bacco options synced."):(unmapped?"Menu sincronizzato. Alcune voci informative non sono collegate a un articolo Bacco e non possono essere ordinate online.":"Menu e opzioni Bacco sincronizzati.");status.classList.remove("error")}
   console.info("Homelywood staging menu mapping:",{mapped,customizable,unmapped,unavailable,products:products.length,variations:variations.length});
-  rMenu();syncCartPrices();if(activeCustomization)renderCustomizer();
+  rMenu();syncCartPrices();rCart();if(activeCustomization)renderCustomizer();
   return true;
  }catch(error){
   menuModifiersReady=false;console.error("Homelywood menu modifiers:",error);
   if(status){status.hidden=false;status.dataset.state="error";status.textContent=lang==="en"?"Options could not be loaded. You can still browse the menu, but online ordering is temporarily unavailable. Please try again later or contact our staff.":"Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";status.classList.add("error")}
-  rMenu();
+  rMenu();rCart();
   return false;
  }
 }
@@ -1046,6 +1052,39 @@ function syncCartPrices(){
  }
  if(changed){cartPricesChanged=true;cartPriceRevision++;rCart();}
 }
+function resolveOrderModes(product,category){
+ const published=product?.available===true&&category?.active===true;
+ return Object.fromEntries(["dine_in","takeaway","delivery"].map(mode=>[mode,published&&(product[mode+"_override"]??category[mode+"_allowed"])===true]));
+}
+function selectedOrderMode(){
+ const value=document.querySelector('#ordf input[name="tp"]:checked')?.value;
+ return value==="Mangia qui"?"dine_in":value==="Consegna"?"delivery":value==="Asporto"?"takeaway":null;
+}
+function unavailableCartItems(mode){
+ return Object.entries(cart).filter(([,line])=>{
+  const [category,index]=line.sourceKey.split(".").map(Number),item=M[category]?.i[index];
+  return !menuModifiersReady||!mode||!item||item[8]!==line.productCode||item.orderModes?.[mode]!==true;
+ });
+}
+function updateCheckoutFulfillmentFields(){
+ const mode=selectedOrderMode(),delivery=mode==="delivery",address=$("#adl"),input=$("[name=a]");
+ address.hidden=!delivery;input.required=delivery;
+ const payment=document.querySelector('#ordf select[name="pg"] option');
+ payment.textContent=mode==="dine_in"?(lang==="en"?"Payment on site":"Pagamento in locale"):(lang==="en"?"Payment on collection or delivery":"Pagamento al ritiro o alla consegna");
+ const fee=document.querySelector("#ordf .note");if(fee)fee.hidden=!delivery;
+}
+function renderModeValidation(){
+ const warning=$("#modeWarning"),submit=document.querySelector('#ordf button[type="submit"]'),mode=selectedOrderMode(),entries=Object.entries(cart);
+ const incompatible=mode&&menuModifiersReady?unavailableCartItems(mode):[];
+ warning.hidden=!entries.length||(!!mode&&menuModifiersReady&&!incompatible.length);
+ if(!entries.length||warning.hidden)warning.innerHTML="";
+ else if(!menuModifiersReady)warning.textContent=lang==="en"?"Availability could not be verified. Your cart has been kept.":"Disponibilità non verificata. Il carrello è stato conservato.";
+ else if(!mode)warning.textContent=lang==="en"?"Choose how you would like to receive your order.":"Scegli come vuoi ricevere il tuo ordine.";
+ else warning.innerHTML='<strong>'+(lang==="en"?"Some products are unavailable for this mode.":"Alcuni prodotti non sono disponibili per questa modalità.")+'</strong><p>'+(lang==="en"?"Remove the unavailable items or choose another order mode.":"Rimuovi gli articoli incompatibili oppure scegli un’altra modalità.")+'</p>'+incompatible.map(([key,line])=>'<p>'+esc(lang==="en"?(line.nameEn||line.n):(line.nameIt||line.n))+' <button type="button" class="cr-edit" data-remove-unavailable="'+esc(key)+'">'+(lang==="en"?"Remove":"Rimuovi")+'</button></p>').join("");
+ submit.disabled=orderSubmitting||!entries.length||!mode||!menuModifiersReady||incompatible.length>0;
+ submit.textContent=orderSubmitting?(lang==="en"?"SENDING…":"INVIO IN CORSO…"):lang==="en"?"PLACE ORDER":(T[lang]?.cartSubmit||"INVIA ORDINE");
+ updateCheckoutFulfillmentFields();
+}
 function rCart(){
  const entries=Object.entries(cart),total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0),quantity=entries.reduce((sum,[,item])=>sum+item.q,0);
  $("#cq").textContent=quantity;$("#cartb").hidden=!quantity;
@@ -1062,6 +1101,7 @@ function rCart(){
  const notice=$("#cart-price-notice");
  notice.hidden=!cartPricesChanged;
  notice.textContent=cartPricesChanged?(lang==="en"?"Some prices changed. Your cart has been updated. Review the total before placing your order.":"Alcuni prezzi sono cambiati. Il carrello è stato aggiornato. Controlla il totale prima di inviare l’ordine."):"";
+ renderModeValidation();
 }
 const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
 
@@ -1094,7 +1134,8 @@ const slots=(a,z)=>{let o="";for(let m=a*60;m<=z*60;m+=30){o+=`<option>${String(
 $("#rh").innerHTML=slots(12,21.5);$("#oh").innerHTML="<option>Prima possibile</option>"+slots(12,22);
 $("[name=p]").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i?"persone":"persona"}</option>`).join("");
 $("[name=d]").min=new Date().toISOString().slice(0,10);
-$$("[name=tp]").forEach(r=>r.onchange=()=>{const c=$("[name=tp]:checked").value=="Consegna";$("#adl").hidden=!c;$("[name=a]").required=c});
+$$("#ordf [name=tp]").forEach(r=>r.onchange=()=>{updateCheckoutFulfillmentFields();renderModeValidation()});
+updateCheckoutFulfillmentFields();
 const code=p=>p+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 $("#resf").onsubmit=async e=>{
   e.preventDefault();
@@ -1138,9 +1179,10 @@ let pendingOrderDraft=null;
 $("#ordf").onsubmit=async e=>{
  e.preventDefault();
  const form=e.target,submit=form.querySelector('button[type="submit"]');
- if(submit.disabled||!Object.keys(cart).length)return;
+ if(orderSubmitting||submit.disabled||!Object.keys(cart).length)return;
  const revision=cartPriceRevision;
- submit.disabled=true;submit.textContent=lang==="en"?"SENDING…":"INVIO IN CORSO…";
+ const initialMode=selectedOrderMode();
+ orderSubmitting=true;submit.disabled=true;submit.textContent=lang==="en"?"SENDING…":"INVIO IN CORSO…";
  $("#ordok").innerHTML="";
  try{
   if(!await loadMenuModifiers()){
@@ -1154,7 +1196,8 @@ $("#ordf").onsubmit=async e=>{
    return;
   }
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
-  const orderType=f.tp==="Consegna"?"delivery":"takeaway";
+  const orderType=selectedOrderMode();
+   if(!orderType||initialMode!==orderType||unavailableCartItems(orderType).length){renderModeValidation();return;}
   const items=entries.map(([,item])=>({
    product_name:item.baccoName||item.n,variant_label:item.variantLabel||null,
    bacco_product_code:item.baccoProductCode||item.productCode||null,
@@ -1175,7 +1218,7 @@ $("#ordf").onsubmit=async e=>{
     id:orderId,idempotency_key:orderId,order_code:orderCode,order_type:orderType,
     requested_time:f.h,customer_name:f.n.trim(),phone:f.t.trim(),
     delivery_address:orderType==="delivery"?f.a.trim():null,
-    notes:f.o||null,payment_method:"Pagamento al ritiro o alla consegna",
+    notes:f.o||null,payment_method:orderType==="dine_in"?"Pagamento in locale":"Pagamento al ritiro o alla consegna",
     total:Number(total.toFixed(2))
    },
    p_items:items
@@ -1183,10 +1226,16 @@ $("#ordf").onsubmit=async e=>{
   if(orderError)throw orderError;
   if(!createdOrderId)throw new Error("Il server non ha restituito l'identificativo dell'ordine.");
   pendingOrderDraft=null;
-  $("#ordok").innerHTML=lang==="it"?'<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>':'<div class="ok"><h2>ORDER REQUEST SENT</h2><p>Order <b>'+esc(orderCode)+'</b> · '+(orderType==="delivery"?"Delivery":"Takeaway")+' · '+esc(f.h)+' · '+eu(total)+'. Payment on collection or delivery. Your order is awaiting staff acceptance.</p></div>';
-  cart={};rCart();form.reset();
+  $("#ordok").innerHTML=lang==="it"?'<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. '+(orderType==='dine_in'?'Pagamento in locale.':'Pagamento al ritiro o alla consegna.')+' L’ordine è in attesa di accettazione dello staff.</p></div>':'<div class="ok"><h2>ORDER REQUEST SENT</h2><p>Order <b>'+esc(orderCode)+'</b> · '+(orderType==="dine_in"?"Dine in":orderType==="delivery"?"Delivery":"Takeaway")+' · '+esc(f.h)+' · '+eu(total)+'. '+(orderType==='dine_in'?'Payment on site.':'Payment on collection or delivery.')+' Your order is awaiting staff acceptance.</p></div>';
+  cart={};form.reset();rCart();
  }catch(err){
   console.error("Errore invio ordine:",err);
+  const availabilityMismatch=/product_not_available|product_not_published/i.test([err?.message,err?.details,err?.hint].filter(Boolean).join(" "));
+  if(availabilityMismatch){
+   await loadMenuModifiers();rCart();
+   $("#ordok").textContent=lang==="en"?"Availability changed. Your cart has been kept. Review it before retrying.":"La disponibilità è cambiata. Il carrello è stato conservato. Controllalo prima di riprovare.";
+   return;
+  }
   const priceMismatch=/order_item_price_changed|order_total_changed/i.test([err?.message,err?.details,err?.hint].filter(Boolean).join(" "));
   if(priceMismatch){
    if(await loadMenuModifiers()){cartPricesChanged=true;rCart();}
@@ -1195,7 +1244,7 @@ $("#ordf").onsubmit=async e=>{
   }
   $("#ordok").innerHTML='<p class="note">'+(lang==="en"?"We couldn’t submit your order. No partial order has been created. You can try again; the system protects against duplicate submissions.":"Non siamo riusciti a completare l’invio. Nessuna comanda parziale viene creata: puoi riprovare; il sistema protegge dai duplicati dello stesso invio.")+'</p>';
  }finally{
-  submit.disabled=false;submit.textContent=lang==="en"?"PLACE ORDER":(T[lang]?.cartSubmit||"INVIA ORDINE");
+  orderSubmitting=false;renderModeValidation();
  }
 };
 
@@ -1210,6 +1259,7 @@ addEventListener("click",e=>{
  else if(d.customizerVariant!==undefined){activeVariantIndex=Number(d.customizerVariant)||0;renderCustomizer()}
  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
  else if(d.add){add(d.add)}
+ else if(d.removeUnavailable!==undefined){if(!orderSubmitting){delete cart[d.removeUnavailable];rCart()}}
  else if(d.inc){cart[d.inc].q++;rCart()}
  else if(d.dec){if(--cart[d.dec].q<1)delete cart[d.dec];rCart()}
  else if(d.fav){fav.has(d.fav)?fav.delete(d.fav):(fav.size>=3&&fav.delete([...fav][0]),fav.add(d.fav));sv("hw_fav",[...fav]);beep();rB()}
@@ -1225,9 +1275,10 @@ const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
 addEventListener("hashchange",route);route();rMenu();rB();loadMenuModifiers();
 supabaseClient.channel("homelywood-customer-prices")
- .on("postgres_changes",{event:"UPDATE",schema:"public",table:"products"},schedulePriceRefresh)
+ .on("postgres_changes",{event:"*",schema:"public",table:"products"},schedulePriceRefresh)
+ .on("postgres_changes",{event:"*",schema:"public",table:"categories"},schedulePriceRefresh)
  .subscribe();
-setInterval(()=>{if(!document.hidden&&Object.keys(cart).length)schedulePriceRefresh();},60000);
+setInterval(()=>{if(!document.hidden)schedulePriceRefresh();},60000);
 setInterval(tick,7000);setInterval(sec,1000);
 </script>
 
