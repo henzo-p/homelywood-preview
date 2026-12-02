@@ -807,7 +807,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
   const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
   const hasBaccoProduct=Number(x[8])>0&&x[11]!==false;
   const disabled=menuModifiersReady&&hasBaccoProduct?"":"disabled";
-  const label=hasBaccoProduct?(mods.length?"Personalizza e aggiungi ":"Aggiungi "):"Non disponibile online: ";
+  const label=hasBaccoProduct?(mods.length?(lang==="en"?"Customise and add ":"Personalizza e aggiungi "):(lang==="en"?"Add ":"Aggiungi ")):(lang==="en"?"Not available online: ":"Non disponibile online: ");
   return '<div class="vr"><span>'+(v[0]?esc(v[0])+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(x[0])+' al carrello">+</button></div>';
  }).join("")+'</div></div>';
 }
@@ -847,7 +847,7 @@ function rMenu(){
 function add(k){
  const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false)return;
  const variant=priceOptions(item)[c]||priceOptions(item)[0],variantLabel=String(variant[0]||"").trim(),key=a+"."+b+"."+c+".";
- cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],baccoName:String(item[10]?.name||item[0]),p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
+ cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:String(item[10]?.name||item[0]),p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
  cart[key].q++;rCart();
 }
 let activeCustomization=null,activeEditCartKey=null,customizerSelected=new Set(),customizerQty=1,activeVariantIndex=0;
@@ -903,13 +903,14 @@ function addCustomizedToCart(){
  const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
  const mergedQuantity=quantity+(cart[key]?.q||0);
- cart[key]={n:lang==="it"?item[0]:item[1],baccoName:String(item[10]?.name||item[0]),options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
+ cart[key]={n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:String(item[10]?.name||item[0]),options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
  rCart();closeCustomizer();
 }
 function rCart(){
  const entries=Object.entries(cart),total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0),quantity=entries.reduce((sum,[,item])=>sum+item.q,0);
  $("#cq").textContent=quantity;$("#cartb").hidden=!quantity;
  $("#cl").innerHTML=entries.length?entries.map(([key,item])=>{
+  const displayName=lang==="en"?(item.nameEn||item.n):(item.nameIt||item.n);
   const variant=item.variantLabel?'<div class="cr-options">'+esc(item.variantLabel)+'</div>':"";
   const options=item.options?.length?'<div class="cr-options">'+item.options.map(esc).join(" · ")+'</div>':"";
   const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(item.n)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
