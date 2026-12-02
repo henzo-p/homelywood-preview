@@ -742,6 +742,11 @@ const BURGER_GROUP_VARIANTS=new Set([3502,3503,3504,3505,3506,3507,3508,3509,351
 const DOUBLE_BURGER_PRODUCTS=new Set([2301,2317,2307,2308,9071,2315,9072,2314,9073,2328]);
 const MENU_PRODUCT_ALIASES={"CLASSIC HAM BRIE":"PIADINA COTTO E BRIE","PARMA HAM BUFFALO MOZZARELLA":"PIADINA CRUDO E BUFALA","CHICKEN POPCORN":"HOMELYWOOD CINEMA CHICKEN POPCORN","PIZZA WRAP":"ROLLED PIZZA WRAP","ALPINE GORGONZOLA CREAM":"ALPINE GORGONZOLA, WALNUTS & CARAMELIZED ONION","BUFFALO HOUSE":"BUFFALO WILD","FUME":"FUMÈ (WHITE PIZZA)"};
 const HIDDEN_MENU_PRODUCT_NAMES=new Set();
+// Stable identities of approved menu items, verified against the Staging catalog on 2026-12-02.
+// A missing published row is not an informational menu entry. Do not expose inactive rows via RLS.
+const APPROVED_MENU_BACCO_CODES=Object.freeze({"CLASSIC FRY N DIP":9037,"CRUNCHY PETALS":9038,"SWEET POTATO STICKS":9039,"CRINKLE DIPPERS TRIO":9040,"AMERICAN CORN DOG":9041,"ONION RINGS":9042,"MOZZARELLA STICKS":9043,"CHICKPEA FALAFEL":9044,"PULLED PORK BITES":9045,"RED HOT JALAPENOS":9046,"PRAWN GYOZA":9047,"HOMELYWOOD LOADED NACHOS":9048,"CHICKEN NUGGETS":9050,"CHICKEN POPCORN":9053,"CRISPY CHICKEN WINGS":9051,"CHICKEN STRIPS":9052,"CLASSIC CHICKEN WINGS":9054,"CLASSIC HAM BRIE":2244,"PARMA HAM BUFFALO MOZZARELLA":2213,"SAUSAGE SCAMORZA":9056,"TUNA WRAP":9057,"CHICKPEA FALAFEL WRAP":9058,"GRILLED CHICKEN WRAP":9059,"CRISPY CHICKEN WRAP":9060,"ANGUS BEEF WRAP":9061,"MEXICAN CHILI BURRITO":9062,"MARINATED CHICKEN BURRITO":9063,"WHISKY BACON MAC AND CHEESE":9064,"GUINNESS BEEF LASAGNA":9065,"BUTTER SAGE":9066,"GARDEN VEGGIE RAGU":9070,"ALPINE GORGONZOLA CREAM":9069,"BIRRARBONARA":9067,"GUINNESS BOLOGNESE RAGU":9068,"CHEESE BURGER":2301,"CHEESE BACON":2317,"CHEESE DELUXE":2307,"NEW YORKER":2308,"THE BLUE":9071,"SMOKE HOUSE":2315,"EL PASO":9072,"PEPPER JACK":2314,"NEW MEXICO":9073,"GRABBY PATTY":2328,"JUICY LUCY MELTED CORE":9074,"SWISS FONDUE":9075,"ZUCCHINI BRIE VEGGIE BURGER":9076,"MEATBALLS BURGER":9077,"HOMELYWOOD DOUBLE SMASH":9078,"THE CARBONARO":9079,"DOUBLE BLT":2319,"DOUBLE TASTY":2302,"GODZILLA":2322,"CRISPY CHICKEN":9080,"TENDER CRISPY":9081,"ROYAL CHICKEN":9082,"MARGHERITA":2501,"PROSCIUTTO E FUNGHI":2502,"DIAVOLA":2503,"ROMANA":2504,"TONNO E CIPOLLE":2505,"CALZONE":2524,"AMERICANA":2514,"COPPA E BRIE":9084,"MAZZINI":2512,"VEGETARIANA":9085,"FUME":9086,"QUATTRO FORMAGGI":2506,"CAPRICCIOSA":2510,"BUFALINA":2550,"SICILIA":2533,"PREZIOSA":2523,"PIZZA CARBONARA":9087,"HIROSHIMA":9088,"MEATBALLS PIZZA":9089,"PIZZA WRAP":9090,"CALZONE LASAGNA":9091,"HOMELYWOOD GRILLED CHICKEN SALAD":9092,"HOMEMADE MEATBALLS IN RAGU":9093,"CRISPY VEAL COTOLETTA":9094,"TRADITIONAL ITALIAN ARROSTICINI":9095,"SLOW COOKED BBQ PORK RIBS":9096,"SLICED BLACK ANGUS STEAK":9097,"CHURRASCO CHICKEN":9098,"PICANHA":9099,"ASADO":9100,"MAXI CHURRASCO":9101});
+const knownMenuCodes=new WeakMap();
+let publicationLoaded=false;
 const WINGS_BACCO_SIZE_CODES=[2215,2216,2217];
 const WINGS_STYLE_CODES=new Set([3401,3402]);
 let menuModifiersReady=false,menuLoad=null,menuRefreshTimer=null,cartPriceRevision=0,cartPricesChanged=false,orderSubmitting=false;
@@ -749,6 +754,16 @@ const livePriceOptions=new WeakMap();
 let pricedWingsCodes=new Set();
 function normalizeProductName(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\([^)]*\)/g," ").replace(/\*/g," ").replace(/[^a-z0-9]+/gi," ").trim().toUpperCase()}
 function isHiddenMenuItem(item){return HIDDEN_MENU_PRODUCT_NAMES.has(normalizeProductName(item?.[1]||item?.[0]));}
+function expectedMenuCode(item){
+ return knownMenuCodes.get(item)??APPROVED_MENU_BACCO_CODES[normalizeProductName(item[1]||item[0])]??null;
+}
+function isPublishedMenuProduct(product,category){
+ return product?.available===true&&category?.active===true;
+}
+function isVisibleMenuItem(item){
+ if(isHiddenMenuItem(item)||item[11]===false)return false;
+ return !expectedMenuCode(item)||publicationLoaded&&item[11]===true;
+}
 function priceOptions(item){return livePriceOptions.get(item)||(Array.isArray(item[4])?item[4]:[["",Number(item[4])||0]])}
 function effectiveProductPrice(product){
  const value=product?.display_price??product?.price;
@@ -787,7 +802,7 @@ async function readMenuModifiers(){
   for(const result of results){if(result.error)throw result.error}
   const products=results[0].data||[],categories=results[1].data||[],variations=results[2].data||[],direct=results[3].data||[],byGroup=results[4].data||[];
   const categoryById=new Map(categories.map(c=>[c.id,c]));
-  if(!products.length||!variations.length)throw new Error("Catalogo prodotti o varianti non disponibile");
+  if(!variations.length)throw new Error("Varianti non disponibili");
   const productByName=new Map(products.map(p=>[normalizeProductName(p.name),p]));
   const productByCode=new Map(products.map(p=>[Number(p.bacco_code),p]));
   pricedWingsCodes=new Set(WINGS_BACCO_SIZE_CODES.filter(code=>effectiveProductPrice(productByCode.get(code))!==null));
@@ -799,13 +814,15 @@ async function readMenuModifiers(){
   M.forEach(category=>(category.i||[]).forEach(item=>{
    if(isHiddenMenuItem(item))return;
    const menuName=normalizeProductName(item[1]||item[0]),lookupName=MENU_PRODUCT_ALIASES[menuName]||item[1]||item[0];
-   const product=productByName.get(normalizeProductName(lookupName));
+   const expectedCode=expectedMenuCode(item);
+   const product=expectedCode!==null?productByCode.get(expectedCode):productByName.get(normalizeProductName(lookupName));
+   if(product)knownMenuCodes.set(item,Number(product.bacco_code));
    livePriceOptions.delete(item);
    item.orderModes=resolveOrderModes(product,categoryById.get(product?.category_id));
-   if(!product){item[8]=null;item[9]=[];item[11]=null;if(!category.nb)unmapped++;return;}
+   if(!product){item[8]=null;item[9]=[];item[11]=expectedCode!==null?false:null;if(expectedCode!==null)unavailable++;else if(!category.nb)unmapped++;return;}
    const productCode=Number(product.bacco_code),groupCode=Number(product.bacco_group_code),codes=new Set(directByProduct.get(productCode)||[]);
    if(productCode===9054)WINGS_BACCO_SIZE_CODES.forEach(sizeCode=>(directByProduct.get(sizeCode)||[]).forEach(code=>codes.add(Number(code))));
-   item[8]=productCode;item[11]=product.available!==false;
+   item[8]=productCode;item[11]=isPublishedMenuProduct(product,categoryById.get(product.category_id));
    mapped++;
    if(!item[11]){unavailable++;return;}
    let inherited=[];
@@ -832,10 +849,11 @@ async function readMenuModifiers(){
    }else if(basePrice!==null&&!Array.isArray(item[4]))livePriceOptions.set(item,[["",basePrice]]);
    if(mods.length)customizable++;
   }));
+  publicationLoaded=true;
   menuModifiersReady=true;
   if(status){status.hidden=false;status.dataset.state="ready";status.dataset.unmapped=String(!!unmapped);status.textContent=lang==="en"?(unmapped?"Menu synced. Some informational items are not linked to a Bacco item and cannot be ordered online.":"Menu and Bacco options synced."):(unmapped?"Menu sincronizzato. Alcune voci informative non sono collegate a un articolo Bacco e non possono essere ordinate online.":"Menu e opzioni Bacco sincronizzati.");status.classList.remove("error")}
   console.info("Homelywood staging menu mapping:",{mapped,customizable,unmapped,unavailable,products:products.length,variations:variations.length});
-  rMenu();syncCartPrices();rCart();if(activeCustomization)renderCustomizer();
+  rMenu();syncCartPrices();rCart();if(activeCustomization){const [a,b]=activeCustomization.split('.').map(Number);const item=M[a]?.i[b];if(!item||!isVisibleMenuItem(item))closeCustomizer();else renderCustomizer();}
   return true;
  }catch(error){
   menuModifiersReady=false;console.error("Homelywood menu modifiers:",error);
@@ -942,7 +960,7 @@ function rMenu(){
     let count=0;
     M.forEach((c,ci)=>{
       c.i.forEach((x,ji)=>{
-        if(x[11]===false||isHiddenMenuItem(x))return;
+        if(!isVisibleMenuItem(x))return;
         const hay=(x[0]+" "+x[1]+" "+x[2]+" "+x[3]+" "+x[7]).toLowerCase();
         if(hay.includes(q)){
           count++;
@@ -956,14 +974,14 @@ function rMenu(){
   const c=M[cat];
   let lastSub="",body="";
   c.i.forEach((x,j)=>{
-    if(x[11]===false||isHiddenMenuItem(x))return;
+    if(!isVisibleMenuItem(x))return;
     if(x[7] && x[7]!==lastSub){
       lastSub=x[7];
       const subgroupLabels={"Burger di Pollo":{it:"Burger di Pollo",en:"Chicken Burgers"},"I Tegami dello Chef":{it:"I Tegami dello Chef",en:"Chef\'s Skillet Burgers"},"Le Specialità":{it:"Le Specialità",en:"Our Specialties"},"Salse Extra (€ 0,50)":{it:"Salse Extra (€ 0,50)",en:"Extra Sauces (€0.50)"},"Salse Premium (€ 1,00)":{it:"Salse Premium (€ 1,00)",en:"Premium Sauces (€1.00)"},"Le Specialità al Forno del Pub":{it:"Le Specialità al Forno del Pub",en:"Pub Oven Specials"},"Pasta Fresca con i Sughi del Pub":{it:"Pasta Fresca con i Sughi del Pub",en:"Fresh Pasta with Pub Sauces"},"Angus Burger (175g / 350g)":{it:"Angus Burger (175g / 350g)",en:"Angus Burgers (175g / 350g)"}};body+=`<div class="subh">${esc(subgroupLabels[lastSub]?.[lang]||lastSub)}</div>`;
     }
     body+=renderItem(x,cat,j,!!c.nb);
   });
-  $("#mi").innerHTML=`<h2 class="ct">${esc(lang==="it"?c.t:c.en)}</h2><span class="sub">${esc(lang==="it"?c.s:(c.sen||c.s))}</span>${body}`;
+  $("#mi").innerHTML=`<h2 class="ct">${esc(lang==="it"?c.t:c.en)}</h2><span class="sub">${esc(lang==="it"?c.s:(c.sen||c.s))}</span>${body||`<p class="note">${!publicationLoaded?(lang==="en"?"Checking menu availability…":"Verifica disponibilità del menu…"):(lang==="en"?"No items currently available in this category.":"Nessun articolo attualmente disponibile in questa categoria.")}</p>`}`;
 }
 
 
