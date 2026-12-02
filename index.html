@@ -572,6 +572,35 @@ const sv=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))
 $$(".lg").forEach(i=>i.src=LOGO);
 
 const M=[];
+let menuRefreshTimer=null;
+function syncCartWithLatestMenu(){
+  const latestById=new Map(M.flatMap(category=>category.i.map(item=>[item.productId,item])));
+  Object.values(cart).forEach(item=>{
+    if(!item.productId)return;
+    const latest=latestById.get(item.productId);
+    if(!latest){item.published=false;item.availability={dine_in:false,takeaway:false,delivery:false};return;}
+    item.published=true;
+    item.availability={...latest.availability};
+    item.n=latest[0];
+    const extras=(item.selectedOptions||[]).reduce((sum,option)=>sum+(Number(option.price_delta)||0),0);
+    item.p=Math.max(0,(Number(latest[4])||0)+extras);
+    item.productCode=latest[8]||item.productCode;
+  });
+  if(Object.keys(cart).length)rCart();
+}
+function queueCustomerMenuRefresh(){
+  if(menuRefreshTimer)clearTimeout(menuRefreshTimer);
+  menuRefreshTimer=setTimeout(()=>loadMenuFromSupabase(),450);
+}
+function subscribeCustomerMenu(){
+  try{
+    supabaseClient.channel("homelywood-customer-menu")
+      .on("postgres_changes",{event:"*",schema:"public",table:"products"},queueCustomerMenuRefresh)
+      .on("postgres_changes",{event:"*",schema:"public",table:"categories"},queueCustomerMenuRefresh)
+      .subscribe();
+  }catch(error){console.warn("Menu realtime non disponibile:",error);}
+  setInterval(queueCustomerMenuRefresh,60000);
+}
 const CATEGORY_LABELS={
 9030:{it:'1. Patatine e Contorni',de:'1. Pommes & Beilagen',en:'1. Fries & Sides'},
 2200:{it:'2. Antipasti e Sfizi',de:'2. Vorspeisen & Snacks',en:'2. Starters & Finger Food'},
@@ -629,6 +658,7 @@ async function loadMenuFromSupabase(){
       const description=String(p.display_description||p.description||'').trim();
       const menuItem=[name,name,description,description,Number(p.display_price===null||p.display_price===undefined?p.price:p.display_price)||0,'',[], '',productCode,mods];
       menuItem.productId=p.id;
+      menuItem.published=true;
       menuItem.availability={
         dine_in:p.dine_in_override===null||p.dine_in_override===undefined?!!source.dine_in_allowed:!!p.dine_in_override,
         takeaway:p.takeaway_override===null||p.takeaway_override===undefined?!!source.takeaway_allowed:!!p.takeaway_override,
@@ -638,7 +668,7 @@ async function loadMenuFromSupabase(){
     });
     const visible=new Map([...grouped.entries()].filter(entry=>entry[1].i.length));
     M.splice(0,M.length,...CATEGORY_ORDER.map(code=>visible.get(code)).filter(Boolean));
-    M.forEach(c=>c.i.sort((a,b)=>a[8]-b[8]));cat=Math.min(cat,Math.max(0,M.length-1));rMenu();
+    M.forEach(c=>c.i.sort((a,b)=>a[8]-b[8]));cat=Math.min(cat,Math.max(0,M.length-1));rMenu();syncCartWithLatestMenu();
     const note=$('#v-menu .note');if(note)note.textContent='Menu e prezzi letti da Supabase, sincronizzati dal gestionale Bacco. Modificatori mostrati solo quando associati al prodotto o al gruppo e compatibili.';
   }catch(error){console.error('Homelywood menu Supabase:',error);if(host)host.innerHTML='<p class="note">Menu temporaneamente non disponibile. Riprova tra poco o contatta lo staff.</p>';}
 }
@@ -749,7 +779,7 @@ function selectedOrderMode(){
   const selected=$('#ordf input[name="tp"]:checked');
   return selected?.value==="Mangia qui"?"dine_in":selected?.value==="Consegna"?"delivery":selected?.value==="Asporto"?"takeaway":null;
 }
-function isAvailableForMode(item,mode){return !!mode&&item.availability?.[mode]===true;}
+function isAvailableForMode(item,mode){return !!mode&&item.published!==false&&item.availability?.[mode]===true;}
 function unavailableCartItems(mode){return Object.entries(cart).filter(([,item])=>!isAvailableForMode(item,mode));}
 function renderModeValidation(){
   const warning=$('#modeWarning'),submit=$('#ordf button[type="submit"]'),mode=selectedOrderMode();
@@ -881,7 +911,7 @@ $("#ordf").onsubmit=async e=>{
   }catch(err){
     console.error("Errore invio ordine:",err);
     $("#ordok").innerHTML='<p class="note">Non siamo riusciti a completare l’invio. Il tuo ordine potrebbe essere stato registrato solo in parte: contatta il locale al +39 342 997 890 prima di riprovare.</p>';
-  }finally{submit.disabled=false;submit.textContent=T[lang]?.cartSubmit||"INVIA ORDINE"}
+  }finally{renderModeValidation()}
 };
 
 $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
@@ -908,7 +938,7 @@ addEventListener("change",e=>{if(e.target.matches('#ordf input[name="tp"]'))rCar
 addEventListener("keydown",e=>{if(e.key=="Escape"){closeCustomizer();op(0)}});
 const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
-addEventListener("hashchange",route);route();rB();loadMenuFromSupabase();setInterval(tick,7000);setInterval(sec,1000);
+addEventListener("hashchange",route);route();rB();loadMenuFromSupabase();subscribeCustomerMenu();setInterval(tick,7000);setInterval(sec,1000);
 </script>
 
 <!-- Homelywood v14 live-menu preview -->
