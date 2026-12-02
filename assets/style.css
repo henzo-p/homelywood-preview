@@ -193,3 +193,20 @@ nav.bt a.on{color:var(--go)}
 
 .add:disabled{opacity:.38;cursor:not-allowed;transform:none}
 #menu-modifier-status.error{border-color:#8f4141;color:#ffc1c1}
+
+
+/* Homelywood · customer checkout availability by fulfillment mode */
+.mode-warning{margin:12px 0;padding:13px 14px;border:1px solid #9a6b1b;border-left:3px solid var(--go);border-radius:8px;background:#f2a90012;color:var(--tx);font-size:13px;line-height:1.45}
+.mode-warning[hidden]{display:none}
+.mode-warning strong{display:block;color:var(--go);font-size:14px}
+.mode-warning p{margin:6px 0 8px;color:var(--mt)}
+.mode-warning ul{list-style:none;padding:0;margin:8px 0}
+.mode-warning li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #3b3426}
+.mode-remove{border:1px solid #725b2c;border-radius:5px;background:#201b11;color:var(--go);padding:5px 9px;font:700 11px Barlow,sans-serif;cursor:pointer}
+.mode-warning-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mode-warning-actions .btn{font-size:14px}
+.order-mode{display:flex;flex-wrap:wrap;gap:8px}
+.order-mode label{flex:1;min-width:105px}
+.order-mode.mode-attention{outline:2px solid var(--go);outline-offset:5px;border-radius:8px}
+#ordf button[type="submit"]:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:440px){.order-mode label{min-width:100%;}}
