@@ -456,6 +456,7 @@ const applyLang = (lang) => {
   if (infoNote) infoNote.textContent = langData.infoNote;
   
   const cartButton=document.querySelector("#cartb");if(cartButton)cartButton.firstChild.textContent=lang==="en"?"CART · ":"CARRELLO · ";
+  const cartDialog=document.querySelector("#dr");if(cartDialog)cartDialog.setAttribute("aria-label",lang==="en"?"Shopping cart":"Carrello");
   const total=document.querySelector("#dr .row .nm");if(total)total.textContent=lang==="en"?"TOTAL":"TOTALE";
   const close=document.querySelector("#dc");if(close)close.setAttribute("aria-label",lang==="en"?"Close cart":"Chiudi il carrello");
   const cartTitle = document.querySelector('#dr h2');
@@ -567,6 +568,9 @@ document.addEventListener("DOMContentLoaded", () => {
         langBtn.setAttribute("aria-expanded", "false");
         // Aggiorna anche il menu dei piatti
         rMenu();
+        rCart();
+        if (typeof activeCustomization !== "undefined" && activeCustomization) renderCustomizer();
+        if (typeof rB === "function") rB();
       });
     });
     
