@@ -24,6 +24,8 @@ button.primary,.btn.primary,.primary,.button:not(.ghost){background:var(--hw-amb
 button:not(.primary):not(.tab),.btn:not(.primary),.actions a,.actions button,.button.ghost{border-color:var(--hw-line)!important}
 button:hover,.btn:hover,.actions a:hover,.actions button:hover{border-color:var(--hw-amber)!important}
 input,select,textarea,.field div{background:#151515!important;color:var(--hw-text)!important;border:1px solid var(--hw-line)!important;border-radius:7px!important;font-family:Barlow,system-ui,sans-serif!important}
+/* Preserve native compact controls: the generic input rule must not stretch checkboxes/radios. */
+input[type="checkbox"],input[type="radio"]{width:17px!important;height:17px!important;min-height:17px!important;padding:0!important;margin:0 2px 0 0!important;flex:0 0 17px!important;background:transparent!important;border:0!important;border-radius:3px!important;box-shadow:none!important;accent-color:var(--hw-amber)}
 input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--hw-amber)!important;box-shadow:0 0 0 2px #f2a90022}
 label,.field label{color:var(--hw-muted)!important;font-family:Barlow,system-ui,sans-serif!important}
 p,.intro,.lead,.muted,.mgr-intro,.mgr-stat span{color:var(--hw-muted)}
