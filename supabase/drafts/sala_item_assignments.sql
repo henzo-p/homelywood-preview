@@ -139,7 +139,7 @@ begin
          jsonb_build_object('table_number',trim(p_table_number),'total',v_total,'items_count',jsonb_array_length(p_items)));
   return v_order_id;
 end;
-$function$
+$function$;
 
 revoke all on function private.sala_send_assigned_order(uuid,bigint,jsonb,text) from public,anon,authenticated;
 grant execute on function private.sala_send_assigned_order(uuid,bigint,jsonb,text) to authenticated;
