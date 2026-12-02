@@ -220,8 +220,7 @@
   function normalizeCustomerOrder(order){
     return {
       source:"customer",id:order.id,code:order.order_code,
-      orderType:order.order_type,customerName:order.customer_name,
-      phone:order.phone,deliveryAddress:order.delivery_address,
+      orderType:order.order_type,
       notes:order.notes,requestedTime:order.requested_time,
       status:order.order_status,createdAt:order.created_at,
       items:[]
@@ -232,8 +231,6 @@
     return {
       source:"table",id:order.id,code:"ORDINE #"+order.order_number,
       orderType:"dine_in",tableNumber:order.table_number,
-      customerName:order.customer_name || "Cliente al tavolo",
-      phone:order.customer_phone,deliveryAddress:order.delivery_address,
       notes:order.notes,requestedTime:null,
       status:order.status,createdAt:order.created_at,
       items:[]
@@ -287,8 +284,7 @@
         :"";
       const requested=order.requestedTime?'<span>Richiesto: '+esc(order.requestedTime)+'</span>':"";
       const table=order.tableNumber?'<span>Tavolo: '+esc(order.tableNumber)+'</span>':"";
-      const contact=order.phone?'<span>Tel: '+esc(order.phone)+'</span>':"";
-      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(order.customerName)+' · '+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+contact+'</div>'+(order.deliveryAddress?'<div class="details"><span>Indirizzo: '+esc(order.deliveryAddress)+'</span></div>':"")+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
+      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+'</div>'+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
     }).join("");
     updateNewOrderAlert();
   }
@@ -300,10 +296,10 @@
     try{
       const [customerResult,tableResult]=await Promise.all([
         db.from("customer_orders")
-          .select("id,order_code,order_type,requested_time,customer_name,phone,delivery_address,notes,order_status,created_at")
+          .select("id,order_code,order_type,requested_time,notes,order_status,created_at")
           .order("created_at",{ascending:false}).limit(40),
         db.from("orders")
-          .select("id,order_number,order_type,table_number,customer_name,customer_phone,delivery_address,notes,status,created_at")
+          .select("id,order_number,order_type,table_number,notes,status,created_at")
           .eq("order_type","dine_in").order("created_at",{ascending:false}).limit(40)
       ]);
       if(customerResult.error)throw customerResult.error;
