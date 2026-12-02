@@ -84,10 +84,10 @@ footer{text-align:center;color:#7f8876;font-size:11px;padding:20px}
 </main>
 <footer>HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
 <script>
-const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
+const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabaseClient.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const POLICY_VERSION = "v1.0-draft";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 const forms = ["loginForm","signupForm","resetForm","newPasswordForm"];
 function message(text,error=false){$("message").textContent=text;$("message").classList.toggle("error",error);$("message").style.display="block"}
@@ -95,7 +95,7 @@ function clearMessage(){$("message").style.display="none"}
 function showForm(which){forms.forEach(id=>$(id).classList.toggle("hidden",id!==which));$("loginTab").classList.toggle("active",which==="loginForm");$("signupTab").classList.toggle("active",which==="signupForm");clearMessage()}
 function busy(form,on,text){const b=form.querySelector('button[type="submit"]');if(!b)return;b.disabled=on;if(on){b.dataset.label=b.textContent;b.textContent=text}else{b.textContent=b.dataset.label||b.textContent}}
 async function renderAccount(user){
-  const {data:profile,error:profileError}=await supabase.from("profiles")
+  const {data:profile,error:profileError}=await supabaseClient.from("profiles")
     .select("role,active,is_manager,is_admin")
     .eq("id",user.id).maybeSingle();
   if(profileError)throw profileError;
@@ -122,13 +122,13 @@ async function renderAccount(user){
   $("authPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");
   $("welcome").textContent="Ciao, "+(user.user_metadata?.first_name||"bentornato")+"!";
   $("accountEmail").textContent=user.email||"";
-  const {data,error}=await supabase.from("homelywood_ids").select("public_code,status").eq("user_id",user.id).maybeSingle();
+  const {data,error}=await supabaseClient.from("homelywood_ids").select("public_code,status").eq("user_id",user.id).maybeSingle();
   if(error){$("publicCode").textContent="ID non disponibile";console.error(error);return}
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
 }
 async function checkSession(){
   if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
-  const {data:{session}}=await supabase.auth.getSession();
+  const {data:{session}}=await supabaseClient.auth.getSession();
   if(session?.user){await renderAccount(session.user);return}
   showForm("loginForm");
 }
@@ -138,7 +138,7 @@ $("forgotBtn").onclick=()=>showForm("resetForm");
 $("backLogin").onclick=()=>showForm("loginForm");
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"ACCESSO…");
-  try{const {data,error}=await supabase.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await renderAccount(data.user)}
+  try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await renderAccount(data.user)}
   catch(err){message("Accesso non riuscito. Verifica email e password e riprova.",true);console.error(err)}
   finally{busy(f,false)}
 };
@@ -148,7 +148,7 @@ $("signupForm").onsubmit=async e=>{
   busy(f,true,"CREAZIONE ACCOUNT…");
   try{
     const first=$("firstName").value.trim(),last=$("lastName").value.trim();
-    const {data,error}=await supabase.auth.signUp({
+    const {data,error}=await supabaseClient.auth.signUp({
       email:$("signupEmail").value.trim(),
       password:$("signupPassword").value,
       options:{emailRedirectTo:location.origin+location.pathname+"?mode=login&verified=1",data:{
@@ -166,19 +166,19 @@ $("signupForm").onsubmit=async e=>{
 };
 $("resetForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"INVIO…");
-  try{const {error}=await supabase.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:location.origin+location.pathname+"?mode=reset"});if(error)throw error;message("Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password.")}
+  try{const {error}=await supabaseClient.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:location.origin+location.pathname+"?mode=reset"});if(error)throw error;message("Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password.")}
   catch(err){message("Non è stato possibile inviare il link. Riprova più tardi.",true);console.error(err)}
   finally{busy(f,false)}
 };
 $("newPasswordForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"SALVATAGGIO…");
-  try{const {error}=await supabase.auth.updateUser({password:$("newPassword").value});if(error)throw error;message("Password aggiornata. Ora puoi accedere.");history.replaceState(null,"",location.pathname);showForm("loginForm")}
+  try{const {error}=await supabaseClient.auth.updateUser({password:$("newPassword").value});if(error)throw error;message("Password aggiornata. Ora puoi accedere.");history.replaceState(null,"",location.pathname);showForm("loginForm")}
   catch(err){message("Non è stato possibile aggiornare la password. Richiedi un nuovo link di recupero.",true);console.error(err)}
   finally{busy(f,false)}
 };
-$("logoutBtn").onclick=async()=>{await supabase.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-$("staffLogoutBtn").onclick=async()=>{await supabase.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-supabase.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
+$("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
+$("staffLogoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
+supabaseClient.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
 checkSession();
 </script>
 </body></html>
