@@ -840,9 +840,10 @@ function addCustomizedToCart(){
  const codes=selected.map(v=>Number(v.code)).sort((x,y)=>x-y),key=a+"."+b+"."+activeVariantIndex+"."+codes.join("-");
  const labels=selected.map(v=>v.display_label||v.label);
  const selectedOptions=selected.map(v=>({bacco_code:Number(v.code),label:v.label,display_label:v.display_label||v.label,price_delta:Number(v.price)||0}));
- const price=customizationPrice(),quantity=activeEditCartKey&&cart[activeEditCartKey]?cart[activeEditCartKey].q:customizerQty;
+ const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
- cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:quantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
+ const mergedQuantity=quantity+(cart[key]?.q||0);
+ cart[key]={n:item[0],options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
  rCart();closeCustomizer();
 }
 function rCart(){
@@ -929,39 +930,54 @@ $("#resf").onsubmit=async e=>{
       '<br>Controlla la connessione e riprova, oppure chiamaci al +39 342 997 890.</div>';
   }finally{submit.disabled=false;submit.textContent=T[lang]?.prenotaLabels?.submit||"RICHIEDI PRENOTAZIONE"}
 };
-$("#ordf").onsubmit=async e=>{
-  e.preventDefault();
-  const form=e.target, f=Object.fromEntries(new FormData(form)), entries=Object.entries(cart);
-  if(!entries.length)return;
-  const total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0);
-  const c=code("HW-O"), orderId=crypto.randomUUID();
-  const submit=form.querySelector('button[type="submit"]');
-  submit.disabled=true;submit.textContent="INVIO IN CORSO…";
-  try{
-    const orderType=f.tp==="Consegna"?"delivery":"takeaway";
-    const {error:orderError}=await supabaseClient.from("customer_orders").insert({
-      id:orderId,order_code:c,order_type:orderType,requested_time:f.h,
-      customer_name:f.n.trim(),phone:f.t.trim(),
-      delivery_address:orderType==="delivery"?f.a.trim():null,
-      notes:f.o||null,payment_method:"Pagamento al ritiro o alla consegna",
-      payment_status:"unpaid",order_status:"pending",total:Number(total.toFixed(2))
-    });
-    if(orderError)throw orderError;
-    const items=entries.map(([,item])=>({
-      order_id:orderId,product_name:item.n,variant_label:item.variantLabel||null,
-      bacco_product_code:item.productCode||null,selected_options:Array.isArray(item.selectedOptions)?item.selectedOptions:[],
-      quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:Number((item.p*item.q).toFixed(2))
-    }));
-    const {error:itemError}=await supabaseClient.from("customer_order_items").insert(items);
-    if(itemError)throw itemError;
-    $("#ordok").innerHTML='<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+c+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>';
-    cart={};rCart();form.reset();
-  }catch(err){
-    console.error("Errore invio ordine:",err);
-    $("#ordok").innerHTML='<p class="note">Non siamo riusciti a completare l’invio. Il tuo ordine potrebbe essere stato registrato solo in parte: contatta il locale al +39 342 997 890 prima di riprovare.</p>';
-  }finally{submit.disabled=false;submit.textContent=T[lang]?.cartSubmit||"INVIA ORDINE"}
-};
 
+let pendingOrderDraft=null;
+$("#ordf").onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.target,f=Object.fromEntries(new FormData(form)),entries=Object.entries(cart);
+ if(!entries.length)return;
+ const total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0);
+ const orderType=f.tp==="Consegna"?"delivery":"takeaway";
+ const items=entries.map(([,item])=>({
+  product_name:item.n,variant_label:item.variantLabel||null,
+  bacco_product_code:item.productCode||null,
+  selected_options:Array.isArray(item.selectedOptions)?item.selectedOptions:[],
+  quantity:item.q,unit_price:Number(item.p.toFixed(2)),
+  line_total:Number((item.p*item.q).toFixed(2))
+ }));
+ const fingerprint=JSON.stringify({
+  orderType,requestedTime:f.h,customerName:f.n.trim(),phone:f.t.trim(),
+  deliveryAddress:orderType==="delivery"?f.a.trim():null,notes:f.o||null,items
+ });
+ if(!pendingOrderDraft||pendingOrderDraft.fingerprint!==fingerprint){
+  pendingOrderDraft={fingerprint,id:crypto.randomUUID(),orderCode:code("HW-O")};
+ }
+ const {id:orderId,orderCode:orderCode}=pendingOrderDraft;
+ const submit=form.querySelector('button[type="submit"]');
+ submit.disabled=true;submit.textContent="INVIO IN CORSO…";
+ try{
+  const {data:createdOrderId,error:orderError}=await supabaseClient.rpc("submit_customer_order",{
+   p_order:{
+    id:orderId,idempotency_key:orderId,order_code:orderCode,order_type:orderType,
+    requested_time:f.h,customer_name:f.n.trim(),phone:f.t.trim(),
+    delivery_address:orderType==="delivery"?f.a.trim():null,
+    notes:f.o||null,payment_method:"Pagamento al ritiro o alla consegna",
+    total:Number(total.toFixed(2))
+   },
+   p_items:items
+  });
+  if(orderError)throw orderError;
+  if(!createdOrderId)throw new Error("Il server non ha restituito l'identificativo dell'ordine.");
+  pendingOrderDraft=null;
+  $("#ordok").innerHTML='<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>';
+  cart={};rCart();form.reset();
+ }catch(err){
+  console.error("Errore invio ordine:",err);
+  $("#ordok").innerHTML='<p class="note">Non siamo riusciti a completare l’invio. Nessuna comanda parziale viene creata: puoi riprovare; il sistema protegge dai duplicati dello stesso invio.</p>';
+ }finally{
+  submit.disabled=false;submit.textContent=T[lang]?.cartSubmit||"INVIA ORDINE";
+ }
+};
 
 $("#msearch").addEventListener("input",e=>{qStr=e.target.value;rMenu()});
 addEventListener("click",e=>{
