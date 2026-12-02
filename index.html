@@ -444,6 +444,8 @@ const applyLang = (lang) => {
   
   const infoOrariTitle = document.querySelector('#v-info h2');
   if (infoOrariTitle) infoOrariTitle.textContent = langData.infoOrariTitle;
+  const dayNames=lang==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]:D;
+  const hours=document.querySelectorAll("#hrs .row span");[1,2,3,4,5,6,0].forEach((day,index)=>{if(hours[index])hours[index].textContent=dayNames[day]});
   
   const infoNote = document.querySelector('#v-info .note');
   if (infoNote) infoNote.textContent = langData.infoNote;
