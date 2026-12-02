@@ -100,7 +100,7 @@ let sb=null, customers=[], staff=[];
 function auditDeviceInfo(){
  const ua=navigator.userAgent||"";
  return {device:/iPhone|iPad|iPod|Android/.test(ua)?"Mobile":/Macintosh|Windows|Linux/.test(ua)?"Desktop":"Dispositivo",
- browser:/Edg\\//.test(ua)?"Edge":/Chrome\\//.test(ua)?"Chrome":/Firefox\\//.test(ua)?"Firefox":/Safari\\//.test(ua)?"Safari":"Browser",
+ browser:/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Browser",
  os:/iPhone|iPad|iPod/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS/.test(ua)?"macOS":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"Non rilevato",
  user_agent:ua.slice(0,350)};
 }
