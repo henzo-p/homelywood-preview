@@ -746,6 +746,7 @@ function priceOptions(item){return Array.isArray(item[4])?item[4]:[["",Number(it
 function variationLabel(v){return String(v.short_description||v.description1||v.description2||"").trim()}
 const VARIATION_EN_LABELS={3401:"Buffalo style",3402:"Mexican style",3405:"+ BBQ sauce",3406:"+ Homelywood sauce",3407:"+ Pesto sauce",3408:"+ Cheese sauce",3501:"Wheat bun",3502:"+ Extra jalapeños",3503:"+ Extra cheese",3504:"+ Extra bacon",3505:"+ Fried egg",3506:"+ BBQ sauce",3507:"+ Pesto sauce",3508:"+ Homelywood sauce",3509:"+ Pickles",3510:"Grilled chicken",3511:"Crispy chicken",3512:"+ Onion ring",3513:"+ Fried onions",3514:"+ Onion",3515:"+ Mushroom sauce",3516:"Very hot",3517:"+ Mozzarella",3518:"+ Scamorza",3519:"+ Pepper sauce",3520:"Sausage burger",3521:"Double burger",3524:"Vegetarian burger",3525:"+ Fried peppers",3527:"+ Aubergine",3528:"+ Courgette",3529:"+ Gorgonzola",3530:"+ Potato rösti",3531:"+ Spicy salami",3532:"+ Rocket",3533:"+ Parmesan",3534:"+ Swiss cheese",3535:"+ Ham",3536:"+ Grilled chicken",3537:"+ Fried chicken",3538:"No bun",3539:"No side dish",3540:"No garnish",3541:"- Ketchup",3542:"- Mustard",3543:"- Pickles",3544:"- Onion",3545:"- Cheese",3546:"- BBQ sauce",3547:"- Onion rings",3554:"- Chilli",3555:"+ Chilli",3557:"- Mozzarella",3559:"- Lettuce",3560:"- Tomatoes",3561:"- Cucumber",3562:"- Bacon",3563:"- Fried egg",3566:"- Scamorza",3572:"- Oregano",3573:"+ Chilli beef",3574:"Not very hot",3580:"- Rocket",3584:"With fries",3585:"With potato wedges",3586:"With salad",3587:"With onion rings",3588:"Takeaway",3589:"+ Brie",3590:"+ Buffalo mozzarella",3591:"- Brie",3592:"- Buffalo mozzarella",3594:"+ Extra cheese sauce",3595:"With rösti",3596:"- Cured ham",3597:"- Lardo",3599:"- Brie",3601:"+ Cooked ham",3602:"+ Mushrooms",3603:"+ Spicy salami",3604:"+ Anchovies",3605:"+ Capers",3606:"+ Tuna",3607:"- Anchovies",3608:"- Capers",3609:"- Cooked ham",3610:"- Mushrooms",3611:"- Spicy salami",3612:"- Chilli",3613:"- Tuna",3614:"+ Onion",3615:"- Onion",3616:"+ Pineapple",3617:"+ Sausage",3618:"- Pineapple",3619:"- Sausage",3620:"+ Peppers",3621:"- Peppers",3622:"+ Gorgonzola",3623:"- Gorgonzola",3624:"+ Scamorza",3625:"- Scamorza",3626:"+ Fontina",3627:"- Fontina",3628:"+ Cheddar",3629:"- Cheddar",3630:"+ Olives",3631:"- Olives",3632:"Double mozzarella",3633:"No tomato sauce",3634:"No cheese",3635:"Cut into wedges",3636:"Well done",3637:"Double dough",3638:"Takeaway",3639:"+ Frankfurter",3640:"- Frankfurter",3641:"+ Smoked ham",3642:"- Smoked ham",3643:"With garlic",3644:"With chilli",3645:"Very hot",3646:"+ Rocket",3647:"- Rocket",3648:"+ Fries",3649:"- Fries",3650:"+ Porcini mushrooms",3651:"- Porcini mushrooms",3652:"+ Parma ham",3653:"- Parma ham",3654:"+ Parmesan",3655:"- Parmesan",3656:"+ Tomatoes",3657:"Extra tomato sauce",3658:"+ Bacon",3659:"- Bacon",3660:"Mild",3661:"+ BBQ sauce",3662:"- BBQ sauce",3663:"+ Pesto sauce",3664:"- Pesto sauce",3665:"+ Homelywood sauce",3666:"- Homelywood sauce",3667:"+ Chicken",3668:"- Chicken",3669:"- Cream",3670:"- Prawns",3671:"+ Sweetcorn",3672:"- Sweetcorn",3673:"+ Potato rösti",3674:"- Potato rösti",3676:"- Beans",3677:"+ Bresaola",3678:"- Bresaola",3679:"+ Aubergine",3680:"- Aubergine",3681:"+ Courgette",3682:"- Courgette",3683:"+ Fried chicken",3684:"+ Jalapeños",3685:"- Jalapeños",3686:"- Garlic",3687:"Small portion",3688:"Less tomato sauce",3689:"Less mozzarella",3690:"Italian style",3691:"American style",3901:"Rare",3903:"Medium rare",3904:"Medium",3905:"Well done",3906:"2 plates",3907:"3 plates",3908:"4 plates",3909:"Chicken",3910:"Beef",9015:"- Courgette",9016:"- Caramelised onion",9017:"- Coppa",9018:"- Honey mustard",9021:"- Chicken fillet",9023:"- Cooked ham"};
 function variationDisplayLabel(v,language){return language==="en"?(VARIATION_EN_LABELS[Number(v.code)]||v.label):v.label}
+function variantDisplayLabel(label,language){const value=String(label||"");return language==="en"?value.replace(/(\d+)\s*pz\b/gi,"$1 pcs"):value}
 function visibleCustomOptions(item){const mods=item[9]||[];return priceOptions(item).length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))?mods.filter(v=>Number(v.code)!==3521):mods}
 async function loadMenuModifiers(){
  const status=$("#menu-modifier-status");
@@ -793,12 +794,12 @@ async function loadMenuModifiers(){
    if(mods.length)customizable++;
   }));
   menuModifiersReady=true;
-  if(status){status.hidden=false;status.textContent=unmapped?"Menu sincronizzato. Alcune voci informative non sono collegate a un articolo Bacco e non possono essere ordinate online.":"Menu e opzioni Bacco sincronizzati.";status.classList.remove("error")}
+  if(status){status.hidden=false;status.textContent=lang==="en"?(unmapped?"Menu synced. Some informational items are not linked to a Bacco item and cannot be ordered online.":"Menu and Bacco options synced."):(unmapped?"Menu sincronizzato. Alcune voci informative non sono collegate a un articolo Bacco e non possono essere ordinate online.":"Menu e opzioni Bacco sincronizzati.");status.classList.remove("error")}
   console.info("Homelywood staging menu mapping:",{mapped,customizable,unmapped,unavailable,products:products.length,variations:variations.length});
   rMenu();
  }catch(error){
   menuModifiersReady=false;console.error("Homelywood menu modifiers:",error);
-  if(status){status.hidden=false;status.textContent="Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";status.classList.add("error")}
+  if(status){status.hidden=false;status.textContent=lang==="en"?"Options could not be loaded. You can still browse the menu, but online ordering is temporarily unavailable. Please try again later or contact our staff.":"Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";status.classList.add("error")}
   rMenu();
  }
 }
@@ -819,7 +820,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
   const hasBaccoProduct=Number(x[8])>0&&x[11]!==false;
   const disabled=menuModifiersReady&&hasBaccoProduct?"":"disabled";
   const label=hasBaccoProduct?(mods.length?(lang==="en"?"Customise and add ":"Personalizza e aggiungi "):(lang==="en"?"Add ":"Aggiungi ")):(lang==="en"?"Not available online: ":"Non disponibile online: ");
-  return '<div class="vr"><span>'+(v[0]?esc(v[0])+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(lang==="en"?x[1]:x[0])+(lang==="en"?" to cart":" al carrello")+'">+</button></div>';
+  return '<div class="vr"><span>'+(v[0]?esc(variantDisplayLabel(v[0],lang))+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(lang==="en"?x[1]:x[0])+(lang==="en"?" to cart":" al carrello")+'">+</button></div>';
  }).join("")+'</div></div>';
 }
 function rMenu(){
@@ -838,7 +839,7 @@ function rMenu(){
         }
       });
     });
-    $("#mi").innerHTML=count?html:`<p class="note">Nessun piatto trovato per "${esc(qStr.trim())}".</p>`;
+    $("#mi").innerHTML=count?html:`<p class="note">${lang==="en"?"No dishes found for":"Nessun piatto trovato per"} "${esc(qStr.trim())}".</p>`;
     return;
   }
   const c=M[cat];
@@ -887,7 +888,7 @@ function renderCustomizer(){
   $$("[data-customizer-qty='1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Increase quantity":"Aumenta quantità"));
  $("#customizer-base-price").textContent=eu(Number(variant[1])||0);$("#customizer-qty").textContent=customizerQty;
  const variantHost=$("#customizer-variants");
- if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
+ if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(variantDisplayLabel(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)),lang))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
  else{variantHost.hidden=true;variantHost.innerHTML=""}
  $("#customizer-options").innerHTML=(mods.length?'<h3>'+(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes")+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'"><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
@@ -926,7 +927,7 @@ function rCart(){
  $("#cq").textContent=quantity;$("#cartb").hidden=!quantity;
  $("#cl").innerHTML=entries.length?entries.map(([key,item])=>{
   const displayName=lang==="en"?(item.nameEn||item.n):(item.nameIt||item.n);
-  const variant=item.variantLabel?'<div class="cr-options">'+esc(item.variantLabel)+'</div>':"";
+  const variant=item.variantLabel?'<div class="cr-options">'+esc(variantDisplayLabel(item.variantLabel,lang))+'</div>':"";
    const optionLabels=item.selectedOptions?.length?item.selectedOptions.map(v=>lang==="en"?variationDisplayLabel({code:v.bacco_code,label:v.label},lang):(v.display_label||v.label)):(item.options||[]);
    const options=optionLabels.length?'<div class="cr-options">'+optionLabels.map(esc).join(" · ")+"</div>":"";
   const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(displayName)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
