@@ -844,7 +844,7 @@ function rMenu(){
     if(x[11]===false||isHiddenMenuItem(x))return;
     if(x[7] && x[7]!==lastSub){
       lastSub=x[7];
-      body+=`<div class="subh">${esc(lastSub)}</div>`;
+      body+=`<div class="subh">${esc(lastSub==="Burger di Pollo"?(lang==="en"?"Chicken Burgers":"Burger di Pollo"):lastSub)}</div>`;
     }
     body+=renderItem(x,cat,j,!!c.nb);
   });
