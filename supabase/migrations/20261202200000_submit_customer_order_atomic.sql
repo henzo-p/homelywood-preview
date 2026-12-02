@@ -128,3 +128,5 @@ revoke all on function public.submit_customer_order(jsonb, jsonb) from public;
 grant execute on function public.submit_customer_order(jsonb, jsonb) to anon, authenticated, service_role;
 comment on function public.submit_customer_order(jsonb, jsonb) is
   'Atomically creates a customer order and its line items; validates totals and uses an idempotency key.';
+
+notify pgrst, 'reload schema';
