@@ -281,10 +281,10 @@
       const nextAction=order.source==="customer"
         ?({pending:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.status])
         :({received:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.status]);
-      const statusAction=nextAction
+      const statusAction=nextAction && currentPermissions.update_order_status
         ?'<div class="status-actions"><button class="status-btn" type="button" data-order-status="'+esc(nextAction.value)+'" data-order-source="'+esc(order.source)+'" data-order-id="'+esc(order.id)+'">'+esc(nextAction.label)+'</button></div>'
         :(order.status==="ready"?'<div class="status-note">Ordine pronto · in attesa di ritiro, servizio o consegna</div>':"");
-      const ackAction=isNew
+      const ackAction=isNew && currentPermissions.acknowledge_orders
         ?'<div class="order-actions"><button class="ack-btn" type="button" data-ack-order-id="'+esc(key)+'">PRESA VISIONE</button></div>'
         :"";
       const requested=order.requestedTime?'<span>Richiesto: '+esc(order.requestedTime)+'</span>':"";
