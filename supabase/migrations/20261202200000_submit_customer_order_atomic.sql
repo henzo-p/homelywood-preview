@@ -1,7 +1,7 @@
 create or replace function public.submit_customer_order(p_order jsonb, p_items jsonb)
 returns uuid
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $function$
 declare
