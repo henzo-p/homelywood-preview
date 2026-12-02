@@ -849,6 +849,15 @@ function renderCustomizer(){
  const options=priceOptions(item),variant=options[activeVariantIndex]||options[0],mods=visibleCustomOptions(item);
  $("#customizer-title").textContent=lang==="it"?item[0]:item[1];
  $("#customizer-description").textContent=lang==="it"?item[2]:item[3];
+  $("#customizer .customizer-kicker").textContent=lang==="en"?"HOMELYWOOD · CUSTOMISE":"HOMELYWOOD · PERSONALIZZA";
+  $("#customizer .customizer-base span").textContent=lang==="en"?"Base price":"Prezzo base";
+  $("#customizer .customizer-scroll > h3").textContent=lang==="en"?"Ingredients, extras & changes":"Ingredienti, aggiunte e modifiche";
+  $("#customizer .customizer-help").textContent=lang==="en"?"Choose the available options for this item. Extra charges and removals update the price in real time.":"Seleziona le opzioni disponibili per questo prodotto. I supplementi e le rimozioni aggiornano il prezzo in tempo reale.";
+  $("#customizer .customizer-quantity > span").textContent=lang==="en"?"Quantity":"Quantità";
+  $("#customizer .customizer-total > span").textContent=lang==="en"?"Total":"Totale";
+  $("[data-customizer-close]").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Close":"Chiudi"));
+  $("[data-customizer-qty='-1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Decrease quantity":"Diminuisci quantità"));
+  $("[data-customizer-qty='1']").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Increase quantity":"Aumenta quantità"));
  $("#customizer-base-price").textContent=eu(Number(variant[1])||0);$("#customizer-qty").textContent=customizerQty;
  const variantHost=$("#customizer-variants");
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(v[0]||("Opzione "+(index+1)))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
@@ -878,7 +887,7 @@ function addCustomizedToCart(){
  const price=customizationPrice(),quantity=customizerQty;
  if(activeEditCartKey&&cart[activeEditCartKey])delete cart[activeEditCartKey];
  const mergedQuantity=quantity+(cart[key]?.q||0);
- cart[key]={n:lang==="it"?item[0]:item[1],options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
+ cart[key]={n:lang==="it"?item[0]:item[1],baccoName:String(item[10]?.name||item[0]),options:labels,selectedOptions,p:price,q:mergedQuantity,productCode:item[8]||null,variationCodes:codes,sourceKey:a+"."+b,variantIndex:activeVariantIndex,variantLabel:isDoubleSize?"":String(variant[0]||"").trim(),customizable:true};
  rCart();closeCustomizer();
 }
 function rCart(){
@@ -889,7 +898,7 @@ function rCart(){
   const options=item.options?.length?'<div class="cr-options">'+item.options.map(esc).join(" · ")+'</div>':"";
   const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="Modifica aggiunte di '+esc(item.n)+'">Modifica aggiunte</button>':"";
   return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(item.n)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="Togli uno">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="Aggiungi uno">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
- }).join(""):"<p>Il carrello è vuoto: aggiungi qualcosa dal menù.</p>";
+ }).join(""):"<p>"+(lang==="en"?"Your cart is empty. Add something from the menu.":"Il carrello è vuoto: aggiungi qualcosa dal menù.")+"</p>";
  $("#tot").textContent=eu(total);$("#ordf").hidden=!entries.length;
 }
 const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
@@ -941,7 +950,7 @@ $("#resf").onsubmit=async e=>{
       language:lang||"it"
     });
     if(error) throw error;
-    $("#resok").innerHTML='<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
+    $("#resok").innerHTML=lang==="en" ? '<div class="ok"><h2>RESERVATION REQUEST SENT</h2><p>'+esc(f.n)+' · '+f.p+' '+(Number(f.p)===1?"guest":"guests")+' · '+esc(f.d)+' at '+esc(f.h)+'. Your reservation is awaiting staff confirmation. We will contact you at '+esc(f.t)+'.</p></div>' : '<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
     form.reset();
   }catch(err){
     console.error("Errore invio prenotazione:", {
@@ -974,7 +983,7 @@ $("#ordf").onsubmit=async e=>{
  const total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0);
  const orderType=f.tp==="Consegna"?"delivery":"takeaway";
  const items=entries.map(([,item])=>({
-  product_name:item.n,variant_label:item.variantLabel||null,
+  product_name:item.baccoName||item.n,variant_label:item.variantLabel||null,
   bacco_product_code:item.productCode||null,
   selected_options:Array.isArray(item.selectedOptions)?item.selectedOptions:[],
   quantity:item.q,unit_price:Number(item.p.toFixed(2)),
@@ -1004,11 +1013,11 @@ $("#ordf").onsubmit=async e=>{
   if(orderError)throw orderError;
   if(!createdOrderId)throw new Error("Il server non ha restituito l'identificativo dell'ordine.");
   pendingOrderDraft=null;
-  $("#ordok").innerHTML=lang==="it"?'<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>':'<div class="ok"><h2>ORDER REQUEST SENT</h2><p>Order <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Payment on collection or delivery. Your order is awaiting staff acceptance.</p></div>';
+  $("#ordok").innerHTML=lang==="it"?'<div class="ok"><h2>RICHIESTA ORDINE INVIATA</h2><p>Ordine <b>'+esc(orderCode)+'</b> · '+esc(f.tp)+' · '+esc(f.h)+' · '+eu(total)+'. Pagamento al ritiro o alla consegna. L’ordine è in attesa di accettazione dello staff.</p></div>':'<div class="ok"><h2>ORDER REQUEST SENT</h2><p>Order <b>'+esc(orderCode)+'</b> · '+(orderType==="delivery"?"Delivery":"Takeaway")+' · '+esc(f.h)+' · '+eu(total)+'. Payment on collection or delivery. Your order is awaiting staff acceptance.</p></div>';
   cart={};rCart();form.reset();
  }catch(err){
   console.error("Errore invio ordine:",err);
-  $("#ordok").innerHTML='<p class="note">Non siamo riusciti a completare l’invio. Nessuna comanda parziale viene creata: puoi riprovare; il sistema protegge dai duplicati dello stesso invio.</p>';
+  $("#ordok").innerHTML='<p class="note">'+(lang==="en"?"We couldn’t submit your order. No partial order has been created. You can try again; the system protects against duplicate submissions.":"Non siamo riusciti a completare l’invio. Nessuna comanda parziale viene creata: puoi riprovare; il sistema protegge dai duplicati dello stesso invio.")+'</p>';
  }finally{
   submit.disabled=false;submit.textContent=T[lang]?.cartSubmit||"INVIA ORDINE";
  }
