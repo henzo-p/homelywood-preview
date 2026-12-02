@@ -39,6 +39,14 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 .mgr-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .mgr-logout{background:none;border:1px solid var(--ln);border-radius:7px;color:var(--go);padding:8px 12px;cursor:pointer}
 .mgr-toggle{accent-color:var(--go);width:18px;height:18px;vertical-align:middle}
+.mgr-area-grid{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:7px;min-width:330px}
+.mgr-area-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:6px;padding:6px 8px;color:var(--mt);font-size:10px;white-space:nowrap}
+.mgr-detail-btn{background:transparent;border:1px solid var(--ln);color:var(--go);border-radius:6px;padding:7px 9px;cursor:pointer;font-size:11px}
+.mgr-modal{position:fixed;inset:0;background:#000b;z-index:1000;display:grid;place-items:center;padding:16px}
+.mgr-modal-card{width:min(850px,100%);max-height:88vh;overflow:auto;background:#171917;border:1px solid var(--ln);border-radius:12px;padding:20px}
+.mgr-log{display:grid;grid-template-columns:160px 1fr 170px;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:12px}
+.mgr-log small{display:block;color:var(--mt);margin-top:4px}
+@media(max-width:600px){.mgr-area-grid{grid-template-columns:repeat(2,minmax(100px,1fr));min-width:220px}.mgr-log{grid-template-columns:1fr;gap:3px}}
 @media(max-width:800px){.mgr-stats{grid-template-columns:repeat(2,1fr)}.mgr-grid{grid-template-columns:1fr}}
 @media(max-width:440px){.mgr-main{width:calc(100% - 24px);margin-top:22px}.mgr-stats{gap:8px}.mgr-stat{padding:13px}.mgr-card{padding:14px}}
 </style></head>
@@ -73,9 +81,15 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 <section id="staffSection" class="mgr-card mgr-hidden">
 <h2>GESTIONE RUOLI STAFF</h2>
 <p class="mgr-intro">Solo Admin può assegnare o revocare il permesso Manager. Il ruolo operativo della persona non viene modificato.</p>
-<div class="mgr-table-wrap"><table class="mgr-table"><thead><tr><th>MEMBRO STAFF</th><th>RUOLO OPERATIVO</th><th>ACCOUNT</th><th>MANAGER</th></tr></thead><tbody id="staffBody"></tbody></table></div>
-<p class="mgr-footnote">Ogni assegnazione o revoca viene registrata nell’audit log. Gli Admin non possono essere modificati da questa schermata.</p>
+<div class="mgr-table-wrap"><table class="mgr-table"><thead><tr><th>MEMBRO STAFF</th><th>RUOLO OPERATIVO</th><th>ACCOUNT</th><th>MANAGER</th><th>AREE AUTORIZZATE</th><th>ATTIVITÀ</th></tr></thead><tbody id="staffBody"></tbody></table></div>
+<p class="mgr-footnote">I privilegi delle aree sono indipendenti dal ruolo operativo. Ogni modifica viene registrata nello storico.</p>
 </section>
+<div id="staffDetailModal" class="mgr-modal mgr-hidden" role="dialog" aria-modal="true" aria-labelledby="staffDetailTitle">
+ <section class="mgr-modal-card">
+  <div class="mgr-topline"><div><div class="mgr-kicker">AUDIT &amp; PERMISSIONS</div><h2 id="staffDetailTitle">DETTAGLIO OPERATORE</h2></div><button id="closeStaffDetail" class="mgr-logout" type="button">CHIUDI ✕</button></div>
+  <div id="staffDetailContent"></div>
+ </section>
+</div>
 </section>
 </main>
 <footer class="account-footer">HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
@@ -125,19 +139,50 @@ function renderCustomers(){
  $("statMarketing").textContent=total?Math.round(marketing/total*100)+"%":"0%";
  $("usersBody").innerHTML=rows.length?rows.map(u=>'<tr><td><span class="mgr-user">'+safe(u.full_name||"Cliente")+'</span><span class="mgr-sub">'+safe(u.public_code||"ID non assegnato")+' · '+safe(u.email)+'</span></td><td>'+fmtDate(u.registered_at)+'</td><td><span class="mgr-status '+(u.account_active?"":"off")+'">'+(u.account_active?"Attivo":"Disattivato")+'</span></td><td>'+(u.marketing_accepted?"Sì":"No")+'</td></tr>').join(""):'<tr><td colspan="4" class="mgr-empty">Nessun cliente trovato.</td></tr>';
 }
+const AREA_LABELS={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community"};
 function renderStaff(){
- $("staffBody").innerHTML=staff.length?staff.map(s=>'<tr><td><span class="mgr-user">'+safe(s.full_name||"Staff")+'</span><span class="mgr-sub">'+safe(s.email)+'</span></td><td>'+safe(s.operational_role)+'</td><td><span class="mgr-status '+(s.account_active?"":"off")+'">'+(s.account_active?"Attivo":"Disattivo")+'</span></td><td><label><input class="mgr-toggle" type="checkbox" data-staff-id="'+safe(s.user_id)+'" '+(s.manager_enabled?"checked":"")+' '+(!s.account_active?"disabled":"")+' aria-label="Permesso manager per '+safe(s.full_name)+'"></label></td></tr>').join(""):'<tr><td colspan="4" class="mgr-empty">Nessun membro staff registrato.</td></tr>';
+ $("staffBody").innerHTML=staff.length?staff.map(s=>{
+  const permissions=s.area_permissions||{};
+  const chips=Object.entries(AREA_LABELS).map(([key,label])=>'<label class="mgr-area-chip"><input class="mgr-toggle" type="checkbox" data-area-user="'+safe(s.user_id)+'" data-area-key="'+key+'" '+(permissions[key]===true?"checked":"")+' '+(!s.account_active?"disabled":"")+'>'+label+'</label>').join("");
+  return '<tr><td><span class="mgr-user">'+safe(s.full_name||"Staff")+'</span><span class="mgr-sub">'+safe(s.email)+'</span></td><td>'+safe(s.operational_role)+'</td><td><span class="mgr-status '+(s.account_active?"":"off")+'">'+(s.account_active?"Attivo":"Disattivo")+'</span></td><td><label><input class="mgr-toggle" type="checkbox" data-staff-id="'+safe(s.user_id)+'" '+(s.manager_enabled?"checked":"")+' '+(!s.account_active?"disabled":"")+' aria-label="Permesso manager per '+safe(s.full_name)+'"></label></td><td><div class="mgr-area-grid">'+chips+'</div></td><td><button class="mgr-detail-btn" type="button" data-staff-detail="'+safe(s.user_id)+'">LOG / DETTAGLI</button></td></tr>';
+ }).join(""):'<tr><td colspan="6" class="mgr-empty">Nessun membro staff registrato.</td></tr>';
 }
 $("mgrLogout").onclick=async()=>{await sb?.auth.signOut();customers=[];staff=[];location.replace("./account.html")};
 $("searchUser").addEventListener("input",renderCustomers);$("marketingFilter").addEventListener("change",renderCustomers);
 $("customersTab").onclick=()=>{$("customersTab").classList.add("active");$("staffTab").classList.remove("active");$("customersSection").classList.remove("mgr-hidden");$("staffSection").classList.add("mgr-hidden")};
 $("staffTab").onclick=()=>{$("staffTab").classList.add("active");$("customersTab").classList.remove("active");$("staffSection").classList.remove("mgr-hidden");$("customersSection").classList.add("mgr-hidden")};
 $("staffBody").addEventListener("change",async e=>{
- const input=e.target.closest("input[data-staff-id]");if(!input)return;
- input.disabled=true;const id=input.dataset.staffId,desired=input.checked;
- try{const {error}=await sb.rpc("set_staff_manager",{target_user_id:id,make_manager:desired});if(error)throw error;const {data,error:refreshError}=await sb.rpc("admin_list_staff");if(refreshError)throw refreshError;staff=data||[];renderStaff();showMessage(desired?"Permesso Manager assegnato.":"Permesso Manager revocato.")}
- catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}
+ const areaInput=e.target.closest("input[data-area-user]");
+ const managerInput=e.target.closest("input[data-staff-id]");
+ const input=areaInput||managerInput;if(!input)return;
+ input.disabled=true;const desired=input.checked;
+ try{
+  if(areaInput){
+   const {error}=await sb.rpc("set_staff_area_permission",{target_user_id:areaInput.dataset.areaUser,area_key:areaInput.dataset.areaKey,can_access:desired});if(error)throw error;
+  }else{
+   const {error}=await sb.rpc("set_staff_manager",{target_user_id:managerInput.dataset.staffId,make_manager:desired});if(error)throw error;
+  }
+  const {data,error:refreshError}=await sb.rpc("admin_list_staff");if(refreshError)throw refreshError;staff=data||[];renderStaff();
+  showMessage(areaInput?(desired?"Accesso area concesso.":"Accesso area revocato."):(desired?"Permesso Manager assegnato.":"Permesso Manager revocato."));
+ }catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}
 });
+async function openStaffDetail(id){
+ const person=staff.find(x=>x.user_id===id);if(!person)return;
+ $("staffDetailTitle").textContent=person.full_name||person.email||"Operatore";
+ $("staffDetailContent").innerHTML='<p class="mgr-intro">'+safe(person.email)+' · '+safe(person.operational_role)+' · '+(person.account_active?"Account attivo":"Account disattivato")+'</p><h3>Privilegi aree</h3><div class="mgr-area-grid">'+Object.entries(AREA_LABELS).map(([key,label])=>'<span class="mgr-area-chip">'+label+': <b>'+(person.area_permissions?.[key]===true?"ABILITATA":"NON ABILITATA")+'</b></span>').join("")+'</div><h3 style="margin-top:22px">Registro attività</h3><div id="staffActivityRows" class="mgr-empty">Caricamento registro…</div>';
+ $("staffDetailModal").classList.remove("mgr-hidden");
+ const {data,error}=await sb.rpc("admin_get_staff_activity",{target_user_id:id,result_limit:200});
+ if(error){$("staffActivityRows").textContent="Impossibile caricare il registro attività.";console.error(error);return}
+ const rows=data||[];
+ $("staffActivityRows").className=rows.length?"":"mgr-empty";
+ $("staffActivityRows").innerHTML=rows.length?rows.map(row=>{
+  const d=row.device_info||{},device=[d.device,d.browser,d.os].filter(Boolean).join(" · ")||"Dispositivo non rilevato";
+  return '<div class="mgr-log"><div><b>'+new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"medium"})+'</b></div><div><b>'+safe(row.action)+'</b><small>'+safe(row.description||"")+' · Area: '+safe(row.area_key||"—")+'</small></div><div>'+safe(device)+'</div></div>';
+ }).join(""):'Nessuna attività registrata finora.';
+}
+$("staffBody").addEventListener("click",e=>{const b=e.target.closest("[data-staff-detail]");if(b)openStaffDetail(b.dataset.staffDetail)});
+$("closeStaffDetail").onclick=()=> $("staffDetailModal").classList.add("mgr-hidden");
+$("staffDetailModal").addEventListener("click",e=>{if(e.target===$("staffDetailModal"))$("staffDetailModal").classList.add("mgr-hidden")});
 (async()=>{
  try{
   await initSupabase();
