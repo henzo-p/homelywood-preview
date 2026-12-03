@@ -1,0 +1,39 @@
+/* Vector Light completion: only loaded by staff-access and manager-menu. */
+.hw-staff-access{--bg:var(--hw-bg);--panel:var(--hw-panel);--line:var(--hw-line);--text:var(--hw-text);--muted:var(--hw-muted);--lime:var(--hw-gold);--red:var(--hw-danger)}
+.hw-staff-access .wrap{width:min(1120px,calc(100% - 32px));margin:24px auto 48px}
+.hw-staff-access .top{border-color:var(--hw-line);padding:0 0 18px;gap:16px}
+.hw-staff-access .title{font:400 clamp(38px,6vw,52px)/1 var(--hw-display);margin:8px 0}
+.hw-staff-access .card{padding:20px;min-width:0;background:var(--hw-panel);border-radius:var(--hw-radius)}
+.hw-staff-access .card h2{font-size:30px}
+.hw-staff-access .card h3{margin-top:24px}
+.hw-staff-access .card p{font-size:15px;line-height:1.5}
+.hw-staff-access .field{font-size:14px;min-width:0;gap:7px}
+.hw-staff-access .field input,.hw-staff-access .field select{min-width:0;width:100%;font:16px var(--hw-body);min-height:46px;background:#151515;border-color:var(--hw-line);color:var(--hw-text)}
+.hw-staff-access .grid{margin:18px 0 24px}
+.hw-staff-access .area{background:var(--hw-panel-raised);padding:12px;min-width:0}
+.hw-staff-access .area h3{font:400 22px/1.1 var(--hw-display);margin:0 0 10px}
+.hw-staff-access .area-check,.hw-staff-access .opts label{font-size:14px;min-height:44px;align-items:center;overflow-wrap:anywhere}
+.hw-staff-access .area-check input,.hw-staff-access .opts input{flex:0 0 20px;margin:0}
+.hw-staff-access .opts label:has(input:disabled){opacity:.55}
+.hw-staff-access .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;text-align:center;background:var(--hw-panel-raised);color:var(--hw-text);font:400 20px/1.15 var(--hw-display);letter-spacing:.025em}
+.hw-staff-access .btn.primary{background:var(--hw-gold);border-color:var(--hw-gold);color:#111}
+.hw-staff-access .btn:hover:not(:disabled){border-color:var(--hw-gold)}
+.hw-staff-access .msg{overflow-wrap:anywhere;font-size:14px}
+.hw-menu-manager .mm-heading h1{font-size:clamp(38px,5vw,52px);line-height:1}
+.hw-menu-manager .mm-heading p,.hw-menu-manager .mm-panel-head p{font-size:15px}
+.hw-menu-manager .mm-kpi,.hw-menu-manager .mm-panel,.hw-menu-manager .mm-card,.hw-menu-manager .mm-product-card,.hw-menu-manager .mm-category-card{background:var(--hw-panel);border-radius:var(--hw-radius);border-color:var(--hw-line)}
+.hw-menu-manager .mm-kpi small,.hw-menu-manager .mm-kpi span,.hw-menu-manager .mm-result-count,.hw-menu-manager .mm-mode-legend,.hw-menu-manager .mm-table-foot{font-size:12px}
+.hw-menu-manager .mm-kpi strong{font-variant-numeric:tabular-nums}
+.hw-menu-manager .mm-tab,.hw-menu-manager .mm-primary-btn,.hw-menu-manager .mm-secondary-btn,.hw-menu-manager .mm-ghost-btn{min-height:44px;border-radius:8px}
+.hw-menu-manager .mm-search,.hw-menu-manager .mm-toolbar select,.hw-menu-manager .mm-inline-create input,.hw-menu-manager .mm-inline-create select,.hw-menu-manager .mm-card input:not([type=checkbox]),.hw-menu-manager .mm-card select,.hw-menu-manager .mm-modal-panel input:not([type=checkbox]),.hw-menu-manager .mm-modal-panel textarea{min-height:44px;font-size:15px}
+.hw-menu-manager .mm-card-grid input:not([type=checkbox]),.hw-menu-manager .mm-card-grid select,.hw-menu-manager .mm-mobile-name input,.hw-menu-manager .mm-addon-row input[type=text],.hw-menu-manager .mm-addon-row input[type=number]{min-height:44px;font-size:16px;min-width:0;max-width:100%}
+.hw-menu-manager .mm-card-grid label,.hw-menu-manager .mm-card-flags label,.hw-menu-manager .mm-category-flag,.hw-menu-manager .mm-form-grid label,.hw-menu-manager .mm-card>label,.hw-menu-manager .mm-modal-panel label,.hw-menu-manager .mm-check-item{font-size:13px}
+.hw-menu-manager .mm-big-switch input:focus-visible+span{outline:2px solid var(--hw-gold);outline-offset:3px}
+.hw-menu-manager .mm-close{width:44px;height:44px;flex-shrink:0}
+.hw-menu-manager .mm-header-right a{min-height:44px;display:inline-flex;align-items:center}
+.hw-menu-manager .mm-check-item{min-height:44px;overflow-wrap:anywhere}
+.hw-menu-manager .mm-modal-actions{flex-wrap:wrap}
+.hw-menu-manager .mm-modal-panel{max-height:calc(100dvh - 32px)}
+@media(max-width:900px){.hw-menu-manager .mm-heading-status{flex-wrap:wrap;max-width:100%}.hw-menu-manager .mm-addon-row{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-menu-manager .mm-addon-row>*{min-width:0}.hw-menu-manager .mm-example-row{overflow-wrap:anywhere}.hw-menu-manager .mm-card-flags label,.hw-menu-manager .mm-category-flag{min-height:44px}.hw-menu-manager .mm-card-grid>*{min-width:0}}
+@media(max-width:650px){.hw-staff-access .wrap{width:calc(100% - 24px);margin-top:18px}.hw-staff-access .card{padding:14px}.hw-staff-access .actions .btn,.hw-staff-access .top>.btn{width:100%}.hw-staff-access .grid,.hw-staff-access .areas{grid-template-columns:1fr}}
+@media(max-width:560px){.hw-menu-manager .mm-header{flex-wrap:wrap;gap:6px;padding:8px 12px}.hw-menu-manager .mm-header-right{flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;font-size:11px}.hw-menu-manager .mm-heading h1{font-size:40px}.hw-menu-manager .mm-panel{padding:12px}.hw-menu-manager .mm-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-menu-manager .mm-toolbar select{max-width:100%}.hw-menu-manager .mm-example-row{grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}.hw-menu-manager .mm-modal{padding:10px}.hw-menu-manager .mm-modal-panel{padding:14px}.hw-menu-manager .mm-primary-btn,.hw-menu-manager .mm-secondary-btn,.hw-menu-manager .mm-ghost-btn{white-space:normal}.hw-menu-manager .mm-product-card .mm-card-price{max-width:100%}}
