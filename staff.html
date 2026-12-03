@@ -398,42 +398,10 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     loading=true;
     $("refresh").disabled=true;
     try{
-      const [customerResult,tableResult]=await Promise.all([
-        Promise.resolve({data:[],error:null}), // V5.3: only Sala-approved dine-in orders reach Kitchen
-        db.from("orders")
-          .select("id,order_number,order_type,table_number,notes,status,created_at")
-          .eq("order_type","dine_in").in("status",["received","accepted","preparing","ready"]).order("created_at",{ascending:false})
-      ]);
-      if(customerResult.error)throw customerResult.error;
-      if(tableResult.error)throw tableResult.error;
-
-      const customerOrders=(customerResult.data||[]).map(normalizeCustomerOrder);
-      const tableOrders=(tableResult.data||[]).map(normalizeTableOrder);
-      const customerIds=customerOrders.map(order=>order.id);
-      const tableIds=tableOrders.map(order=>order.id);
-
-      const itemRequests=[];
-      if(customerIds.length)itemRequests.push(db.from("customer_order_items")
-        .select("order_id,product_name,variant_label,quantity,selected_options")
-        .in("order_id",customerIds).then(result=>({source:"customer",...result})));
-      if(tableIds.length)itemRequests.push(db.from("order_items")
-        .select("order_id,product_name,quantity,selected_options,notes")
-        .in("order_id",tableIds).then(result=>({source:"table",...result})));
-      const itemResults=await Promise.all(itemRequests);
-      const customerItems=new Map(),tableItems=new Map();
-      for(const result of itemResults){
-        if(result.error)throw result.error;
-        const target=result.source==="customer"?customerItems:tableItems;
-        (result.data||[]).forEach(item=>{
-          if(!target.has(item.order_id))target.set(item.order_id,[]);
-          target.get(item.order_id).push(item);
-        });
-      }
-      customerOrders.forEach(order=>order.items=customerItems.get(order.id)||[]);
-      tableOrders.forEach(order=>order.items=tableItems.get(order.id)||[]);
-
-      const rows=customerOrders.concat(tableOrders)
-        .sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
+      const {data,error}=await db.rpc("hw53_department_queue",{p_department:"kitchen"});
+      if(error)throw error;
+      if(!Array.isArray(data))throw Error("Coda Kitchen non verificabile");
+      const rows=data.map(o=>({...normalizeTableOrder(o),items:Array.isArray(o.items)?o.items:[],revision:o.revision}));
 
       if(firstOrdersLoad){
         rows.forEach(order=>knownOrderIds.add(orderKey(order)));
@@ -454,6 +422,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     }catch(error){
       console.error("Kitchen dashboard:",error);
       $("global-error").textContent="Errore caricamento ordini: "+(error.message||String(error));
+      renderOrders([]);
     }finally{
       loading=false;
       $("refresh").disabled=false;
@@ -546,8 +515,9 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     button.textContent="AGGIORNAMENTO…";
     hwNavKitchenWrites++;
     try{
-      const functionName=source==="table"?"staff_update_table_order_status":"staff_update_customer_order_status";
-      const {error}=await db.rpc(functionName,{p_order_id:id,p_status:nextStatus});
+      const row=currentOrders.find(o=>o.id===id);
+      if(!row||!Number.isSafeInteger(Number(row.revision)))throw Error("Aggiorna la comanda");
+      const {error}=await db.rpc("hw53_department_advance",{p_order:id,p_department:"kitchen",p_revision:row.revision,p_status:nextStatus});
       if(error)throw error;
       const key=source+":"+id;
       pendingNewOrderIds.delete(key);
