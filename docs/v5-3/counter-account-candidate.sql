@@ -11,6 +11,18 @@ ALTER TABLE public.sala_table_sessions DROP CONSTRAINT sala_table_sessions_cover
  (session_kind='counter' AND covers=0 AND table_number='B-'||id::text)
  );
 
+-- Existing V5.3 QR issuance is automatic on every session INSERT. Limit it to
+-- physical tables BEFORE installing the counter QR denial trigger.
+CREATE OR REPLACE FUNCTION private.hw53_open_access_trigger() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $fn$
+BEGIN
+ IF NEW.session_kind='table' AND NEW.closed_at IS NULL THEN
+  INSERT INTO private.hw53_table_access(session_id,issued_by) VALUES(NEW.id,NEW.responsible_id) ON CONFLICT(session_id) DO NOTHING;
+ END IF;
+ RETURN NEW;
+END $fn$;
+REVOKE ALL ON FUNCTION private.hw53_open_access_trigger() FROM PUBLIC,anon,authenticated,service_role;
+
 CREATE TABLE private.hw53_counter_requests (
  request_id uuid PRIMARY KEY,
  session_id uuid NOT NULL UNIQUE REFERENCES public.sala_table_sessions(id),
