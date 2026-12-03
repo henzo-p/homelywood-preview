@@ -279,7 +279,7 @@ async function loadOperationsReport(){
   $("opsPaymentCount").textContent=Number(data.payment_count)+" registrazioni";
   $("opsClosedCount").textContent=Number(data.verified_closed_count)+" conti verificati";
   $("opsBreakdown").textContent="Conti chiusi: consumazioni "+reportCurrency(data.closed_consumption_cents)+" · coperti "+reportCurrency(data.closed_cover_cents);
-  $("opsCurrent").textContent="Situazione attuale: "+Number(data.open_sessions)+" tavoli aperti · "+Number(data.pending_customer_requests)+" richieste cliente in attesa";
+  $("opsCurrent").textContent="Situazione attuale: "+Number(data.open_sessions)+" tavoli aperti · "+(data.open_counter_sessions==null?"Banco non verificato":Number(data.open_counter_sessions)+" conti Banco")+" · "+Number(data.pending_customer_requests)+" richieste cliente in attesa";
   $("opsAlerts").textContent=Number(data.open_accounting_alerts)+" segnalazioni contabili aperte · "+Number(data.unverified_closed_count)+" chiusure del giorno da riconciliare";
   status.textContent="Dati aggiornati · "+data.day;
   values.hidden=false;
