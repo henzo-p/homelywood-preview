@@ -837,9 +837,10 @@ async function readMenuModifiers(){
    if(!item[11]){unavailable++;return;}
    let inherited=[];
    if(groupCode===2300)inherited=(groupByCode.get(2300)||[]).filter(code=>BURGER_GROUP_VARIANTS.has(Number(code))&&(Number(code)!==3521||DOUBLE_BURGER_PRODUCTS.has(productCode)));
-   else if(groupCode===2500)inherited=[...(groupByCode.get(3600)||[]),...(groupByCode.get(3500)||[])];
+   else if(groupCode===2500)inherited=[...(groupByCode.get(2500)||[]),...(groupByCode.get(3600)||[]),...(groupByCode.get(3500)||[])];
    else if(groupCode)inherited=groupByCode.get(groupCode)||[];
    inherited.forEach(code=>codes.add(Number(code)));
+   codes.delete(3588);codes.delete(3638); // service-mode options are not valid in MANGIA QUI
    if(groupCode===2300&&!DOUBLE_BURGER_PRODUCTS.has(productCode))codes.delete(3521);
    const mods=[...codes].map(code=>variationByCode.get(code)).filter(Boolean).map(v=>({code:Number(v.bacco_code),label:variationLabel(v),price:Number(v.price)||0})).filter(v=>v.label).sort((a,b)=>a.code-b.code);
    item[9]=mods;item[10]={name:String(product.name||"").trim(),description:String(product.description||"").trim(),price:product.price==null?null:Number(product.price)};

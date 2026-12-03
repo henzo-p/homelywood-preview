@@ -3,12 +3,12 @@ RETURNS TABLE(bacco_code integer,label text,price numeric)
 LANGUAGE sql STABLE SET search_path TO '' AS $fn$
  select v.bacco_code,btrim(coalesce(nullif(v.short_description,''),nullif(v.description1,''),nullif(v.description2,''))),v.price
  from public.variations v
- where p_code not in (9054,2215,2216,2217) and v.price is not null
+ where p_code not in (9054,2215,2216,2217) and v.price is not null and v.bacco_code not in (3588,3638)
  and nullif(btrim(coalesce(nullif(v.short_description,''),nullif(v.description1,''),nullif(v.description2,''))), '') is not null
  and (exists(select 1 from public.bacco_product_variations d where d.product_code=p_code and d.variation_code=v.bacco_code)
  or exists(select 1 from public.bacco_group_variations g where g.variation_code=v.bacco_code and
  ((p_group=2300 and g.group_code=2300 and v.bacco_code=any(array[3502,3503,3504,3505,3506,3507,3508,3509,3512,3513,3515,3517,3518,3519,3521,3525,3527,3528,3529,3530,3531,3532,3533,3534,3535,3538,3555,3573]))
- or (p_group=2500 and g.group_code in (3500,3600))
+ or (p_group=2500 and g.group_code in (2500,3500,3600))
  or (p_group not in (2300,2500) and g.group_code=p_group))))
  and not(coalesce(p_group=2300,false) and v.bacco_code=3521 and p_code<>all(array[2301,2317,2307,2308,9071,2315,9072,2314,9073,2328]))
  order by v.bacco_code
