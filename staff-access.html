@@ -105,7 +105,7 @@ async function hw53LoadQrs(){
   const {data,error}=await db.rpc("hw53_list_qrs");if(error)throw error;
   if(!Array.isArray(data))throw Error("Elenco QR non verificabile");
   const host=$("hw53QrList");host.replaceChildren();
-  for(const row of data){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Tavolo "+row.table_number;b.onclick=()=>{try{hw53ShowQr(row)}catch(e){$("hw53QrStatus").textContent=e.message}};host.append(b)}
+  for(const row of data){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Tavolo "+row.table_number;b.onclick=()=>{if(hw53QrBusy)return;try{hw53ShowQr(row)}catch(e){$("hw53QrStatus").textContent=e.message}};host.append(b)}
   $("hw53QrStatus").textContent=data.length+" QR permanenti registrati.";
  }catch(e){hw53QrSelected=null;$("hw53QrLabel").hidden=true;$("hw53QrLink").hidden=true;$("hw53QrNotice").hidden=true;$("hw53QrStatus").textContent="Registro QR non disponibile: "+(e.message||"Riprova.")}
  finally{hw53QrBusy=false;hw53QrControls()}
@@ -114,6 +114,7 @@ $("hw53QrForm").onsubmit=async e=>{
  e.preventDefault();if(hw53QrBusy)return;
  const table=$("hw53QrNumber").value.trim();if(!/^[1-9][0-9]{0,3}$/.test(table))return;
  if(!confirm("Confermi che il tavolo "+table+" esiste realmente nel locale?"))return;
+ hw53QrSelected=null;$("hw53QrLabel").hidden=true;$("hw53QrLink").hidden=true;$("hw53QrNotice").hidden=true;
  hw53QrBusy=true;hw53QrControls();
  try{const {data,error}=await db.rpc("hw53_provision_qr",{p_table_number:table});if(error)throw error;hw53ShowQr({table_number:table,qr_key:data});$("hw53QrStatus").textContent="QR permanente disponibile."}
  catch(e){$("hw53QrStatus").textContent="Generazione da verificare: "+(e.message||"Riprova lo stesso tavolo.")}
