@@ -152,7 +152,7 @@ body.hw-kitchen{background:#111;padding:0}
 </style>
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 </head>
-<body class="hw-ops hw-kitchen"><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.3 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div>
+<body class="hw-ops hw-kitchen"><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.4 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div>
   <div class="shell">
     <header>
       <div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · STAFF AREA</small></span></div>
@@ -382,7 +382,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
         :({received:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.status]);
       const statusAction=nextAction && currentPermissions.update_order_status
         ?'<div class="status-actions"><button class="status-btn" type="button" data-order-status="'+esc(nextAction.value)+'" data-order-source="'+esc(order.source)+'" data-order-id="'+esc(order.id)+'">'+esc(nextAction.label)+'</button></div>'
-        :(order.status==="ready"?'<div class="status-note">Ordine pronto · in attesa di ritiro, servizio o consegna</div>':"");
+        :(order.status==="ready"?'<div class="status-note">Comanda pronta · avvisa la Sala per il servizio</div>':"");
       const ackAction=isNew && currentPermissions.acknowledge_orders
         ?'<div class="order-actions"><button class="ack-btn" type="button" data-ack-order-id="'+esc(key)+'">PRESA VISIONE</button></div>'
         :"";
