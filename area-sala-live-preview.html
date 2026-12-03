@@ -262,16 +262,16 @@ async function openScanner(){
  if(!authorized||sending||uncertain||sessionBusy)return;
  manualScan();if(!$('qrCode'))return;const epoch=scanEpoch,body=$('modalRoot').querySelector('.hw551-modal-body');
  body.insertAdjacentHTML('afterbegin','<video id="qrVideo" class="camera" autoplay playsinline muted></video><p class="muted">Inquadra il QR oppure usa una foto, elaborata sul dispositivo.</p><label class="btn hw551-photo">Leggi QR da foto<input id="hw551QrPhoto" type="file" accept="image/*" capture="environment"></label>');
- $('hw551QrPhoto').onchange=e=>void hw551Photo(e.target.files?.[0],epoch);
+ $('hw551QrPhoto').onclick=()=>stopCamera();$('hw551QrPhoto').onchange=e=>void hw551Photo(e.target.files?.[0],epoch);
  let native=null,decode=null,busy=false,last='';
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Fotocamera non disponibile');
-  try{if('BarcodeDetector' in window){const formats=typeof BarcodeDetector.getSupportedFormats==='function'?await BarcodeDetector.getSupportedFormats():['qr_code'];if(formats.includes('qr_code'))native=new BarcodeDetector({formats:['qr_code']})}}catch{}
-  if(epoch!==scanEpoch)return;
-  // Request the camera directly from the user gesture, before loading a network dependency.
+  // Request the camera directly from the user gesture, before awaiting feature detection or a network dependency.
   const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-  if(epoch!==scanEpoch){acquired.getTracks().forEach(t=>t.stop());return}scanStream=acquired;const v=$('qrVideo');v.srcObject=scanStream;await v.play();if(epoch!==scanEpoch)return;
-  if(!native){$('scanStatus').textContent='Preparazione del lettore compatibile…';decode=await hw551Decoder();if(epoch!==scanEpoch)return}
+  if(epoch!==scanEpoch||document.hidden){acquired.getTracks().forEach(t=>t.stop());return}scanStream=acquired;const v=$('qrVideo');v.srcObject=scanStream;await v.play();if(epoch!==scanEpoch||!scanStream)return;
+  try{if('BarcodeDetector' in window){const formats=typeof BarcodeDetector.getSupportedFormats==='function'?await BarcodeDetector.getSupportedFormats():['qr_code'];if(formats.includes('qr_code'))native=new BarcodeDetector({formats:['qr_code']})}}catch{}
+  if(epoch!==scanEpoch||!scanStream)return;
+  if(!native){$('scanStatus').textContent='Preparazione del lettore compatibile…';decode=await hw551Decoder();if(epoch!==scanEpoch||!scanStream)return}
   $('scanStatus').textContent='Inquadra il QR del tavolo.';
   scanTimer=setInterval(async()=>{
    if(busy||epoch!==scanEpoch||!scanStream||v.readyState<2||document.hidden)return;busy=true;
@@ -285,7 +285,7 @@ async function openScanner(){
   },450)
  }catch(e){if(epoch===scanEpoch){stopCamera();$('scanStatus').textContent=e?.name==='NotAllowedError'?'Accesso alla fotocamera negato. Consenti la fotocamera nelle impostazioni del browser, oppure usa foto o numero.':'Fotocamera o lettore non disponibile. Usa una foto o inserisci il numero.'}}
 }
-window.addEventListener('pagehide',stopCamera);document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream){scanEpoch++;stopCamera();if($('scanStatus'))$('scanStatus').textContent='Scansione sospesa. Chiudi e riapri la fotocamera.'}});
+window.addEventListener('pagehide',stopCamera);document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream){stopCamera();if($('scanStatus'))$('scanStatus').textContent='Scansione sospesa. Chiudi e riapri la fotocamera, oppure usa una foto.'}});
 async function addPerson(){if(!canIncrease())return;const id=table,v=sessions.get(id);sessionBusy=true;renderPeople();try{const {data,error}=await sb.rpc('sala_increase_covers',{p_session_id:v.id,p_revision:v.revision,p_covers:Number(v.covers)+1});if(error)throw error;const updated=sessionResult(data);acceptSession(updated);activePerson=activePerson<=Number(updated.covers)?activePerson:0;configEpoch++;$('variantModal').hidden=true;$('feedback').textContent='Coperti aggiornati: '+updated.covers;}catch(e){$('feedback').textContent='Aggiornamento non confermato: '+e.message;await tables().catch(()=>{});}finally{sessionBusy=false;cart();renderDetail();renderTables()}}
 function personSum(id){return items.filter(x=>x.personId===id).reduce((s,x)=>s+lineCents(x),0)}
 function allocationCents(x,id){const c=Math.round(Number(x.order_items.line_total)*100),p=x.shared_people||[];if(!p.length)return Number(x.person_number)===id?c:0;const i=p.indexOf(id);return i<0?0:Math.floor(c/p.length)+(i<c%p.length?1:0)}
