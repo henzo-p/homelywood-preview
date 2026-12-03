@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="./assets/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
+<style>#dr [hidden]{display:none!important}#hw53CartRecentList .card p{margin:6px 0}#hw53CartRecent{margin-top:16px}</style>
 </head>
 <body><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.3 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div>
 <header class="hdr">
@@ -196,25 +197,16 @@
       <button class="add" id="dc" aria-label="Chiudi il carrello">×</button>
     </div>
     <div id="cl"></div>
-    <div class="row"><div class="nm">TOTALE</div><div class="pr" id="tot"></div></div>
+    <div class="row" id="hw53DraftTotal"><div class="nm">TOTALE</div><div class="pr" id="tot"></div></div>
     <p id="cart-price-notice" class="note" role="status" hidden></p>
     <div id="modeWarning" class="note" role="status" aria-live="polite" hidden></div>
     <form id="ordf" hidden="">
-      <div class="seg order-mode">
-        <label><input type="radio" name="tp" value="Mangia qui" checked>Mangia qui</label>
-        <label hidden><input type="radio" name="tp" value="Asporto" disabled>Asporto</label>
-        <label hidden><input type="radio" name="tp" value="Consegna" disabled>Consegna a Livigno</label>
-      </div>
-      <label hidden>Nome<input name="n" disabled autocomplete="name"></label>
-      <label hidden>Telefono<input name="t" type="tel" disabled autocomplete="tel"></label>
-      <label id="adl" hidden="">Indirizzo di consegna<input name="a" autocomplete="street-address"></label>
-      <label hidden>Orario<select name="h" id="oh" disabled><option>Prima possibile</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select></label>
-      <label>Note (allergie, intolleranze…)<textarea name="o" rows="2"></textarea></label>
-      <label>Pagamento<select name="pg"><option value="Pagamento al ritiro o alla consegna">Pagamento al ritiro o alla consegna</option></select></label>
-      <p class="note" hidden>Costo di consegna: da definire.</p>
-      <p id="hw53CartTable" class="note" role="status"></p><button class="btn" type="submit" style="width:100%">INVIA RICHIESTA</button>
+      <p id="hw53CartTable" class="note" role="status"></p>
+      <label id="hw53NameLabel">Nome (facoltativo)<input name="n" autocomplete="given-name" maxlength="60"></label>
+      <label id="hw53NotesLabel">Note (allergie, intolleranze…)<textarea name="o" rows="2" maxlength="850"></textarea></label>
+      <button class="btn" type="submit" style="width:100%">INVIA RICHIESTA</button>
     </form>
-    <div id="ordok"></div>
+    <div id="ordok" role="status" aria-live="polite"></div><section id="hw53CartRecent" hidden><h3 id="hw53CartRecentTitle">RICHIESTE INVIATE</h3><div id="hw53CartRecentList" aria-live="polite"></div></section><button id="hw53BackMenu" type="button" class="btn l" style="width:100%;margin-top:12px">TORNA AL MENU</button>
   </div>
 </div>
 
@@ -476,17 +468,10 @@ const applyLang = (lang) => {
   const cartTitle = document.querySelector('#dr h2');
   if (cartTitle) cartTitle.innerHTML = langData.cartTitle.replace("IL TUO ", "IL TUO <b>").replace("YOUR ", "YOUR <b>").replace("IHR ", "IHR <b>") + "</b>";
   
-  const segLabels = document.querySelectorAll('#ordf .order-mode label');
-  if (segLabels.length >= 3) {
-    segLabels[0].lastChild.textContent = lang==='en'?'Dine in':'Mangia qui';
-    segLabels[1].lastChild.textContent = langData.cartOptions.asporto;
-    segLabels[2].lastChild.textContent = langData.cartOptions.consegna;
-  }
-  
-  const checkoutLabels=document.querySelectorAll("#ordf > label");
-  if(checkoutLabels.length>=6){const labels=lang==="en"?["Name","Phone","Delivery address","Pickup / delivery time","Notes (allergies, intolerances...)","Payment"]:["Nome","Telefono","Indirizzo di consegna","Orario","Note (allergie, intolleranze…)","Pagamento"];checkoutLabels.forEach((el,i)=>{el.firstChild.textContent=labels[i]});const p=checkoutLabels[5].querySelector("option");if(p)p.textContent=selectedOrderMode()==="dine_in"?(lang==="en"?"Payment on site":"Pagamento in locale"):(lang==="en"?"Payment on collection or delivery":"Pagamento al ritiro o alla consegna");}
-  const asap=document.querySelector("#oh option");if(asap)asap.textContent=lang==="en"?"As soon as possible":"Prima possibile";
-  const fee=document.querySelector("#ordf .note");if(fee)fee.textContent=lang==="en"?"Delivery fee: to be confirmed.":"Costo di consegna: da definire.";
+  document.querySelector("#hw53NameLabel").firstChild.textContent=lang==="en"?"Name (optional)":"Nome (facoltativo)";
+  document.querySelector("#hw53NotesLabel").firstChild.textContent=lang==="en"?"Notes (allergies, intolerances…)":"Note (allergie, intolleranze…)";
+  document.querySelector("#hw53BackMenu").textContent=lang==="en"?"BACK TO MENU":"TORNA AL MENU";
+  hw53RenderRecent();
   const ordSubmit = document.querySelector('#ordf button[type="submit"]');
   if (ordSubmit) ordSubmit.textContent = lang==="en"?"SEND REQUEST":"INVIA RICHIESTA";
 
@@ -1092,13 +1077,6 @@ function unavailableCartItems(mode){
   return !menuModifiersReady||!mode||!item||item[8]!==line.productCode||HW53_UNVERIFIED_WINGS.has(Number(item[8]))||item.orderModes?.[mode]!==true;
  });
 }
-function updateCheckoutFulfillmentFields(){
- const mode=selectedOrderMode(),delivery=mode==="delivery",address=$("#adl"),input=$("[name=a]");
- address.hidden=!delivery;input.required=delivery;
- const payment=document.querySelector('#ordf select[name="pg"] option');
- payment.textContent=mode==="dine_in"?(lang==="en"?"Payment on site":"Pagamento in locale"):(lang==="en"?"Payment on collection or delivery":"Pagamento al ritiro o alla consegna");
- const fee=document.querySelector("#ordf > p.note");if(fee)fee.hidden=true;
-}
 function renderModeValidation(){
  const warning=$("#modeWarning"),submit=document.querySelector('#ordf button[type="submit"]'),mode=selectedOrderMode(),entries=Object.entries(cart);
  const incompatible=mode&&menuModifiersReady?unavailableCartItems(mode):[];
@@ -1110,11 +1088,10 @@ function renderModeValidation(){
  submit.disabled=orderSubmitting||!entries.length||!mode||!menuModifiersReady||incompatible.length>0||!hw53Session||!!pendingOrderDraft||!hw53StorageOK;
  submit.textContent=orderSubmitting?(lang==="en"?"SENDING…":"INVIO IN CORSO…"):(lang==="en"?"SEND REQUEST":"INVIA RICHIESTA");
  hw53RenderTable();
- updateCheckoutFulfillmentFields();
 }
 function rCart(){
  const entries=Object.entries(cart),total=entries.reduce((sum,[,item])=>sum+item.p*item.q,0),quantity=entries.reduce((sum,[,item])=>sum+item.q,0);
- $("#cq").textContent=quantity;$("#cartb").hidden=!quantity;
+ $("#cq").textContent=quantity;$("#cartb").hidden=!quantity&&!hw53Recent.length;
  $("#cl").innerHTML=entries.length?entries.map(([key,item])=>{
   const displayName=lang==="en"?(item.nameEn||item.n):(item.nameIt||item.n);
   const variant=item.variantLabel?'<div class="cr-options">'+esc(variantDisplayLabel(item.variantLabel,lang))+'</div>':"";
@@ -1122,15 +1099,16 @@ function rCart(){
    const options=optionLabels.length?'<div class="cr-options">'+optionLabels.map(esc).join(" · ")+"</div>":"";
   const edit=item.customizable?'<button type="button" class="cr-edit" data-edit-cart="'+key+'" aria-label="'+(lang==="en"?"Edit extras":"Modifica aggiunte")+' '+esc(displayName)+'">'+(lang==="en"?"Edit extras":"Modifica aggiunte")+'</button>':"";
   return '<div class="cr"><div class="cr-info"><div class="cr-name">'+esc(displayName)+'</div>'+variant+options+edit+'</div><div class="cr-qty"><button class="add s" data-dec="'+key+'" aria-label="'+(lang==="en"?"Remove one":"Togli uno")+'">−</button><span>'+item.q+'</span><button class="add s" data-inc="'+key+'" aria-label="'+(lang==="en"?"Add one":"Aggiungi uno")+'">+</button></div><b class="cr-price">'+eu(item.p*item.q)+'</b></div>';
- }).join(""):"<p>"+(lang==="en"?"Your cart is empty. Add something from the menu.":"Il carrello è vuoto: aggiungi qualcosa dal menù.")+"</p>";
- $("#tot").textContent=eu(total);$("#ordf").hidden=!entries.length;
+ }).join(""):hw53Recent.length?"":"<p>"+(lang==="en"?"Your cart is empty. Add something from the menu.":"Il carrello è vuoto: aggiungi qualcosa dal menù.")+"</p>";
+ $("#tot").textContent=eu(total);$("#ordf").hidden=!entries.length;$("#hw53DraftTotal").hidden=!entries.length;hw53RenderRecent();
  if(!entries.length)cartPricesChanged=false;
  const notice=$("#cart-price-notice");
  notice.hidden=!cartPricesChanged;
  notice.textContent=cartPricesChanged?(lang==="en"?"Some prices changed. Your cart has been updated. Review the total before placing your order.":"Alcuni prezzi sono cambiati. Il carrello è stato aggiornato. Controlla il totale prima di inviare l’ordine."):"";
  renderModeValidation();
 }
-const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").innerHTML="";rCart()}};
+const op=o=>{$("#dr").classList.toggle("o",o);if(o){$("#ordok").textContent="";rCart()}};
+$("#hw53BackMenu").onclick=()=>{op(false);location.hash="menu"};
 
 /* BORSA DELLA BIRRA */
 const B=M[M.length-1].i.map(x=>[x[0],x[4]]);
@@ -1158,11 +1136,10 @@ const H=["12:00–22:00","12:00–23:00","12:00–23:00","12:00–23:00","12:00�
 $("#hoy").textContent="Oggi ("+D[new Date().getDay()].toLowerCase()+"): "+H[new Date().getDay()];
 $("#hrs").innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="row"><span>${D[i]}</span><b>${H[i]}</b></div>`).join("");
 const slots=(a,z)=>{let o="";for(let m=a*60;m<=z*60;m+=30){o+=`<option>${String(Math.floor(m/60)).padStart(2,"0")}:${m%60?"30":"00"}</option>`}return o};
-$("#rh").innerHTML=slots(12,21.5);$("#oh").innerHTML="<option>Prima possibile</option>"+slots(12,22);
+$("#rh").innerHTML=slots(12,21.5);
 $("[name=p]").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i?"persone":"persona"}</option>`).join("");
 $("[name=d]").min=new Date().toISOString().slice(0,10);
-$$("#ordf [name=tp]").forEach(r=>r.onchange=()=>{updateCheckoutFulfillmentFields();renderModeValidation()});
-updateCheckoutFulfillmentFields();
+
 const code=p=>p+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 $("#resf").onsubmit=async e=>{
   e.preventDefault();
@@ -1239,7 +1216,7 @@ async function hw53Join(){
 }
 function hw53Remember(d,result){
  if(result?.id!==d.id||!["pending","approved","rejected"].includes(result.status))throw Error("Unexpected request response");
- const entry={id:d.id,device:d.device,table_number:d.table_number,status:result.status,total:result.total??d.order.total,created_at:Date.now()};
+ const entry={id:d.id,device:d.device,session_id:d.session_id,table_number:d.table_number,status:result.status,total:result.total??d.order.total,summary:Array.isArray(d.summary)?d.summary:[],created_at:Date.now()};
  const next=[entry,...hw53Recent.filter(x=>x.id!==d.id)].slice(0,20);
  localStorage.setItem(hw53RecentKey,JSON.stringify(next));localStorage.removeItem(hw53PendingKey);
  hw53Recent=next;pendingOrderDraft=null;hw53RenderRecent();
@@ -1251,10 +1228,20 @@ async function hw53SendPersisted(d){
  return data;
 }
 function hw53RenderRecent(){
- const host=$("#hw53Recent");host.replaceChildren();
- for(const entry of hw53Recent.slice(0,5)){
-  const p=document.createElement("p");const labels={pending:hw53Tr("In attesa della Sala","Waiting for staff"),approved:hw53Tr("Approvato","Approved"),rejected:hw53Tr("Rifiutato","Rejected"),received:hw53Tr("Inviato in cucina","Sent to kitchen"),preparing:hw53Tr("In preparazione","Preparing"),ready:hw53Tr("Pronto","Ready"),completed:hw53Tr("Completato","Completed"),cancelled:hw53Tr("Annullato","Cancelled")};
-  p.textContent=hw53Tr("Tavolo ","Table ")+entry.table_number+" · "+eu(Number(entry.total))+" · "+(labels[entry.preparation_status||entry.status]||entry.status)+(entry.resolution_note?" · "+entry.resolution_note:"");host.append(p);
+ const hosts=[$("#hw53Recent"),$("#hw53CartRecentList")];for(const host of hosts)host.replaceChildren();
+ const entries=hw53Recent.slice(0,5);
+ $("#hw53CartRecent").hidden=!entries.length;
+ $("#hw53CartRecentTitle").textContent=hw53Tr("RICHIESTE INVIATE DA QUESTO DISPOSITIVO","REQUESTS SENT FROM THIS DEVICE");
+ const labels={pending:hw53Tr("In attesa della Sala","Waiting for staff"),approved:hw53Tr("Approvato","Approved"),rejected:hw53Tr("Rifiutato","Rejected"),received:hw53Tr("Inviato ai reparti","Sent to staff"),accepted:hw53Tr("Preso in carico","Accepted"),preparing:hw53Tr("In preparazione","Preparing"),ready:hw53Tr("Pronto","Ready"),completed:hw53Tr("Completato","Completed"),cancelled:hw53Tr("Annullato","Cancelled")};
+ for(const entry of entries){
+  const label=labels[entry.preparation_status||entry.status]||entry.status;
+  const heading=hw53Tr("Tavolo ","Table ")+entry.table_number+" · "+eu(Number(entry.total))+" · "+label;
+  const p=document.createElement("p");p.textContent=heading;hosts[0].append(p);
+  const card=document.createElement("div");card.className="card";card.style.marginTop="8px";
+  const title=document.createElement("b");title.textContent=heading;card.append(title);
+  for(const item of Array.isArray(entry.summary)?entry.summary:[]){const line=document.createElement("p");line.textContent=item.quantity+" × "+(lang==="en"?item.en:item.it)+" · "+eu(item.total);card.append(line)}
+  if(entry.resolution_note){const note=document.createElement("p");note.textContent=entry.resolution_note;card.append(note)}
+  hosts[1].append(card);
  }
 }
 async function hw53Poll(){
@@ -1289,8 +1276,8 @@ $("#ordf").onsubmit=async e=>{
   if(entries.some(([,item])=>HW53_UNVERIFIED_WINGS.has(Number(item.productCode))||HW53_UNVERIFIED_WINGS.has(Number(item.baccoProductCode)))){$("#ordok").textContent=hw53Tr("Prezzo alette non verificabile.","Wings price cannot be verified.");return}
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
   const items=entries.map(([,item])=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
-  const order={order_type:"dine_in",total:Number(total.toFixed(2)),notes:form.elements.o.value||null};
-  const draft={id:crypto.randomUUID(),access:session.access,session_id:session.session_id,table_number:session.table_number,device:hw53Device,order,items};
+  const name=form.elements.n.value.trim();const note=form.elements.o.value.trim();const order={order_type:"dine_in",total:Number(total.toFixed(2)),notes:[name?"Nome cliente: "+name:"",note].filter(Boolean).join(" · ")||null};
+  const summary=entries.map(([,item])=>({quantity:item.q,it:item.nameIt||item.n,en:item.nameEn||item.n,total:priceInCents(item.p)*item.q/100}));const draft={id:crypto.randomUUID(),access:session.access,session_id:session.session_id,table_number:session.table_number,device:hw53Device,order,items,summary};
   localStorage.setItem(hw53PendingKey,JSON.stringify(draft));pendingOrderDraft=draft;
   await hw53SendPersisted(draft);
   $("#ordok").textContent=hw53Tr("Richiesta inviata. Attendi la conferma del cameriere. Nessun pagamento effettuato.","Request sent. Wait for staff confirmation. No payment has been made.");
