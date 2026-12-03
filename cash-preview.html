@@ -110,6 +110,8 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 @media(max-width:1050px){.hw-cash .cash-dashboard{grid-template-columns:minmax(180px,1fr) minmax(0,2.5fr)}.hw-cash .cash-dashboard>.cash-side:last-child{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.hw-cash .cash-dashboard{display:flex;flex-direction:column;gap:12px}.hw-cash .cash-dashboard>*{width:100%;box-sizing:border-box}.hw-cash .cash-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-cash #cashTableCards{grid-template-columns:repeat(2,minmax(0,1fr));max-height:240px}.hw-cash .cash-dashboard>.cash-side:last-child{grid-template-columns:minmax(0,1fr)}.hw-cash .cash-metric strong{font-size:28px}}
 </style>
+<link rel="stylesheet" href="./assets/quick-price-keypad.css">
+<script src="./assets/quick-price-keypad.js"></script>
 </head>
 <body class="hw-ops hw-cash"><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
 <main class="hw-main"><div class="hw-pagehead"><div class="hw-kicker">Gestione incassi · Staging</div><h1>CASSA</h1><p id="status" role="status">Verifica accesso…</p></div>
@@ -137,7 +139,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 const $=id=>document.getElementById(id);
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const db=createClient('https://osilbdyogneeeaeaudns.supabase.co','sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg');
-window.hwNavBind?.(db,()=>({block:busy||!!pending||barBusy||counterBusy||!!counterRequest,dirty:counterCart.length>0}));
+window.hwNavBind?.(db,()=>({block:busy||!!pending||barBusy||counterBusy||!!counterRequest||window.HWQuickPrice?.isOpen(),dirty:counterCart.length>0}));
 
 const eur=c=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(c)/100);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -407,12 +409,10 @@ async function closeTable(){if($('closeTable').disabled)return;const b=current;i
 $('closeTable').onclick=closeTable;
 $('refresh').onclick=load;$('table').onchange=()=>{$('amount').value='';$('payPerson').value='';$('paymentStatus').textContent='';load()};$('saveCovers').onclick=()=>changeCovers(false);$('removeCovers').onclick=()=>changeCovers(true);$('payPerson').onchange=()=>{$('amount').value='';controls()};$('full').onclick=()=>{$('amount').value=(selectedBalance()/100).toFixed(2)};$('cash').onclick=()=>pay('cash');$('pos').onclick=()=>pay('pos');
 const quickDrinks=[{kind:'shot',name:'Shot',cents:350},{kind:'drink',name:'Drink',cents:700},{kind:'beer',name:'Birra',cents:600}];
-function quickPrice(value){const s=String(value??'').trim().replace(',','.');if(!/^\d{1,3}(\.\d{1,2})?$/.test(s))return null;const c=Math.round(Number(s)*100);return c>=1&&c<=99999?c:null}
-function askQuickPrice(name,initial){const raw=prompt('Prezzo unitario '+name+' (€)',(initial/100).toFixed(2).replace('.',','));if(raw===null)return null;const price=quickPrice(raw);if(price===null)alert('Inserisci un prezzo da €0,01 a €999,99 con al massimo due decimali.');return price}
 function counterQuickAllowed(){return counterAllowed&&!busy&&!barBusy&&!pending&&!legacyPending&&storageOK&&counterStorageOK&&!counterBusy&&!counterRequest&&!counterConfig}
 function renderCounterQuick(){
  const host=$('counterQuickDrinks');host.replaceChildren();
- for(const d of quickDrinks){const b=document.createElement('button');b.type='button';b.className='hw-button hw-primary';b.textContent=d.name+' · '+eur(d.cents);b.onclick=()=>{if(!counterQuickAllowed())return;const unit=askQuickPrice(d.name,d.cents);if(unit===null)return;if(counterCart.length>=50){alert('Limite articoli');return}counterCart.push({key:crypto.randomUUID(),quick_kind:d.kind,name:d.name,unit,qty:1,options:[]});renderCounterCart()};host.append(b)}
+ for(const d of quickDrinks){const b=document.createElement('button');b.type='button';b.className='hw-button hw-primary';b.textContent=d.name+' · '+eur(d.cents);b.onclick=async()=>{if(!counterQuickAllowed())return;const draft=counterCart;const unit=await window.HWQuickPrice.open(d.name,d.cents);if(unit===null||!counterQuickAllowed()||draft!==counterCart||$('counterPanel').hidden)return;if(counterCart.length>=50){alert('Limite articoli');return}counterCart.push({key:crypto.randomUUID(),quick_kind:d.kind,name:d.name,unit,qty:1,options:[]});renderCounterCart()};host.append(b)}
 }
 renderCounterQuick();
 function counterControls(){
@@ -437,7 +437,7 @@ function renderCounterProducts(){
 function renderCounterCart(){
  const host=$('counterCart');host.replaceChildren();
  counterCart.forEach((x,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.textContent=x.qty+' × '+x.name+(x.options.length?' · '+x.options.map(o=>o.label).join(', '):'')+' · '+eur(x.qty*x.unit);row.append(label);
- if(x.quick_kind){const edit=document.createElement('button');edit.type='button';edit.className='hw-button';edit.textContent='Prezzo';edit.onclick=()=>{if(!counterQuickAllowed())return;const value=askQuickPrice(x.name,x.unit);if(value!==null){x.unit=value;renderCounterCart()}};row.append(edit)}
+ if(x.quick_kind){const edit=document.createElement('button');edit.type='button';edit.className='hw-button';edit.textContent='Prezzo';edit.onclick=async()=>{if(!counterQuickAllowed())return;const value=await window.HWQuickPrice.open(x.name,x.unit,quickDrinks.find(d=>d.kind===x.quick_kind)?.cents??x.unit);if(value!==null&&counterQuickAllowed()&&counterCart.includes(x)&&!$('counterPanel').hidden){x.unit=value;renderCounterCart()}};row.append(edit)}
  for(const [t,delta] of [['−',-1],['+',1]]){const b=document.createElement('button');b.type='button';b.className='hw-button';b.textContent=t;b.onclick=()=>{if(counterBusy||counterRequest||busy||barBusy||pending)return;x.qty=Math.min(99,x.qty+delta);if(x.qty<=0)counterCart.splice(i,1);renderCounterCart()};row.append(b)}host.append(row)});
  $('counterTotal').textContent=eur(counterTotal());counterControls();
 }
