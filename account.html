@@ -70,17 +70,17 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 <main>
 <div class="kicker">YOUR HOMELYWOOD WORLD</div>
 <h1>Il tuo <span style="color:var(--go)">Homelywood ID.</span></h1>
-<p class="intro">Un’identità personale, permanente e gratuita. Registrarsi è facoltativo: puoi continuare a consultare il menù, prenotare e ordinare anche senza account.</p>
+<p class="intro">Accesso riservato agli operatori Homelywood. La registrazione clienti non è ancora disponibile. Il menù è consultabile senza account.</p>
 <div id="message" role="status" aria-live="polite"></div>
 <section class="panel" id="authPanel">
-<div class="tabs"><button class="tab active" id="loginTab" type="button">ACCEDI</button><button class="tab" id="signupTab" type="button">REGISTRATI</button></div>
+<div class="tabs"><button class="tab active" id="loginTab" type="button">ACCEDI</button><button class="tab" id="signupTab" type="button" hidden disabled style="display:none">REGISTRATI</button></div>
 <form id="loginForm">
 <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" required>
 <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required>
 <button class="primary" type="submit">ACCEDI</button>
 <button class="linkbtn" id="forgotBtn" type="button">Hai dimenticato la password?</button>
 </form>
-<form id="signupForm" class="hidden">
+<form id="signupForm" class="hidden" hidden inert style="display:none">
 <div class="grid"><div><label for="firstName">Nome</label><input id="firstName" autocomplete="given-name" required maxlength="80"></div><div><label for="lastName">Cognome</label><input id="lastName" autocomplete="family-name" required maxlength="80"></div></div>
 <label for="phone">Telefono (facoltativo)</label><input id="phone" type="tel" autocomplete="tel" maxlength="30">
 <label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" required>
@@ -113,13 +113,14 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 <p class="intro" id="staffMessage"></p>
 <button class="primary" id="staffLogoutBtn" type="button">ESCI DALL’ACCOUNT</button>
 </section>
-<p class="note">Homelywood ID · versione di test collegata esclusivamente all’ambiente staging.</p>
+<p class="note">Homelywood ID · Accesso operativo staff.</p>
 </main>
 <footer>HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
 <script>
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const POLICY_VERSION = "v1.0-draft";
+const CUSTOMER_REGISTRATION_ENABLED = false;
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.hwNavBind?.(supabaseClient,()=>({block:!!document.querySelector('form button[type=submit]:disabled')}));
 
@@ -141,7 +142,7 @@ async function logAccountActivity(user,action,area="account"){
 const forms = ["loginForm","signupForm","resetForm","newPasswordForm"];
 function message(text,error=false){$("message").textContent=text;$("message").classList.toggle("error",error);$("message").style.display="block"}
 function clearMessage(){$("message").style.display="none"}
-function showForm(which){forms.forEach(id=>$(id).classList.toggle("hidden",id!==which));$("loginTab").classList.toggle("active",which==="loginForm");$("signupTab").classList.toggle("active",which==="signupForm");clearMessage()}
+function showForm(which){if(!CUSTOMER_REGISTRATION_ENABLED&&which==="signupForm")which="loginForm";forms.forEach(id=>$(id).classList.toggle("hidden",id!==which));$("loginTab").classList.toggle("active",which==="loginForm");$("signupTab").classList.toggle("active",which==="signupForm");clearMessage()}
 function busy(form,on,text){const b=form.querySelector('button[type="submit"]');if(!b)return;b.disabled=on;if(on){b.dataset.label=b.textContent;b.textContent=text}else{b.textContent=b.dataset.label||b.textContent}}
 async function renderAccount(user){
   const {data:profile,error:profileError}=await supabaseClient.from("profiles")
@@ -196,7 +197,7 @@ $("loginForm").onsubmit=async e=>{
   finally{busy(f,false)}
 };
 $("signupForm").onsubmit=async e=>{
-  e.preventDefault();clearMessage();const f=e.currentTarget;
+  e.preventDefault();if(!CUSTOMER_REGISTRATION_ENABLED){message("La registrazione clienti non è ancora disponibile.",true);return;}clearMessage();const f=e.currentTarget;
   if(!$("terms").checked||!$("privacy").checked){message("Per continuare devi accettare i termini e confermare di aver letto l’informativa.",true);return}
   busy(f,true,"CREAZIONE ACCOUNT…");
   try{
