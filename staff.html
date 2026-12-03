@@ -399,12 +399,10 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     $("refresh").disabled=true;
     try{
       const [customerResult,tableResult]=await Promise.all([
-        db.from("customer_orders")
-          .select("id,order_code,order_type,requested_time,notes,order_status,created_at")
-          .order("created_at",{ascending:false}).limit(40),
+        Promise.resolve({data:[],error:null}), // V5.3: only Sala-approved dine-in orders reach Kitchen
         db.from("orders")
           .select("id,order_number,order_type,table_number,notes,status,created_at")
-          .eq("order_type","dine_in").order("created_at",{ascending:false}).limit(40)
+          .eq("order_type","dine_in").in("status",["received","accepted","preparing","ready"]).order("created_at",{ascending:false})
       ]);
       if(customerResult.error)throw customerResult.error;
       if(tableResult.error)throw tableResult.error;
@@ -435,8 +433,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       tableOrders.forEach(order=>order.items=tableItems.get(order.id)||[]);
 
       const rows=customerOrders.concat(tableOrders)
-        .sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime())
-        .slice(0,40);
+        .sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
 
       if(firstOrdersLoad){
         rows.forEach(order=>knownOrderIds.add(orderKey(order)));
@@ -466,8 +463,6 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
   function startRealtime(){
     if(realtimeChannel)db.removeChannel(realtimeChannel);
     realtimeChannel=db.channel("homelywood-kitchen-orders")
-      .on("postgres_changes",{event:"*",schema:"public",table:"customer_orders"},()=>loadOrders())
-      .on("postgres_changes",{event:"*",schema:"public",table:"customer_order_items"},()=>loadOrders())
       .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadOrders())
       .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},()=>loadOrders())
       .subscribe(status=>{
