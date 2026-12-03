@@ -1,5 +1,5 @@
 -- V5.3 Management: use the same pending queue as Sala, only open sessions.
--- Apply after catalog-parity, only in coordinated V5.3 rollout.
+-- Apply after counter-account and catalog-parity, only in coordinated V5.3 rollout.
 -- Existing authorization, ledger and reporting fields unchanged.
 CREATE OR REPLACE FUNCTION private.manager_daily_operations(p_day date)
  RETURNS jsonb
@@ -51,7 +51,8 @@ BEGIN
  select jsonb_build_object('day',d,'timezone','Europe/Rome','paid_cents',r.paid_cents,'cash_cents',r.cash_cents,'pos_cents',r.pos_cents,'payment_count',r.payment_count,
    'verified_closed_count',t.verified_closed_count,'unverified_closed_count',t.unverified_closed_count,
    'closed_total_cents',t.closed_total_cents,'closed_consumption_cents',t.closed_consumption_cents,'closed_cover_cents',t.closed_cover_cents,
-   'open_sessions',(select count(*) from public.sala_table_sessions where closed_at is null),
+   'open_sessions',(select count(*) from public.sala_table_sessions where closed_at is null and session_kind='table'),
+   'open_counter_sessions',(select count(*) from public.sala_table_sessions where closed_at is null and session_kind='counter'),
    'open_accounting_alerts',(select count(*) from public.sala_accounting_alerts where status='open'),
    'pending_customer_requests',(select count(*) from private.hw53_dine_requests r join public.sala_table_sessions s on s.id=r.session_id where r.status='pending' and s.closed_at is null))
  into output from receipts r cross join totals t;
