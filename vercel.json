@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "sh scripts/build-release.sh",
+  "outputDirectory": "release-public",
+  "installCommand": "",
+  "public": false
+}
