@@ -1,76 +1,44 @@
 #!/bin/sh
 set -eu
-if [ -e release-public ]; then echo 'Refusing to build into a pre-existing output directory' >&2; exit 1; fi
-mkdir -p release-public/assets
-test -f 'index.html'
-cp 'index.html' 'release-public/index.html'
-cmp 'index.html' 'release-public/index.html'
-test -f 'account.html'
-cp 'account.html' 'release-public/account.html'
-cmp 'account.html' 'release-public/account.html'
-test -f 'workspace.html'
-cp 'workspace.html' 'release-public/workspace.html'
-cmp 'workspace.html' 'release-public/workspace.html'
-test -f 'area-sala-live-preview.html'
-cp 'area-sala-live-preview.html' 'release-public/area-sala-live-preview.html'
-cmp 'area-sala-live-preview.html' 'release-public/area-sala-live-preview.html'
-test -f 'staff.html'
-cp 'staff.html' 'release-public/staff.html'
-cmp 'staff.html' 'release-public/staff.html'
-test -f 'cash-preview.html'
-cp 'cash-preview.html' 'release-public/cash-preview.html'
-cmp 'cash-preview.html' 'release-public/cash-preview.html'
-test -f 'manager-preview.html'
-cp 'manager-preview.html' 'release-public/manager-preview.html'
-cmp 'manager-preview.html' 'release-public/manager-preview.html'
-test -f 'manager-menu-preview.html'
-cp 'manager-menu-preview.html' 'release-public/manager-menu-preview.html'
-cmp 'manager-menu-preview.html' 'release-public/manager-menu-preview.html'
-test -f 'staff-access.html'
-cp 'staff-access.html' 'release-public/staff-access.html'
-cmp 'staff-access.html' 'release-public/staff-access.html'
-test -f 'assets/hero-bg.jpg'
-cp 'assets/hero-bg.jpg' 'release-public/assets/hero-bg.jpg'
-cmp 'assets/hero-bg.jpg' 'release-public/assets/hero-bg.jpg'
-test -f 'assets/logo-header.png'
-cp 'assets/logo-header.png' 'release-public/assets/logo-header.png'
-cmp 'assets/logo-header.png' 'release-public/assets/logo-header.png'
-test -f 'assets/logo-hero.png'
-cp 'assets/logo-hero.png' 'release-public/assets/logo-hero.png'
-cmp 'assets/logo-hero.png' 'release-public/assets/logo-hero.png'
-test -f 'assets/logo-hero.svg'
-cp 'assets/logo-hero.svg' 'release-public/assets/logo-hero.svg'
-cmp 'assets/logo-hero.svg' 'release-public/assets/logo-hero.svg'
-test -f 'assets/logo-optimized.svg'
-cp 'assets/logo-optimized.svg' 'release-public/assets/logo-optimized.svg'
-cmp 'assets/logo-optimized.svg' 'release-public/assets/logo-optimized.svg'
-test -f 'assets/logo.svg'
-cp 'assets/logo.svg' 'release-public/assets/logo.svg'
-cmp 'assets/logo.svg' 'release-public/assets/logo.svg'
-test -f 'assets/manager-menu.css'
-cp 'assets/manager-menu.css' 'release-public/assets/manager-menu.css'
-cmp 'assets/manager-menu.css' 'release-public/assets/manager-menu.css'
-test -f 'assets/manager-menu.js'
-cp 'assets/manager-menu.js' 'release-public/assets/manager-menu.js'
-cmp 'assets/manager-menu.js' 'release-public/assets/manager-menu.js'
-test -f 'assets/navigation.css'
-cp 'assets/navigation.css' 'release-public/assets/navigation.css'
-cmp 'assets/navigation.css' 'release-public/assets/navigation.css'
-test -f 'assets/navigation.js'
-cp 'assets/navigation.js' 'release-public/assets/navigation.js'
-cmp 'assets/navigation.js' 'release-public/assets/navigation.js'
-test -f 'assets/operations-completion.css'
-cp 'assets/operations-completion.css' 'release-public/assets/operations-completion.css'
-cmp 'assets/operations-completion.css' 'release-public/assets/operations-completion.css'
-test -f 'assets/operations-design.css'
-cp 'assets/operations-design.css' 'release-public/assets/operations-design.css'
-cmp 'assets/operations-design.css' 'release-public/assets/operations-design.css'
-test -f 'assets/style.css'
-cp 'assets/style.css' 'release-public/assets/style.css'
-cmp 'assets/style.css' 'release-public/assets/style.css'
-test -f 'assets/homelywood-design-v4.css'
-cp 'assets/homelywood-design-v4.css' 'release-public/assets/homelywood-design-v4.css'
-cmp 'assets/homelywood-design-v4.css' 'release-public/assets/homelywood-design-v4.css'
-count=$(find release-public -type f | wc -l | tr -d ' ')
-test "$count" = '23'
-printf 'Release allowlist verified: %s files\n' "$count"
+node <<'NODE'
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const files = [
+  "index.html",
+  "account.html",
+  "workspace.html",
+  "area-sala-live-preview.html",
+  "staff.html",
+  "cash-preview.html",
+  "manager-preview.html",
+  "manager-menu-preview.html",
+  "staff-access.html",
+  "assets/hero-bg.jpg",
+  "assets/logo-header.png",
+  "assets/logo-hero.png",
+  "assets/logo-hero.svg",
+  "assets/logo-optimized.svg",
+  "assets/logo.svg",
+  "assets/manager-menu.css",
+  "assets/manager-menu.js",
+  "assets/navigation.css",
+  "assets/navigation.js",
+  "assets/operations-completion.css",
+  "assets/operations-design.css",
+  "assets/style.css",
+  "assets/homelywood-design-v4.css"
+];
+const root = 'release-public';
+assert(!fs.existsSync(root), 'Output directory already exists');
+fs.mkdirSync(path.join(root, 'assets'), {recursive:true});
+for (const name of files) {
+  assert(fs.statSync(name).isFile(), name);
+  const target = path.join(root,name);
+  fs.copyFileSync(name,target);
+  assert(fs.readFileSync(name).equals(fs.readFileSync(target)), 'Copy mismatch: '+name);
+}
+assert.equal(fs.readdirSync(root).length,10);
+assert.equal(fs.readdirSync(path.join(root,'assets')).length,14);
+console.log('Release allowlist verified: '+files.length+' files');
+NODE
