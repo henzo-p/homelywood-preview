@@ -159,7 +159,7 @@ begin
  if exists(select 1 from public.sala_roman_shares where payment_id=r.id) then raise exception 'Payment already allocated';end if;
  update public.sala_roman_shares set payment_id=r.id where plan_id=p_plan and person_number=p_person;
  return r;
-end $function$
+end $function$;
 -- HW53 STATEMENT --
 CREATE FUNCTION public.hw53_reserve_roman(p_session uuid,p_request uuid,p_amount bigint,p_method text,p_expected_total bigint,p_expected_paid bigint,p_roman_plan uuid,p_roman_person integer) RETURNS jsonb
 LANGUAGE sql SET search_path TO '' AS $fn$ SELECT private.hw53_reserve_roman(p_session,p_request,p_amount,p_method,p_expected_total,p_expected_paid,p_roman_plan,p_roman_person) $fn$;
