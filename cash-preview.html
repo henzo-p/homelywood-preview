@@ -124,18 +124,19 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 <section class="hw-card vl-history"><h3>Storico incassi</h3><div id="history"></div></section>
 <section class="hw-card vl-close"><h3>Chiusura tavolo</h3><button class="hw-button hw-danger" id="closeTable" disabled>Chiudi sessione digitale</button><p id="closeStatus" role="status">La chiusura non fiscalizza su Bacco.</p></section></div></section></div>
 <aside class="cash-side"><section class="hw-card"><h2>Banco</h2><button class="hw-button" id="cashCounterButton" disabled>Conto veloce</button><p class="hw-warning">Vista predisposta · non operativo.</p></section>
+<section class="hw-card"><h2>Comande Bar</h2><p id="cashBarStatus" role="status">Verifica accesso…</p><div id="cashBarQueue"></div></section>
 <section class="hw-card"><h2>Kitchen</h2><p id="cashKitchenStatus" role="status">Verifica accesso…</p><div id="cashKitchenCounts" hidden><div class="cash-kitchen-row"><span>Ricevute / accettate</span><b id="cashKitchenReceived">—</b></div><div class="cash-kitchen-row"><span>In preparazione</span><b id="cashKitchenPreparing">—</b></div><div class="cash-kitchen-row"><span>Pronte</span><b id="cashKitchenReady">—</b></div></div></section></aside>
 </div></div></main><script type="module">
 const $=id=>document.getElementById(id);
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const db=createClient('https://osilbdyogneeeaeaudns.supabase.co','sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg');
-window.hwNavBind?.(db,()=>({block:busy||!!pending}));
+window.hwNavBind?.(db,()=>({block:busy||!!pending||barBusy}));
 
 const eur=c=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(c)/100);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let current=null,canPay=false,canClose=false,busy=false,pending=null,reservation=null,reservationFresh=false,storageOK=true,legacyPending=false,actorId='';
 const storageKey='homelywood-cash-v53-reservation-v1';
-let cashRows=[], overviewEpoch=0, overviewStale=false, kitchenView=false, overviewTimer=null;
+let cashRows=[], overviewEpoch=0, overviewStale=false, kitchenView=false, barView=false, barWrite=false, barBusy=false, overviewTimer=null;
 function cashBillState(b){
  if(!b||b.closed_at||!Number.isSafeInteger(Number(b.remaining_cents))||!Number.isSafeInteger(Number(b.paid_cents)))return 'unknown';
  if(b.reconciliation_required||Number(b.overpaid_cents)>0)return 'review';
@@ -175,15 +176,49 @@ function renderSelectedCashBill(){
 async function refreshKitchenView(epoch){
  if(!kitchenView){$('cashKitchenCounts').hidden=true;$('cashKitchenStatus').textContent='Non autorizzato alla vista cucina';return}
  try{
- const results=await Promise.all([['received','accepted'],['preparing'],['ready']].map(statuses=>db.from('orders').select('id',{count:'exact',head:true}).eq('order_type','dine_in').in('status',statuses)));
+ const rows=await rpc('hw53_department_queue',{p_department:'kitchen'});
  if(epoch!==overviewEpoch||busy)return;
- if(results.some(r=>r.error||!Number.isInteger(r.count)))throw Error('Stato cucina non verificato');
- ['cashKitchenReceived','cashKitchenPreparing','cashKitchenReady'].forEach((id,i)=>{$(id).textContent=String(results[i].count)});
+ if(!Array.isArray(rows))throw Error('Stato cucina non verificato');
+ [['received','accepted'],['preparing'],['ready']].forEach((states,i)=>{$(['cashKitchenReceived','cashKitchenPreparing','cashKitchenReady'][i]).textContent=String(rows.filter(r=>states.includes(r.status)).length)});
  $('cashKitchenCounts').hidden=false;$('cashKitchenStatus').textContent='Sola lettura · comande attive';
  }catch(e){if(epoch===overviewEpoch){$('cashKitchenCounts').hidden=true;$('cashKitchenStatus').textContent='Stato cucina non disponibile'}}
 }
+async function refreshBarView(epoch){
+ if(!barView){$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Bar non autorizzato o non attivo';return}
+ if(barBusy)return;
+ try{
+  const rows=await rpc('hw53_department_queue',{p_department:'bar'});
+  if(epoch!==overviewEpoch||busy||barBusy)return;
+  if(!Array.isArray(rows))throw Error('Coda non verificabile');
+  const host=$('cashBarQueue');host.replaceChildren();
+  $('cashBarStatus').textContent=rows.length?rows.filter(r=>r.status!=='ready').length+' da preparare · '+rows.filter(r=>r.status==='ready').length+' pronte':'Nessuna comanda Bar';
+  const labels={received:'Ricevuta',accepted:'Accettata',preparing:'In preparazione',ready:'Pronta'};
+  for(const row of rows){
+   const card=document.createElement('div');card.className='hw-card';card.style.marginTop='8px';
+   const add=(tag,str)=>{const e=document.createElement(tag);e.textContent=str;card.append(e);return e};
+   add('strong','Tavolo '+row.table_number+' · #'+row.order_number);
+   add('p',labels[row.status]||'Stato non verificato');
+   for(const item of Array.isArray(row.items)?row.items:[]){
+    add('div',item.quantity+' × '+item.product_name);
+    for(const opt of Array.isArray(item.selected_options)?item.selected_options:[]){const label=typeof opt==='string'?opt:opt?.display_label||opt?.label||opt?.name;if(label)add('small',label)}
+    if(item.notes)add('p','Nota: '+item.notes);
+   }
+   if(row.notes)add('p','Nota comanda: '+row.notes);
+   const next={received:['accepted','Accetta'],accepted:['preparing','Prepara'],preparing:['ready','Segna pronto']}[row.status];
+   if(next&&barWrite){
+    const button=add('button',next[1]);button.type='button';button.className='hw-button hw-primary';button.disabled=busy||!!pending||barBusy;
+    button.onclick=async()=>{if(busy||pending||barBusy)return;barBusy=true;controls();host.querySelectorAll('button').forEach(b=>b.disabled=true);
+     try{await rpc('hw53_department_advance',{p_order:row.id,p_department:'bar',p_revision:row.revision,p_status:next[0]})}
+     catch(e){alert('Verifica stato Bar: '+(e.message||'Riprova'))}
+     finally{barBusy=false;controls();void refreshCashOverview()}
+    };
+   }
+   host.append(card);
+  }
+ }catch(e){if(epoch===overviewEpoch){$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Coda Bar non disponibile'}}
+}
 async function refreshCashOverview(){
- if(busy||pending||document.hidden)return;
+ if(busy||pending||barBusy||document.hidden)return;
  const epoch=++overviewEpoch;
  try{
  const {data,error}=await db.from('sala_table_sessions').select('id,table_number').is('closed_at',null).order('opened_at');
@@ -201,14 +236,14 @@ async function refreshCashOverview(){
   const fresh=rows.find(t=>t.id===current.session_id)?.bill;
   if(!fresh||cashBillState(fresh)==='unknown'||['total_cents','paid_cents','remaining_cents','session_revision','cover_revision','reconciliation_required','payment_enabled','overpaid_cents'].some(k=>fresh[k]!==current[k]))markCashStale('Conto cambiato o non verificabile su questo dispositivo. Premi Aggiorna prima di incassare.');
  }
- await refreshKitchenView(epoch);
+ await Promise.all([refreshKitchenView(epoch),refreshBarView(epoch)]);
  }catch(e){if(epoch!==overviewEpoch||busy||pending)return;cashRows=[];renderCashOverview();for(const id of ['cashActive','cashPartial','cashOutstanding','cashSettled'])$(id).textContent='—';$('cashOverviewStatus').textContent='Panoramica non disponibile';if(current)markCashStale('Aggiornamento non riuscito. Verifica il conto con Aggiorna.')}
 }
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 function selectedPerson(){const val=$('payPerson').value;return val===''?null:Number(val)}
 function selectedBalance(){if(!current)return 0;const person=selectedPerson();return person===null?current.remaining_cents:(current.people.find(p=>p.person===person)?.remaining_cents||0)}
 function controls(){
- const frozen=!!reservation?.reserved,blocked=busy||!!pending||frozen||!reservationFresh||!storageOK||legacyPending||overviewStale;
+ const frozen=!!reservation?.reserved,blocked=busy||barBusy||!!pending||frozen||!reservationFresh||!storageOK||legacyPending||overviewStale;
  const enabled=canPay&&!blocked&&current?.payment_enabled===true&&selectedBalance()>0;
  for(const id of ['cash','pos','full'])$(id).disabled=!enabled;
  for(const id of ['saveCovers','removeCovers'])$(id).disabled=!(canPay&&!blocked&&current&&!current.closed_at&&!current.paid_cents);
@@ -304,5 +339,5 @@ $('hw53CancelReservation').onclick=cancelReservation;
 async function closeTable(){if($('closeTable').disabled)return;const b=current;if(!confirm('Chiudere la sessione digitale del tavolo '+b.table_number+'? Verifica separatamente Bacco.'))return;busy=true;controls();try{const result=await rpc('sala_close_table',{p_session:b.session_id,p_revision:b.session_revision});const row=Array.isArray(result)?result[0]:result;if(!row?.closed_at)throw Error('Chiusura non confermata');$('closeStatus').textContent='Sessione chiusa.';current=null;busy=false;await load();$('status').textContent='Sessione digitale chiusa. Nessuna fiscalizzazione Bacco.'}catch(e){$('closeStatus').textContent='Verifica chiusura: '+e.message;current=null;busy=false;await load()}finally{busy=false;controls()}}
 $('closeTable').onclick=closeTable;
 $('refresh').onclick=load;$('table').onchange=()=>{$('amount').value='';$('payPerson').value='';$('paymentStatus').textContent='';load()};$('saveCovers').onclick=()=>changeCovers(false);$('removeCovers').onclick=()=>changeCovers(true);$('payPerson').onchange=()=>{$('amount').value='';controls()};$('full').onclick=()=>{$('amount').value=(selectedBalance()/100).toFixed(2)};$('cash').onclick=()=>pay('cash');$('pos').onclick=()=>pay('pos');
-try{const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace('./account.html');throw Error('Accesso richiesto')}if(!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'view_orders'}))throw Error('Accesso Cassa non autorizzato');canPay=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'register_payment'});canClose=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'close_cash'});actorId=user.id;try{legacyPending=!!localStorage.getItem('homelywood-cash-pending-v1');pending=JSON.parse(localStorage.getItem(storageKey)||'null');if(pending&&pending.actorId!==actorId)storageOK=false}catch(e){storageOK=false}$('app').hidden=false;try{kitchenView=!!await rpc('staff_has_area_access',{p_area_key:'kitchen'})&&!!await rpc('staff_has_operation_access',{p_area_key:'kitchen',p_operation_key:'view_orders'})}catch{kitchenView=false}await load();overviewTimer=setInterval(refreshCashOverview,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshCashOverview()});window.addEventListener('pagehide',()=>clearInterval(overviewTimer),{once:true})}catch(e){$('status').textContent=e.message}
+try{const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace('./account.html');throw Error('Accesso richiesto')}if(!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'view_orders'}))throw Error('Accesso Cassa non autorizzato');canPay=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'register_payment'});canClose=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'close_cash'});actorId=user.id;try{legacyPending=!!localStorage.getItem('homelywood-cash-pending-v1');pending=JSON.parse(localStorage.getItem(storageKey)||'null');if(pending&&pending.actorId!==actorId)storageOK=false}catch(e){storageOK=false}$('app').hidden=false;try{kitchenView=!!await rpc('staff_has_area_access',{p_area_key:'kitchen'})&&!!await rpc('staff_has_operation_access',{p_area_key:'kitchen',p_operation_key:'view_orders'})}catch{kitchenView=false}try{barView=!!await rpc('staff_has_area_access',{p_area_key:'bar'})&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'view_orders'});barWrite=barView&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'update_order_status'})}catch{barView=barWrite=false}await load();overviewTimer=setInterval(refreshCashOverview,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshCashOverview()});window.addEventListener('pagehide',()=>clearInterval(overviewTimer),{once:true})}catch(e){$('status').textContent=e.message}
 </script></body></html>
