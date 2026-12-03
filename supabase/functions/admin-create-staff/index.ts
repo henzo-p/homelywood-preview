@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     const service = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: invited, error: inviteError } = await service.auth.admin.inviteUserByEmail(email, {
       data: { full_name: fullName, role, account_type: "staff" },
-      redirectTo: "https://homelywood-staging-preview-git-design-menu-alignment-henzo-org.vercel.app/account.html",
+      redirectTo: "https://homelywood-staging-preview.vercel.app/account.html",
     });
     if (inviteError || !invited.user) return json({ error: inviteError?.message || "invite_failed" }, 400, origin);
 
