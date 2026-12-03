@@ -13,5 +13,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/account-preview.html",
+      "destination": "/account.html",
+      "permanent": false
+    },
+    {
+      "source": "/account-test.html",
+      "destination": "/account.html",
+      "permanent": false
+    }
   ]
 }

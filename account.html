@@ -120,6 +120,16 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const POLICY_VERSION = "v1.0-draft";
+function classifyAuthEntry(hash, search){
+ const h=new URLSearchParams(hash.replace(/^#/,"")), q=new URLSearchParams(search);
+ const type=h.get("type");
+ return {flow:type==="invite"?"invite":type==="recovery"||q.get("mode")==="reset"?"recovery":null,token:h.get("access_token"),failed:h.has("error")||h.has("error_code")||q.has("error")||q.has("error_code")};
+}
+function validPasswordSession(entry,flow,recoveryId,session){
+ return !!(flow && !entry.failed && session?.user?.id && ((flow==="recovery"&&recoveryId===session.user.id)||(entry.token&&session.access_token===entry.token)));
+}
+const authEntry = classifyAuthEntry(location.hash, location.search);
+let passwordFlow=authEntry.flow, recoveryUserId=null, passwordUserId=null, passwordSaving=false;
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.hwNavBind?.(supabaseClient,()=>({block:!!document.querySelector('form button[type=submit]:disabled')}));
 
@@ -179,9 +189,18 @@ async function renderAccount(user){
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
 }
 async function checkSession(){
-  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
-  if(location.hash.includes("type=invite")){showForm("newPasswordForm");message("Invito Homelywood Staff: scegli una password personale per attivare il tuo account.");return}
-  const {data:{session}}=await supabaseClient.auth.getSession();
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(passwordSaving)return;
+  if(authEntry.failed||error){showForm("loginForm");message("Link non valido o scaduto. Accedi oppure richiedi un nuovo link.",true);return}
+  if(passwordFlow){
+    if(!validPasswordSession(authEntry,passwordFlow,recoveryUserId,session)){
+      passwordUserId=null;showForm(passwordFlow==="recovery"?"resetForm":"loginForm");message("Link non valido o scaduto. Richiedi un nuovo link.",true);return;
+    }
+    passwordUserId=session.user.id;
+    showForm("newPasswordForm");
+    if(passwordFlow==="invite")message("Invito Homelywood Staff: scegli una password personale per attivare il tuo account.");
+    return;
+  }
   if(session?.user){await renderAccount(session.user);return}
   showForm("loginForm");
 }
@@ -225,13 +244,28 @@ $("resetForm").onsubmit=async e=>{
 };
 $("newPasswordForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"SALVATAGGIO…");
-  try{const {error}=await supabaseClient.auth.updateUser({password:$("newPassword").value});if(error)throw error;message("Password aggiornata. Ora puoi accedere.");history.replaceState(null,"",location.pathname);showForm("loginForm")}
+  passwordSaving=true;
+  try{
+    const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+    if(userError||!passwordUserId||user?.id!==passwordUserId)throw new Error("Sessione di recupero non valida.");
+    const {error}=await supabaseClient.auth.updateUser({password:$("newPassword").value});if(error)throw error;
+    passwordFlow=null;passwordUserId=null;history.replaceState(null,"",location.pathname);
+    const {error:logoutError}=await supabaseClient.auth.signOut({scope:"local"});
+    showForm("loginForm");message(logoutError?"Password aggiornata. Ricarica la pagina per accedere.":"Password aggiornata. Ora puoi accedere.");
+  }
   catch(err){message("Non è stato possibile aggiornare la password. Richiedi un nuovo link di recupero.",true);console.error(err)}
-  finally{busy(f,false)}
+  finally{passwordSaving=false;busy(f,false)}
 };
 $("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
 $("staffLogoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-supabaseClient.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
-checkSession();
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"&&session?.user){
+    passwordFlow="recovery";recoveryUserId=session.user.id;
+    setTimeout(()=>{if(!passwordSaving&&passwordFlow==="recovery")void checkSession().catch(()=>message("Sessione di recupero non disponibile.",true));},0);
+  }
+});
+// Interactive login/signup render explicitly; initialization handles email callbacks.
+// Never call async Supabase APIs inside the auth-state callback.
+checkSession().catch(()=>message("Sessione non disponibile. Riprova.",true));
 </script>
 </body></html>
