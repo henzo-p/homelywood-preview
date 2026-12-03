@@ -221,16 +221,16 @@ async function send(){
  try{
   if(!await checkAccess()||!await allowed('create_order')){authorized=false;canCreate=false;$('salaLayout').hidden=true;throw Error('Permesso di invio non disponibile.')}
   await tables();if(!sessionFresh||sessions.get(requestedTable)?.id!==requestedSession||sessions.get(requestedTable)?.revision!==requestedRevision||drafts.get(requestedTable)?.stale)throw Error('Sessione tavolo cambiata. Verifica prima di inviare.');await menu();
-  const changed=items.some(x=>{const p=prods.find(y=>y.id===x.id);return !p||Math.round(p.price*100)!==Math.round(x.price*100)});
+  const changed=items.some(x=>{if(x.quick_kind)return !quickDrinks.some(d=>d.kind===x.quick_kind&&d.name===x.name)||!Number.isSafeInteger(cents(x.price))||cents(x.price)<1||cents(x.price)>99999||Number(x.price)!==cents(x.price)/100||!Number.isInteger(x.qty)||x.qty<1||x.qty>99||x.options.length!==0||x.id!==null;const p=prods.find(y=>y.id===x.id);return !p||Math.round(p.price*100)!==Math.round(x.price*100)});
   if(changed)throw Error('Prezzo o disponibilità cambiati. Verifica la bozza prima di inviare.');
-  for(const x of items){const r=await sb.rpc('get_staff_product_variations',{p_product_id:x.id});if(r.error)throw r.error;const available=new Map((r.data||[]).map(o=>[Number(o.bacco_code),Number(o.price)]));if(x.options.some(o=>!available.has(Number(o.bacco_code))||Math.round(available.get(Number(o.bacco_code))*100)!==Math.round(Number(o.price)*100)))throw Error('Varianti cambiate. Verifica la bozza prima di inviare.')}
+  for(const x of items){if(x.quick_kind)continue;const r=await sb.rpc('get_staff_product_variations',{p_product_id:x.id});if(r.error)throw r.error;const available=new Map((r.data||[]).map(o=>[Number(o.bacco_code),Number(o.price)]));if(x.options.some(o=>!available.has(Number(o.bacco_code))||Math.round(available.get(Number(o.bacco_code))*100)!==Math.round(Number(o.price)*100)))throw Error('Varianti cambiate. Verifica la bozza prima di inviare.')}
   submitted=true;
   const {data,error}=await sb.rpc('sala_send_assigned_order',{p_session_id:requestedSession,p_revision:requestedRevision,p_items:items.map(x=>({...(x.quick_kind?{quick_kind:x.quick_kind}:{product_id:x.id}),quantity:x.qty,person_id:x.personId??0,notes:x.note,unit_price:(cents(x.price)+x.options.reduce((s,o)=>s+cents(o.price),0))/100,line_total:lineCents(x)/100,selected_options:x.options.map(o=>({bacco_code:o.bacco_code}))})),p_notes:$('notes').value});
   if(error){if(!error.code||/^(PGRST000|PGRST001|PGRST002|PGRST003|57014|08)/.test(error.code)){uncertain=true;}throw error}
   if(!data){uncertain=true;throw Error('Conferma ordine non ricevuta')}
-  items.length=0;if(drafts.has(requestedTable))drafts.get(requestedTable).notes='';$('notes').value='';$('feedback').textContent='Comanda inviata alla cucina · '+data;await tables().catch(()=>{});
+  items.length=0;if(drafts.has(requestedTable))drafts.get(requestedTable).notes='';$('notes').value='';$('feedback').textContent='Comanda inviata ai reparti · '+data;await tables().catch(()=>{});
  }catch(e){if(submitted&&(!e.code||/^(PGRST000|PGRST001|PGRST002|PGRST003|57014|08)/.test(e.code)))uncertain=true;
- $('feedback').textContent=uncertain?'Esito invio incerto. Verifica in Cucina prima di ripetere la comanda. Bozza conservata.':('Invio non riuscito: '+(e.message||String(e)));
+ $('feedback').textContent=uncertain?'Esito invio incerto. Verifica in Sala, Cucina e Bar prima di ripetere la comanda. Bozza conservata.':('Invio non riuscito: '+(e.message||String(e)));
  }finally{sending=false;$('table').disabled=uncertain;$('scan').disabled=uncertain;$('manual').disabled=uncertain;$('selectNumber').disabled=uncertain;$('refresh').disabled=false;$('notes').disabled=uncertain;cart();products()}
 }
 $('splitSummary').addEventListener('click',e=>{const b=e.target.closest('[data-assign]');if(b)editAssignment(b.dataset.assign)});
