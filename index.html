@@ -389,7 +389,7 @@ const T = {
 // Funzione per applicare la lingua globale
 const applyLang = (lang) => {
   const langData = T[lang] || T.it;
-  const modifierStatus=document.querySelector("#menu-modifier-status");if(modifierStatus&&!modifierStatus.hidden){if(modifierStatus.dataset.state==="error")modifierStatus.textContent=lang==="en"?"Options could not be loaded. You can still browse the menu, but online ordering is temporarily unavailable. Please try again later or contact our staff.":"Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";else{const missing=modifierStatus.dataset.unmapped==="true";modifierStatus.textContent=lang==="en"?(missing?"Menu synced. Some informational items are not linked to a Bacco item and cannot be ordered online.":"Menu and Bacco options synced."):(missing?"Menu sincronizzato. Alcune voci informative non sono collegate a un articolo Bacco e non possono essere ordinate online.":"Menu e opzioni Bacco sincronizzati.")}}
+  const modifierStatus=document.querySelector("#menu-modifier-status");if(modifierStatus&&!modifierStatus.hidden&&modifierStatus.dataset.state==="error")modifierStatus.textContent=lang==="en"?"Options could not be loaded. You can still browse the menu, but online ordering is temporarily unavailable. Please try again later or contact our staff.":"Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";
   const hoy = document.getElementById('hoy');
   if (hoy) hoy.textContent = lang === "en" ? ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()] + ": " + H[new Date().getDay()] : "Oggi (" + D[new Date().getDay()].toLowerCase() + "): " + H[new Date().getDay()];
   const tiles=document.querySelectorAll(".home-shortcuts .home-tile");
@@ -857,7 +857,7 @@ async function readMenuModifiers(){
   }));
   publicationLoaded=true;
   menuModifiersReady=true;
-  if(status){status.hidden=false;status.dataset.state="ready";status.dataset.unmapped=String(!!unmapped);status.textContent=lang==="en"?(unmapped?"Menu synced. Some informational items are not linked to a Bacco item and cannot be ordered online.":"Menu and Bacco options synced."):(unmapped?"Menu sincronizzato. Alcune voci informative non sono collegate a un articolo Bacco e non possono essere ordinate online.":"Menu e opzioni Bacco sincronizzati.");status.classList.remove("error")}
+  if(status){status.hidden=true;status.dataset.state="ready";status.dataset.unmapped=String(!!unmapped);status.textContent="";status.classList.remove("error")}
   console.info("Homelywood staging menu mapping:",{mapped,customizable,unmapped,unavailable,products:products.length,variations:variations.length});
   rMenu();syncCartPrices();rCart();if(activeCustomization){const [a,b]=activeCustomization.split('.').map(Number);const item=M[a]?.i[b];if(!item||!isVisibleMenuItem(item))closeCustomizer();else renderCustomizer();}
   return true;
