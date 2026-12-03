@@ -1,0 +1,2 @@
+# Navigation V2 — review candidate
+Changes only shared navigation assets. Language dropdown is in the public header and opens right-aligned, vertically; original controls and event handlers retained. Desktop public shortcuts replace bottom bar only at >=1050px; mobile retains bottom navigation. Staff quick links use verified permissions and context. Drawer is outside legacy header CSS. No new backend, notifications or production changes. Browser/device validation is still required; not proof of permission or in-flight workflow coverage.
