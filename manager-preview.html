@@ -167,6 +167,22 @@ body.hw-manager{--tx:var(--hw-text);--mt:var(--hw-muted);--go:var(--hw-gold);--l
 <div class="mgr-stat"><small>Account attivi</small><strong id="statActive">—</strong><span>Clienti attivi</span></div>
 <div class="mgr-stat"><small>Consenso marketing</small><strong id="statMarketing">—</strong><span>Percentuale sul totale</span></div>
 </div>
+<section id="operationsReport" class="mgr-card mgr-hidden" aria-labelledby="operationsReportTitle" style="margin-bottom:20px">
+ <div class="mgr-topline"><div><div class="mgr-kicker">STAGING · SOLA LETTURA</div><h2 id="operationsReportTitle">RIEPILOGO OPERATIVO</h2></div><button id="operationsRefresh" class="mgr-logout" type="button">AGGIORNA</button></div>
+ <p class="mgr-intro">Incassi digitali registrati, inclusi quelli di prova. Non rappresentano il fatturato fiscale Bacco.</p>
+ <div class="mgr-tools"><label for="operationsDay">Giorno contabile (Europe/Rome)</label><input id="operationsDay" type="date"></div>
+ <p id="operationsStatus" role="status" aria-live="polite">Caricamento…</p>
+ <div id="operationsValues" hidden>
+ <div class="mgr-stats">
+ <div class="mgr-stat"><small>Incassi registrati</small><strong id="opsPaid">—</strong><span id="opsPaymentCount"></span></div>
+ <div class="mgr-stat"><small>Contanti</small><strong id="opsCash">—</strong><span>Data di incasso</span></div>
+ <div class="mgr-stat"><small>Carta / POS</small><strong id="opsPos">—</strong><span>Data di incasso</span></div>
+ <div class="mgr-stat"><small>Conti chiusi verificati</small><strong id="opsClosedTotal">—</strong><span id="opsClosedCount"></span></div>
+ </div>
+ <p id="opsBreakdown"></p><p id="opsCurrent"></p><p id="opsAlerts" role="status"></p>
+ <p class="mgr-footnote">Gli incassi sono aggregati per data di registrazione, i conti chiusi per data di chiusura: non devono necessariamente coincidere. Gli ordini cliente non ancora associati al conto tavolo e gli incassi esterni non sono inclusi.</p>
+ </div>
+</section>
 <div class="mgr-tabs" role="tablist">
 <button class="mgr-tab active" id="customersTab" type="button">CLIENTI</button>
 <button class="mgr-tab mgr-hidden" id="staffTab" type="button">STAFF &amp; RUOLI</button>
@@ -242,7 +258,35 @@ async function loadDashboard(user){
   staff=res.data||[];renderStaff();
  }
  setView(true);
+ void loadOperationsReport();
 }
+let operationsEpoch=0;
+function reportCurrency(cents){return new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(cents)/100)}
+async function loadOperationsReport(){
+ const epoch=++operationsEpoch, section=$("operationsReport"), values=$("operationsValues"), status=$("operationsStatus"), date=$("operationsDay");
+ values.hidden=true;status.textContent="Caricamento…";$("operationsRefresh").disabled=true;
+ try{
+  const permission=await sb.rpc("staff_has_operation_access",{p_area_key:"management",p_operation_key:"view_reports"});
+  if(epoch!==operationsEpoch)return;
+  if(permission.error)throw permission.error;
+  if(permission.data!==true){section.classList.add("mgr-hidden");return}
+  section.classList.remove("mgr-hidden");
+  if(!date.value){date.value=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+  const {data,error}=await sb.rpc("manager_daily_operations",{p_day:date.value});
+  if(epoch!==operationsEpoch)return;
+  if(error||!data)throw error||new Error("Report unavailable");
+  for(const [id,key] of [["opsPaid","paid_cents"],["opsCash","cash_cents"],["opsPos","pos_cents"],["opsClosedTotal","closed_total_cents"]])$(id).textContent=reportCurrency(data[key]);
+  $("opsPaymentCount").textContent=Number(data.payment_count)+" registrazioni";
+  $("opsClosedCount").textContent=Number(data.verified_closed_count)+" conti verificati";
+  $("opsBreakdown").textContent="Conti chiusi: consumazioni "+reportCurrency(data.closed_consumption_cents)+" · coperti "+reportCurrency(data.closed_cover_cents);
+  $("opsCurrent").textContent="Situazione attuale: "+Number(data.open_sessions)+" tavoli aperti · "+Number(data.pending_customer_requests)+" richieste cliente in attesa";
+  $("opsAlerts").textContent=Number(data.open_accounting_alerts)+" segnalazioni contabili aperte · "+Number(data.unverified_closed_count)+" chiusure del giorno da riconciliare";
+  status.textContent="Dati aggiornati · "+data.day;
+  values.hidden=false;
+ }catch(error){if(epoch===operationsEpoch){section.classList.remove("mgr-hidden");status.textContent="Riepilogo non disponibile. Riprova.";console.warn("Riepilogo operativo",error)}}finally{if(epoch===operationsEpoch)$("operationsRefresh").disabled=false}
+}
+$("operationsRefresh").addEventListener("click",loadOperationsReport);
+$("operationsDay").addEventListener("change",loadOperationsReport);
 function renderCustomers(){
  const q=$("searchUser").value.trim().toLowerCase(), mk=$("marketingFilter").value;
  const rows=customers.filter(u=>(!q||[u.public_code,u.full_name,u.email,u.phone].some(v=>String(v||"").toLowerCase().includes(q)))&&(mk==="all"||(mk==="yes"?u.marketing_accepted:!u.marketing_accepted)));
