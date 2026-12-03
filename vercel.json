@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "connect-src 'self' https://osilbdyogneeeaeaudns.supabase.co wss://osilbdyogneeeaeaudns.supabase.co; object-src 'none'; base-uri 'self';"
+          "value": "connect-src 'self' https://szteaeceblbxplnpnrpt.supabase.co wss://szteaeceblbxplnpnrpt.supabase.co; object-src 'none'; base-uri 'self';"
         },
         {
           "key": "X-Robots-Tag",

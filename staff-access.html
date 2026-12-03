@@ -19,7 +19,7 @@
 #hw53QrLink{overflow-wrap:anywhere;display:block;margin:10px 0}
 @media print{body>*{display:none!important}body>main.wrap{display:block!important;margin:0!important;width:100%!important}main.wrap>*{display:none!important}#hw53QrPanel{display:block!important;background:white!important;border:0!important;margin:0!important;padding:0!important}#hw53QrPanel>*{display:none!important}#hw53QrLabel{display:block!important;margin:0 auto!important;break-inside:avoid}#hw53QrLabel canvas{width:55mm!important;height:55mm!important}}
 </style></head>
-<body class="hw-ops hw-staff-access"><main class="wrap">
+<body class="hw-ops hw-staff-access"><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.3 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div><main class="wrap">
 <header class="top"><div><div class="kicker">HOMELYWOOD ID · CONTROL ROOM</div><h1 class="title">ACCOUNT <span style="color:var(--lime)">STAFF.</span></h1><div class="muted">Crea account e configura aree e operazioni autorizzate.</div></div><a class="btn" href="./manager-preview.html">← TORNA ALLA CONTROL ROOM</a></header>
 <div id="message" class="msg" role="status"></div>
 <section class="card">
@@ -40,15 +40,15 @@
 <form id="hw53QrForm"><div class="grid"><label class="field">Numero tavolo<input id="hw53QrNumber" inputmode="numeric" pattern="[1-9][0-9]{0,3}" required maxlength="4" autocomplete="off"></label><button class="btn primary" id="hw53QrCreate" type="submit">GENERA / RECUPERA QR</button></div></form>
 <p id="hw53QrStatus" role="status" aria-live="polite"></p><div id="hw53QrList"></div>
 <button class="btn" type="button" id="hw53QrRefresh">Aggiorna elenco</button>
-<div id="hw53QrLabel" hidden><strong>HOMELYWOOD</strong><h2 id="hw53QrTable"></h2><canvas id="hw53QrCanvas" role="img" aria-label="QR permanente del tavolo"></canvas><p>Scansiona · Ordina · Attendi la Sala</p><p>Scan · Order · Wait for staff</p><small>homelywood.app</small></div>
+<div id="hw53QrLabel" hidden><strong>HOMELYWOOD</strong><h2 id="hw53QrTable"></h2><canvas id="hw53QrCanvas" role="img" aria-label="QR permanente del tavolo"></canvas><p>Scansiona · Ordina · Attendi la Sala</p><p>Scan · Order · Wait for staff</p><small>SOLO TEST · NON USARE NEL LOCALE</small></div>
 <a id="hw53QrLink" hidden target="_blank" rel="noopener noreferrer"></a>
-<p class="muted" id="hw53QrNotice" hidden>Etichetta definitiva per homelywood.app: stampa soltanto dopo aver verificato il dominio e il QR con uno smartphone. Il link di prova usa invece questa anteprima.</p>
+<p class="muted" id="hw53QrNotice" hidden>QR esclusivamente di collaudo: non stampare o usare nel locale.</p>
 <div class="actions"><button class="btn" id="hw53QrTest" type="button" disabled>Apri link di prova</button><button class="btn primary" id="hw53QrPrint" type="button" disabled>Stampa etichetta</button></div>
 </section>
 </main>
 <script>
 (()=> {
-const URL="https://osilbdyogneeeaeaudns.supabase.co",KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg",db=window.supabase.createClient(URL,KEY);
+const URL="https://szteaeceblbxplnpnrpt.supabase.co",KEY="sb_publishable_09weQ9HSLsnBu5OmmOMiRA_UTil1tk6",db=window.supabase.createClient(URL,KEY);
 window.hwNavBind?.(db,()=>({block:document.getElementById('submit').disabled||hw53QrBusy,dirty:!!(document.getElementById('fullName').value||document.getElementById('email').value||document.querySelector('#staffForm input:checked'))}));
 
 const areas={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community",bar:"Bar / Banco"};
@@ -94,11 +94,11 @@ let hw53QrBusy=false,hw53QrSelected=null;
 const hw53Uuid=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function hw53QrControls(){
  $("hw53QrCreate").disabled=hw53QrBusy;$("hw53QrRefresh").disabled=hw53QrBusy;
- $("hw53QrTest").disabled=hw53QrBusy||!hw53QrSelected;$("hw53QrPrint").disabled=hw53QrBusy||!hw53QrSelected;
+ $("hw53QrTest").disabled=hw53QrBusy||!hw53QrSelected;$("hw53QrPrint").disabled=true;
 }
 function hw53ShowQr(row){
  if(!/^[1-9][0-9]{0,3}$/.test(row.table_number)||!hw53Uuid(row.qr_key)||typeof qrcode!=="function")throw Error("QR non verificabile");
- const url=new window.URL("https://homelywood.app/");url.searchParams.set("qr",row.qr_key);url.hash="menu";
+ const url=new window.URL("./index.html",location.href);url.searchParams.set("qr",row.qr_key);url.hash="menu";
  const code=qrcode(0,"M");code.addData(url.href);code.make();
  const n=code.getModuleCount(),cell=8,margin=4,c=$("hw53QrCanvas");
  c.width=c.height=(n+2*margin)*cell;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#000";
@@ -129,7 +129,7 @@ $("hw53QrForm").onsubmit=async e=>{
  finally{hw53QrBusy=false;hw53QrControls();void hw53LoadQrs()}
 };
 $("hw53QrRefresh").onclick=hw53LoadQrs;
-$("hw53QrPrint").onclick=()=>{if(hw53QrSelected&&!hw53QrBusy)window.print()};
+$("hw53QrPrint").onclick=()=>{};
 $("hw53QrTest").onclick=()=>{if(!hw53QrSelected||hw53QrBusy)return;const u=new window.URL("./index.html",location.href);u.searchParams.set("qr",hw53QrSelected.qr_key);u.hash="menu";window.open(u.href,"_blank","noopener,noreferrer")};
 
 render();applyRolePreset();init().catch(e=>message(e.message,true));

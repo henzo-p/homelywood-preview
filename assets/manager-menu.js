@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
+const SUPABASE_URL = "https://szteaeceblbxplnpnrpt.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_09weQ9HSLsnBu5OmmOMiRA_UTil1tk6";
 const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let hwNavCatalogWrites=0;
 window.hwNavBind?.(sb,()=>({block:saving||hwNavCatalogWrites>0,dirty:hasEdits()}));
