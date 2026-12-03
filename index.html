@@ -757,6 +757,8 @@ const knownMenuCodes=new WeakMap();
 let publicationLoaded=false;
 const WINGS_BACCO_SIZE_CODES=[2215,2216,2217];
 const WINGS_STYLE_CODES=new Set([3401,3402]);
+// Keep menu content and displayed prices; block unverified format mapping.
+const HW53_UNVERIFIED_WINGS=new Set([9054,2215,2216,2217]);
 let menuModifiersReady=false,menuLoad=null,menuRefreshTimer=null,cartPriceRevision=0,cartPricesChanged=false,orderSubmitting=false;
 const livePriceOptions=new WeakMap();
 let pricedWingsCodes=new Set();
@@ -954,7 +956,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
   const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
-  const hasBaccoProduct=Number(x[8])>0&&x[11]!==false;
+  const hasBaccoProduct=Number(x[8])>0&&x[11]!==false&&!HW53_UNVERIFIED_WINGS.has(Number(x[8]));
   const disabled=menuModifiersReady&&hasBaccoProduct?"":"disabled";
   const label=hasBaccoProduct?(mods.length?(lang==="en"?"Customise and add ":"Personalizza e aggiungi "):(lang==="en"?"Add ":"Aggiungi ")):(lang==="en"?"Not available online: ":"Non disponibile online: ");
   return '<div class="vr"><span>'+(v[0]?esc(variantDisplayLabel(v[0],lang))+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(lang==="en"?x[1]:x[0])+(lang==="en"?" to cart":" al carrello")+'">+</button></div>';
@@ -994,7 +996,7 @@ function rMenu(){
 
 
 function add(k){
- const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false)return;
+ const[a,b,c]=k.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false||HW53_UNVERIFIED_WINGS.has(Number(item[8])))return;
  const variant=priceOptions(item)[c]||priceOptions(item)[0],variantLabel=String(variant[0]||"").trim(),key=a+"."+b+"."+c+".";
  cart[key]=cart[key]||{n:lang==="it"?item[0]:item[1],nameIt:item[0],nameEn:item[1],baccoName:String(item[10]?.name||item[0]),p:Number(variant[1])||0,q:0,productCode:item[8]||null,options:[],selectedOptions:[],variationCodes:[],sourceKey:a+"."+b,variantIndex:c,variantLabel,customizable:false};
  cart[key].q++;rCart();
@@ -1031,7 +1033,7 @@ function renderCustomizer(){
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
 function openCustomizer(key,variantIndex=0,editCartKey=null){
- const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false)return;
+ const[a,b]=key.split(".").map(Number),item=M[a]?.i[b];if(!item||!(Number(item[8])>0)||item[11]===false||HW53_UNVERIFIED_WINGS.has(Number(item[8])))return;
  if(!(item[9]||[]).length){if(!editCartKey)add(key+"."+variantIndex);return}
  activeCustomization=a+"."+b;activeEditCartKey=editCartKey;customizerSelected=new Set();customizerQty=1;activeVariantIndex=variantIndex||0;
  if(editCartKey&&cart[editCartKey]){const existing=cart[editCartKey];(existing.variationCodes||[]).forEach(code=>{if(!(priceOptions(item).length>1&&Number(code)===3521))customizerSelected.add(Number(code))});customizerQty=existing.q||1;activeVariantIndex=Number(existing.variantIndex)||0}
@@ -1040,7 +1042,7 @@ function openCustomizer(key,variantIndex=0,editCartKey=null){
 }
 function addCustomizedToCart(){
  if(!activeCustomization)return;
- const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];if(!item||!(Number(item[8])>0)||item[11]===false){closeCustomizer();return;}
+ const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];if(!item||!(Number(item[8])>0)||item[11]===false||HW53_UNVERIFIED_WINGS.has(Number(item[8]))){closeCustomizer();return;}
  const options=priceOptions(item),variant=options[activeVariantIndex]||options[0];
  const selected=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))),selectedCodes=selected.map(v=>Number(v.code));
  const isClassicWings=Number(item[8])===9054;
@@ -1086,7 +1088,7 @@ function selectedOrderMode(){return "dine_in"}
 function unavailableCartItems(mode){
  return Object.entries(cart).filter(([,line])=>{
   const [category,index]=line.sourceKey.split(".").map(Number),item=M[category]?.i[index];
-  return !menuModifiersReady||!mode||!item||item[8]!==line.productCode||item.orderModes?.[mode]!==true;
+  return !menuModifiersReady||!mode||!item||item[8]!==line.productCode||HW53_UNVERIFIED_WINGS.has(Number(item[8]))||item.orderModes?.[mode]!==true;
  });
 }
 function updateCheckoutFulfillmentFields(){
@@ -1283,7 +1285,7 @@ $("#ordf").onsubmit=async e=>{
  try{
   if(!await loadMenuModifiers()||revision!==cartPriceRevision||!Object.keys(cart).length||session!==hw53Session||unavailableCartItems("dine_in").length){$("#ordok").textContent=hw53Tr("Verifica prezzi e disponibilità prima di inviare.","Review prices and availability before submitting.");return}
   const entries=Object.entries(cart);
-  if(entries.some(([,item])=>item.productCode===9054&&!pricedWingsCodes.has(item.baccoProductCode))){$("#ordok").textContent=hw53Tr("Prezzo alette non verificabile.","Wings price cannot be verified.");return}
+  if(entries.some(([,item])=>HW53_UNVERIFIED_WINGS.has(Number(item.productCode))||HW53_UNVERIFIED_WINGS.has(Number(item.baccoProductCode)))){$("#ordok").textContent=hw53Tr("Prezzo alette non verificabile.","Wings price cannot be verified.");return}
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
   const items=entries.map(([,item])=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
   const order={order_type:"dine_in",total:Number(total.toFixed(2)),notes:form.elements.o.value||null};
