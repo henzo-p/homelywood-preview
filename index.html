@@ -250,7 +250,7 @@
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting||!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
+window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting,uncertain:!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
 
 
 // Traduzioni globali per l'app

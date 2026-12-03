@@ -199,6 +199,7 @@ body.hw-manager{--tx:var(--hw-text);--mt:var(--hw-muted);--go:var(--hw-gold);--l
 const SUPABASE_URL="https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 let sb=null, customers=[], staff=[];
+let hwNavManagerWrites=0;
 function auditDeviceInfo(){
  const ua=navigator.userAgent||"";
  return {device:/iPhone|iPad|iPod|Android/.test(ua)?"Mobile":/Macintosh|Windows|Linux/.test(ua)?"Desktop":"Dispositivo",
@@ -215,7 +216,7 @@ async function initSupabase(){
  try{sdk=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")}
  catch(e){sdk=await import("https://esm.sh/@supabase/supabase-js@2")}
  sb=sdk.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-window.hwNavBind?.(sb,()=>({}));
+window.hwNavBind?.(sb,()=>({block:hwNavManagerWrites>0}));
 
  return sb;
 }
@@ -267,7 +268,7 @@ $("staffBody").addEventListener("change",async e=>{
  const areaInput=e.target.closest("input[data-area-user]");
  const managerInput=e.target.closest("input[data-staff-id]");
  const input=areaInput||managerInput;if(!input)return;
- input.disabled=true;const desired=input.checked;
+ input.disabled=true;const desired=input.checked;hwNavManagerWrites++;
  try{
   if(areaInput){
    const {error}=await sb.rpc("set_staff_area_permission",{target_user_id:areaInput.dataset.areaUser,area_key:areaInput.dataset.areaKey,can_access:desired,p_device_info:auditDeviceInfo()});if(error)throw error;
@@ -276,7 +277,7 @@ $("staffBody").addEventListener("change",async e=>{
   }
   const {data,error:refreshError}=await sb.rpc("admin_list_staff");if(refreshError)throw refreshError;staff=data||[];renderStaff();
   showMessage(areaInput?(desired?"Accesso area concesso.":"Accesso area revocato."):(desired?"Permesso Manager assegnato.":"Permesso Manager revocato."));
- }catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}
+ }catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}finally{hwNavManagerWrites--}
 });
 async function openStaffDetail(id){
  const person=staff.find(x=>x.user_id===id);if(!person)return;

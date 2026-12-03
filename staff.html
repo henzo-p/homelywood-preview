@@ -200,7 +200,8 @@ body.hw-kitchen{background:#111;padding:0}
   const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-window.hwNavBind?.(db,()=>({block:!!document.querySelector("#orders [data-order-status]:disabled")&&[...document.querySelectorAll("#orders [data-order-status]:disabled")].some(b=>b.textContent.includes("AGGIORNAMENTO"))}));
+let hwNavKitchenWrites=0;
+window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById("login-button")?.disabled===true}));
 
   const $ = id => document.getElementById(id);
   function auditDeviceInfo(){
@@ -532,10 +533,11 @@ window.hwNavBind?.(db,()=>({block:!!document.querySelector("#orders [data-order-
     const ackButton=event.target.closest("[data-ack-order-id]");
     if(ackButton){
       const key=ackButton.dataset.ackOrderId;
-      pendingNewOrderIds.delete(key);
+      hwNavKitchenWrites++;
+      try{pendingNewOrderIds.delete(key);
       acknowledgedOrderIds.add(key);
       await audit("order_acknowledged","Presa visione ordine "+key);
-      renderOrders(currentOrders);
+      renderOrders(currentOrders);}finally{hwNavKitchenWrites--}
       return;
     }
 
@@ -547,6 +549,7 @@ window.hwNavBind?.(db,()=>({block:!!document.querySelector("#orders [data-order-
     if(!id||!nextStatus||button.disabled)return;
     button.disabled=true;
     button.textContent="AGGIORNAMENTO…";
+    hwNavKitchenWrites++;
     try{
       const functionName=source==="table"?"staff_update_table_order_status":"staff_update_customer_order_status";
       const {error}=await db.rpc(functionName,{p_order_id:id,p_status:nextStatus});
@@ -561,7 +564,7 @@ window.hwNavBind?.(db,()=>({block:!!document.querySelector("#orders [data-order-
       $("global-error").textContent="Non è stato possibile aggiornare l'ordine: "+(error.message||String(error));
       button.disabled=false;
       button.textContent=nextStatus==="accepted"?"ACCETTA ORDINE":nextStatus==="preparing"?"INIZIA PREPARAZIONE":"SEGNA PRONTO";
-    }
+    }finally{hwNavKitchenWrites--}
   });
 
   db.auth.onAuthStateChange((_event,session)=>{

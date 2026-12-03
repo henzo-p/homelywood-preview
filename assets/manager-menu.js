@@ -3,7 +3,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-window.hwNavBind?.(sb,()=>({block:saving,dirty:changedCount()>0||JSON.stringify(afterpartyValues())!==JSON.stringify(Object.fromEntries(Object.keys(afterpartyValues()).map(k=>[k,settings[k]??null])))}));
+let hwNavCatalogWrites=0;
+window.hwNavBind?.(sb,()=>({block:saving||hwNavCatalogWrites>0,dirty:hasEdits()}));
 
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(n)||0);
@@ -356,27 +357,35 @@ function saveDescription(){
  $("descriptionModal").hidden=true;renderProductRows();
 }
 async function createGroup(){
+ hwNavCatalogWrites++;try{
  const name=$("newGroupName").value.trim();if(!name)return toast("Inserisci il nome del gruppo.");
  const {error}=await sb.from("manager_addon_groups").insert({name,sort_order:groups.length+1});if(error){message("Creazione gruppo non riuscita: "+error.message,true);return;}
  $("newGroupName").value="";queueRefresh();toast("Gruppo creato.");
+ }finally{hwNavCatalogWrites--}
 }
 async function createAddon(){
+ hwNavCatalogWrites++;try{
  const groupId=$("newAddonGroup").value,name=$("newAddonName").value.trim(),price=Number($("newAddonPrice").value);
  if(!groupId||!name||!Number.isFinite(price)||price<0)return toast("Completa gruppo, nome e prezzo.");
  const {error}=await sb.from("manager_addons").insert({group_id:groupId,name,price,afterparty_eligible:true,sort_order:addons.filter(a=>a.group_id===groupId).length+1});if(error){message("Creazione aggiunta non riuscita: "+error.message,true);return;}
  $("newAddonName").value="";$("newAddonPrice").value="";queueRefresh();toast("Aggiunta creata.");
+ }finally{hwNavCatalogWrites--}
 }
 async function toggleGroup(id){
+ hwNavCatalogWrites++;try{
  const g=groups.find(x=>x.id===id);if(!g)return;
  const active=!g.active;
  if(!await checkedBatch("addon_group","manager_addon_groups",[{id,active}],groups))return;
  g.active=active;renderAddons();queueRefresh();toast(active?"Gruppo riattivato.":"Gruppo disattivato.");
+ }finally{hwNavCatalogWrites--}
 }
 async function deleteAddon(id){
+ hwNavCatalogWrites++;try{
  const a=addons.find(x=>x.id===id);if(!a||!confirm('Eliminare l\'aggiunta "'+a.name+'"?'))return;
  if(!await checkedBatch("addon_delete","manager_addons",[{id}],addons))return;
  addonDrafts.delete(id);addons=addons.filter(addon=>addon.id!==id);renderAddons();
  queueRefresh();toast("Aggiunta eliminata.");
+ }finally{hwNavCatalogWrites--}
 }
 function openAssignments(groupId){
  reviewedConflicts.delete("assignments");
@@ -389,6 +398,7 @@ function openAssignments(groupId){
  $("assignmentSearch").value="";$("assignmentModal").hidden=false;
 }
 async function saveAssignments(){
+ hwNavCatalogWrites++;try{
  if(!assignmentGroupId)return;
  const catIds=[...document.querySelectorAll("[data-assignment-category]:checked")].map(x=>x.dataset.assignmentCategory);
  const productIds=[...document.querySelectorAll("[data-assignment-product]:checked")].map(x=>x.dataset.assignmentProduct);
@@ -418,6 +428,7 @@ async function saveAssignments(){
   productLinks=[...productLinks.filter(row=>row.group_id!==assignmentGroupId),...productIds.map(product_id=>({product_id,group_id:assignmentGroupId}))];
   $("assignmentModal").hidden=true;queueRefresh();toast("Associazioni aggiornate.");
  }catch(e){console.error(e);message("Errore nel salvataggio delle associazioni: "+e.message,true);}
+ }finally{hwNavCatalogWrites--}
 }
 function bindRealtime(){
  liveChannel=sb.channel("manager-menu-live")

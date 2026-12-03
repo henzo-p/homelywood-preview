@@ -1,0 +1,9 @@
+# Homelywood Design System V5 — stabilized candidate
+
+Date: 2026-12-03. Parent V4: 320391440c172b031474ffc8a8d74abd6a5c4dd9. Approved checkpoint: e3ec4a6835f5c30441b4d5704b50b8e97fa95563. Independent PWA: 6aae3e4ab1e5a4e5f562b6f101677e0e37e6f0e5. Not the Two Floors homepage branch.
+
+- Preserve V4 visual direction, centralized Workspace navigation and original header account link. Restore operator identity in drawer, use original logout handlers and guard direct logout/navigation. Revalidate protected destinations against existing page authorization rules and refresh navigation on return to the tab. No permission writes or changes to backend authorization.
+- Track actual async writes in Kitchen (acknowledgment and status), Management (permission changes) and Menu Manager (add-on and assignment operations); use existing hasEdits and saving state. Public in-page browsing remains possible when an order attempt needs verification; leaving the page remains guarded. Do not change RPCs, order payloads, payments or catalog data.
+- Improve narrow mobile header, 44px account/add controls, price-option wrapping, measured sticky-header offsets, modal stacking and safe-area padding. Existing KDS audio/animations retained; honor OS reduced-motion.
+- Source inspection: 30 exact replacements or tracked function boundary assertions; HTML IDs unchanged. JS syntax compilation: assets/navigation.js, manager-preview.html, staff.html, index.html, assets/manager-menu.js.
+- Limitations: no authenticated real-role/device/browser tests; no guarantee against forced browser shutdown or external URL changes. All previews use staging data. No database changes, migrations, production merge, or PWA integration. Validate real users/permissions, logout, in-flight transactions, unsaved drafts, IT/EN, small screens and modals before production.

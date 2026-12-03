@@ -215,3 +215,21 @@ body.hwn-v2 button:disabled{cursor:not-allowed}
  .hwn-page-public .home-tile strong{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){body.hwn-v2 *{transition:none!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* V5 hardening — preserve native controls, responsive touch targets and modal hierarchy. */
+body.hwn-v2{--hd-header:calc(var(--hwn-header-height,88px) + env(safe-area-inset-top,0px))}
+.hwn-ready .hwn-original-account{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;min-width:44px;min-height:44px;width:44px;margin:0!important;padding:0!important;border:1px solid var(--hwn-edge)!important;border-radius:9px!important;color:var(--hwn-gold)!important;background:var(--hwn-panel)!important;font:700 14px/1 Barlow,system-ui,sans-serif!important;text-decoration:none!important}
+.hwn-ready .hwn-brand-copy{min-width:0;overflow:hidden}.hwn-ready .hwn-brand-copy>*{overflow:hidden;text-overflow:ellipsis}
+.hwn-ready .hwn-left{min-width:0}.hwn-operator .pill{display:block;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.hwn-page-public #al{top:var(--hd-header)}
+.hwn-page-waiter .summary{scroll-margin-top:calc(var(--hd-header) + 12px)}
+.hwn-page-public #mi .add{min-width:44px;width:44px;height:44px;flex-shrink:0}
+.hwn-page-public #mi .pr,.hwn-page-public #mi .vr{min-width:0;max-width:100%}
+.hwn-page-public #dr{z-index:90}.hwn-page-public .customizer{z-index:110}
+.hwn-page-public #dr .pn{box-sizing:border-box;max-width:100%;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
+.hwn-page-public .customizer-panel{max-width:100%;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+.hwn-page-management .mgr-modal{z-index:1000!important}.hwn-page-catalog .mm-modal,.hwn-page-waiter .modalback{z-index:110!important}
+@media(max-width:680px){.hwn-page-public .hwn-ready .hwn-bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px!important;padding-inline:8px}.hwn-page-public .hwn-right{gap:4px}.hwn-page-public .hwn-left{gap:5px}.hwn-page-public .hwn-brand{gap:5px}.hwn-page-public .hwn-ready .hwn-brand .hwn-word{font-size:20px!important}.hwn-page-public .hwn-ready .hwn-brand .hwn-tagline{font-size:7px!important}}
+@media(max-width:380px){.hwn-page-public .hwn-ready .hwn-brand img{display:none!important}.hwn-page-public .hwn-ready .hwn-brand .hwn-word{font-size:18px!important}}
+@media(max-width:560px){.hwn-page-public #mi>.row{padding:12px;gap:8px}.hwn-page-public #mi>.row>.pr{flex-wrap:wrap;align-items:center;gap:8px}.hwn-page-public #mi .vr{flex-wrap:wrap;gap:6px}.hwn-page-public #mi .nm{line-height:1.13}.hwn-page-public #mi .nm-sec{overflow-wrap:anywhere}.hwn-page-public #dr .pn{padding:16px 12px max(16px,env(safe-area-inset-bottom,0px))}}
+/* Keep original KDS animation and audio in ordinary mode; honor reduced-motion preferences. */
