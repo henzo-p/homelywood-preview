@@ -51,8 +51,8 @@
 const URL="https://osilbdyogneeeaeaudns.supabase.co",KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg",db=window.supabase.createClient(URL,KEY);
 window.hwNavBind?.(db,()=>({block:document.getElementById('submit').disabled||hw53QrBusy,dirty:!!(document.getElementById('fullName').value||document.getElementById('email').value||document.querySelector('#staffForm input:checked'))}));
 
-const areas={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community"};
-const ops={management:{view_dashboard:"Visualizzare dashboard",manage_staff:"Gestire account staff",manage_settings:"Modificare impostazioni",view_reports:"Consultare report"},kitchen:{view_orders:"Visualizzare comande",acknowledge_orders:"Prendere visione",update_order_status:"Aggiornare stato ordini",manage_stock:"Gestire scorte"},cash:{view_orders:"Visualizzare ordini",register_payment:"Registrare pagamenti",issue_refund:"Gestire rimborsi",close_cash:"Chiusura cassa"},waiter:{view_tables:"Visualizzare tavoli",create_order:"Creare ordini",edit_order:"Modificare ordini",cancel_order:"Annullare ordini",manage_reservations:"Gestire prenotazioni"},delivery:{view_deliveries:"Visualizzare consegne",assign_delivery:"Assegnare consegne",update_delivery_status:"Aggiornare stato consegne"},community:{view_customers:"Visualizzare clienti",manage_customer_profiles:"Gestire profili clienti",manage_promotions:"Gestire promozioni"}};
+const areas={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community",bar:"Bar / Banco"};
+const ops={bar:{view_orders:"Visualizzare comande Bar",update_order_status:"Preparazione bevande",create_counter_sale:"Creare conti Banco"},management:{view_dashboard:"Visualizzare dashboard",manage_staff:"Gestire account staff",manage_settings:"Modificare impostazioni",view_reports:"Consultare report"},kitchen:{view_orders:"Visualizzare comande",acknowledge_orders:"Prendere visione",update_order_status:"Aggiornare stato ordini",manage_stock:"Gestire scorte"},cash:{view_orders:"Visualizzare ordini",register_payment:"Registrare pagamenti",issue_refund:"Gestire rimborsi",close_cash:"Chiusura cassa"},waiter:{view_tables:"Visualizzare tavoli",create_order:"Creare ordini",edit_order:"Modificare ordini",cancel_order:"Annullare ordini",manage_reservations:"Gestire prenotazioni"},delivery:{view_deliveries:"Visualizzare consegne",assign_delivery:"Assegnare consegne",update_delivery_status:"Aggiornare stato consegne"},community:{view_customers:"Visualizzare clienti",manage_customer_profiles:"Gestire profili clienti",manage_promotions:"Gestire promozioni"}};
 const $=id=>document.getElementById(id);
 function message(t,error=false){$("message").textContent=t;$("message").classList.toggle("error",error);$("message").style.display="block"}
 function device(){return {user_agent:navigator.userAgent.slice(0,350),device:/iPhone|Android|iPad/.test(navigator.userAgent)?"Mobile":"Desktop"}}
@@ -61,14 +61,14 @@ function render(){
  $("operations").innerHTML=Object.entries(ops).map(([area,items])=>'<section class="area" data-op-section="'+area+'"><h3>'+areas[area]+'</h3><div class="opts">'+Object.entries(items).map(([key,label])=>'<label><input type="checkbox" data-op-area="'+area+'" data-op="'+key+'">'+label+'</label>').join("")+'</div></section>').join("");
  $("areas").addEventListener("change",sync);sync();
 }
-const waiterPreset={waiter:['view_tables','create_order','edit_order'],cash:['view_orders','register_payment','close_cash'],kitchen:['view_orders']};
+const waiterPreset={waiter:['view_tables','create_order','edit_order'],cash:['view_orders','register_payment','close_cash'],kitchen:['view_orders'],bar:['view_orders','update_order_status','create_counter_sale']};
 function applyRolePreset(){
  const isWaiter=$("role").value==="waiter";
  $("areas").querySelectorAll("[data-area]").forEach(x=>{x.checked=isWaiter&&Object.prototype.hasOwnProperty.call(waiterPreset,x.dataset.area)});
  $("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.checked=isWaiter&&!!waiterPreset[x.dataset.opArea]?.includes(x.dataset.op)});
  sync();
 }
-function sync(){const allowed=new Set([...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area));$("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.disabled=!allowed.has(x.dataset.opArea);if(x.disabled)x.checked=false})}
+function sync(){const allowed=new Set([...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area));$("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.disabled=!allowed.has(x.dataset.opArea);if(x.disabled)x.checked=false});if($("role").value==="waiter"){$("areas").querySelectorAll("[data-area]").forEach(x=>x.disabled=true);$("operations").querySelectorAll("[data-op-area]").forEach(x=>x.disabled=true)}else{$("areas").querySelectorAll("[data-area]").forEach(x=>x.disabled=false)}}
 async function init(){
  const {data:{session}}=await db.auth.getSession();if(!session){location.replace("./account.html?next=manager-preview.html");return}
  const {data,error}=await db.rpc("is_homelywood_admin");if(error||!data){message("Accesso riservato all'Admin.",true);$("staffForm").classList.add("hidden");return}
