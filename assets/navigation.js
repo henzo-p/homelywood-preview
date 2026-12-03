@@ -39,7 +39,7 @@
   function close(){if(dialog?.open)dialog.close()}
   function makeLink(k,cls){const a=node("a",cls);a.href=root+url[k];a.append(icon(k),node("span","hwn-link-label",label(k)));if(cls==="hwn-link")a.append(icon("chevron"));if(section()===k)a.setAttribute("aria-current","page");a.addEventListener("click",e=>{e.preventDefault();go(k)});return a}
   function addLink(k){links.append(makeLink(k,"hwn-link"))}
-  function renderQuick(){if(!quick)return;quick.replaceChildren();let keys=page==="public"?["menu","booking","beer"]:page==="account"?["home","menu"]:[];if(staffPage&&!loading){const p=section();keys=operationalKeys().filter(k=>k!==p).slice(0,2)}for(const k of keys)quick.append(makeLink(k,"hwn-quick-link"))}
+  function renderQuick(){if(!quick)return;quick.replaceChildren();let keys=page==="public"?["menu","booking","beer"]:page==="account"?["home","menu"]:[];if(staffPage&&!loading){const p=section();const fast=["waiter","cash","kitchen"].includes(p)?["waiter","cash","kitchen","workspace",...operationalKeys()]:operationalKeys();keys=[...new Set(fast)].filter(k=>k!==p&&allowed.has(k)).slice(0,2)}for(const k of keys)quick.append(makeLink(k,"hwn-quick-link"))}
   function group(it,eng){links.append(node("p","hwn-group",en()?eng:it))}
   function render(){if(!links)return;links.replaceChildren();renderQuick();
     if(staffPage){group("IL TUO WORKSPACE","YOUR WORKSPACE");if(loading)links.append(node("p","hwn-status","Verifica autorizzazioni…"));else if(!allowed.size)links.append(node("p","hwn-status","Nessuna destinazione operativa verificata."));else operationalKeys().forEach(addLink);group("HOMELYWOOD","HOMELYWOOD");addLink("home");addLink("account")}
