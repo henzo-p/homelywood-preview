@@ -133,7 +133,7 @@ const AREAS={
  kitchen:{title:"CUCINA",description:"Comande, preparazione e avanzamento degli ordini.",href:"./staff.html",ready:true},
  cash:{title:"CASSA",description:"Conti tavolo e registrazione incassi.",href:"./cash-preview.html",ready:true},
  waiter:{title:"SALA",description:"Apri tavoli, imposta coperti, prendi ordini e approva richieste QR.",href:"./area-sala-live-preview.html",ready:true},
- bar:{title:"BAR",description:"Comande bevande e Banco Veloce (se autorizzato).",href:"./cash-preview.html#hw54BarSide",ready:true},
+ bar:{title:"BAR",description:"Ricevi, prepara e completa le bevande. Banco Veloce se autorizzato.",href:"./bar.html",ready:true},
  admin:{title:"ADMIN",description:"Account staff, autorizzazioni e QR permanenti.",href:"./staff-access.html",ready:true},
  delivery:{title:"DELIVERY",description:"Consegne assegnate, percorsi e aggiornamento delle tappe.",href:null,ready:false},
  community:{title:"COMMUNITY",description:"Clienti, profili e iniziative Homelywood.",href:null,ready:false}
@@ -165,8 +165,9 @@ async function init(){
   const {data,error}=await db.rpc("staff_has_area_access",{p_area_key:key});
   if(error)throw error;
   if(data!==true)return null;
-  const required={waiter:[["waiter","view_tables"]],kitchen:[["kitchen","view_orders"]],cash:[["cash","view_orders"]],bar:[["bar","view_orders"],["cash","view_orders"]]}[key]||[];
+  const required={waiter:[["waiter","view_tables"]],kitchen:[["kitchen","view_orders"]],cash:[["cash","view_orders"]],bar:[["bar","view_orders"]]}[key]||[];
   for(const [area,op] of required){const check=await db.rpc("staff_has_operation_access",{p_area_key:area,p_operation_key:op});if(check.error)throw check.error;if(check.data!==true)return null;}
+  if(key==="bar"){const queue=await db.rpc("hw53_department_queue",{p_department:"bar"});if(queue.error||!Array.isArray(queue.data))return null;}
   if(key==="management"){const check=await db.rpc("is_homelywood_manager");if(check.error)throw check.error;if(check.data!==true)return null;}
   return key;
  }));
