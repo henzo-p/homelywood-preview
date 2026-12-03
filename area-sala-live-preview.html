@@ -112,7 +112,8 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 .hw-sala .modalback{padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}.hw-sala .modal{max-height:88dvh}
 }
 @media(max-width:350px){.hw-sala .tables{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-sala .product{grid-template-columns:minmax(0,1fr)}.hw-sala .product::before{display:none}.hw-sala .product span,.hw-sala .product strong{grid-column:1}.hw-sala .scanbar .btn{font-size:14px}}
-</style></head><body class="hw-ops hw-sala"><main class="app">
+</style><link rel="stylesheet" href="./assets/homelywood-design-v4.css">
+</head><body class="hw-ops hw-sala"><main class="app">
 <header class="top"><div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · AREA SALA</small></span></div><div class="actions"><a class="btn" href="./workspace.html">Workspace</a><a class="btn" href="./account.html">Account</a><span id="who" class="pill"></span><button class="btn" id="logout" hidden>Esci</button></div></header>
 <div id="msg" class="notice" role="status">Connessione staging…</div>
 <div id="salaLayout" hidden><div class="scanbar"><button class="btn primary" id="scan">▦ Scansiona QR tavolo</button><button class="btn" id="manual">Inserisci codice QR</button><button class="btn" id="refresh">Aggiorna tavoli e menu</button></div>

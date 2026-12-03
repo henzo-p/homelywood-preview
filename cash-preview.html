@@ -74,7 +74,8 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 @media(min-width:1000px){.hw-cash .vl-payment{position:sticky;top:12px}}
 @media(max-width:780px){.hw-cash .hw-billgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"balance" "payment" "covers" "history" "close"}.hw-cash .hw-main{padding:18px 12px}.hw-cash .hw-billgrid>.hw-card{padding:14px}.hw-cash .hw-pagehead h1{font-size:48px}}
 @media(max-width:420px){.hw-cash .hw-head{gap:8px;padding:10px 12px}.hw-cash .hw-brand{gap:8px}.hw-cash .hw-brand img{width:34px;height:34px}.hw-cash .hw-brand>span{padding-left:8px}.hw-cash .hw-brand strong{font-size:24px}.hw-cash .hw-brand small{font-size:10px}.hw-cash .hw-back{font-size:12px;padding:7px 8px}.hw-cash .hw-tablebar{padding:12px;gap:8px}.hw-cash #refresh{padding-inline:10px}.hw-cash #summary .line{padding:10px}.hw-cash #summary .line b{font-size:28px}.hw-cash #summary .line:last-child b{font-size:42px}.hw-cash .hw-paymentbuttons .hw-button{font-size:21px}.hw-cash #people .line{flex-direction:column;align-items:stretch}.hw-cash #people .line>span:last-child{text-align:left}}
-</style></head>
+</style><link rel="stylesheet" href="./assets/homelywood-design-v4.css">
+</head>
 <body class="hw-ops hw-cash"><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
 <main class="hw-main"><div class="hw-pagehead"><div class="hw-kicker">Gestione incassi · Staging</div><h1>CASSA</h1><p id="status" role="status">Verifica accesso…</p></div>
 <div id="app" hidden><section class="hw-card hw-tablebar"><label class="hw-field">Tavolo <select id="table"></select></label><button class="hw-button" id="refresh">Aggiorna</button></section>
