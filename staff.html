@@ -369,7 +369,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       const key=orderKey(order);
       const isNew=pendingNewOrderIds.has(key)&&!acknowledgedOrderIds.has(key)&&isPending(order.status);
       const newLabel=isNew?'<div class="new-tag"><span class="new-dot"></span> NUOVO ORDINE · DA VISIONARE</div>':"";
-      const type=order.orderType==="delivery"?"Consegna":order.orderType==="takeaway"?"Asporto":"Tavolo "+(order.tableNumber||"");
+      const type=order.orderType==="delivery"?"Consegna":order.orderType==="takeaway"?"Asporto":(String(order.tableNumber||"").startsWith("B-")?"Banco "+String(order.tableNumber).slice(2,10).toUpperCase():"Tavolo "+(order.tableNumber||""));
       const itemHtml=order.items.length?order.items.map(item=>{
         const options=optionLabels(item.selected_options,item.variant_label);
         const optionsHtml=options.length?'<div class="variant-list">'+options.map(option=>'<div class="variant-row">'+esc(option)+'</div>').join("")+'</div>':"";
