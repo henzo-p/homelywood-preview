@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 </head>
-<body>
+<body><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.3 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div>
 <header class="hdr">
   <a class="hdr-brand" href="./index.html#home">
     <img class="lg" alt="Homelywood" src="./assets/logo-header.png">
@@ -249,8 +249,8 @@
 <script>
 
 // Connessione Supabase pubblica: usare esclusivamente la publishable key.
-const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
+const SUPABASE_URL = "https://szteaeceblbxplnpnrpt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_09weQ9HSLsnBu5OmmOMiRA_UTil1tk6";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting,uncertain:!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
 

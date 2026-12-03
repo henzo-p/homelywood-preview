@@ -113,7 +113,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 <link rel="stylesheet" href="./assets/quick-price-keypad.css">
 <script src="./assets/quick-price-keypad.js"></script>
 </head>
-<body class="hw-ops hw-cash"><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
+<body class="hw-ops hw-cash"><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.3 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
 <main class="hw-main"><div class="hw-pagehead"><div class="hw-kicker">Gestione incassi · Staging</div><h1>CASSA</h1><p id="status" role="status">Verifica accesso…</p></div>
 <div id="app" hidden>
 <section class="cash-overview" aria-label="Situazione conti">
@@ -138,7 +138,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 </div></div></main><script type="module">
 const $=id=>document.getElementById(id);
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const db=createClient('https://osilbdyogneeeaeaudns.supabase.co','sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg');
+const db=createClient('https://szteaeceblbxplnpnrpt.supabase.co','sb_publishable_09weQ9HSLsnBu5OmmOMiRA_UTil1tk6');
 window.hwNavBind?.(db,()=>({block:busy||!!pending||barBusy||counterBusy||!!counterRequest||window.HWQuickPrice?.isOpen(),dirty:counterCart.length>0}));
 
 const eur=c=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(c)/100);
