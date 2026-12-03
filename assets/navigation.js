@@ -53,6 +53,45 @@
   }
   function update(){if(!back)return;const here=section();heading.textContent=label(here);back.disabled=here==="home";back.setAttribute("aria-label",en()?"Back":"Indietro");trigger.setAttribute("aria-label",en()?"Navigation menu":"Menu di navigazione");renderQuick();if(dialog?.open)render()}
   function open(){opener=document.activeElement;update();dialog.showModal();document.body.classList.add("hwn-menu-open");trigger.setAttribute("aria-expanded","true");refresh()}
+  // V3 presentation only: mirror visible data and reuse existing control nodes.
+  function contextUX(){
+    const $=id=>document.getElementById(id);
+    const textOf=(el)=>el?.textContent?.trim()||"";
+    function mirror(host,items,updateFn){
+      if(!host||items.some(x=>!x))return;
+      const sync=()=>updateFn();
+      const observer=new MutationObserver(sync);
+      for(const item of items)observer.observe(item,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class"]});
+      sync();
+    }
+    function contextBlock(kicker){const box=node("div","hwc-context"),copy=node("div","hwc-copy"),small=node("span","hwc-kicker",kicker),title=node("strong","hwc-title"),sub=node("span","hwc-sub");copy.append(small,title,sub);box.append(copy);return {box,title,sub}}
+    if(page==="public"){
+      function footerActive(){const hash=location.hash||"#home";document.querySelectorAll("nav.bt a").forEach(a=>{let current=false;try{current=new URL(a.href,location.href).hash===hash}catch(_){}a.classList.toggle("on",current);if(current)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+      footerActive();addEventListener("hashchange",()=>queueMicrotask(footerActive));
+    }
+    if(page==="waiter"){
+      const host=document.querySelector("#salaLayout .scanbar"),table=$("title"),detail=$("tableStatus"),count=$("itemCount"),order=$("orderArea");
+      if(host&&table&&detail&&count&&order){
+        const c=contextBlock("SERVIZIO · SALA");
+        const draft=node("button","hwc-draft");draft.type="button";draft.append(icon("catalog"),node("span","hwc-draft-label","Riepilogo"));draft.addEventListener("click",()=>{const summary=order.querySelector(".summary");if(!order.hidden&&summary){summary.scrollIntoView({block:"start"});const first=summary.querySelector("#send");if(first&&!first.disabled)first.focus({preventScroll:true})}});c.box.append(draft);host.before(c.box);
+        mirror(c.box,[table,detail,count,order],()=>{c.title.textContent=textOf(table);c.sub.textContent=[!order.hidden?textOf(detail):"",!order.hidden?textOf(count):""].filter(x=>x&&x!=="—").join(" · ")||"Scansiona il QR o seleziona un tavolo";draft.hidden=order.hidden;});
+      }
+    }
+    if(page==="cash"){
+      const host=document.querySelector("#app .hw-tablebar"),select=$("table"),summary=$("summary"),bill=$("bill");
+      if(host&&select&&summary&&bill){
+        const c=contextBlock("CONTO · INCASSI");host.prepend(c.box);
+        const sync=()=>{c.title.textContent=select.selectedOptions[0]?.textContent?.trim()||"Seleziona un tavolo";c.sub.textContent="Consulta il residuo nel conto sottostante";};
+        mirror(c.box,[select,summary,bill],sync);select.addEventListener("change",sync);
+      }
+    }
+    if(page==="kitchen"){
+      const tools=document.querySelector(".kitchen-tools");if(tools){const b=button("btn hwc-fullscreen","","Schermo intero",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(_){}});b.append(icon("workspace"),node("span","hwc-fullscreen-label","Schermo intero"));if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){tools.append(b);document.addEventListener("fullscreenchange",()=>{const active=!!document.fullscreenElement;b.setAttribute("aria-pressed",String(active));b.querySelector("span").textContent=active?"Esci da schermo intero":"Schermo intero"})}}
+    }
+    if(page==="account"){
+      const panel=$("accountPanel");if(panel){const box=node("div","hwc-account-links");const title=node("p","hwc-kicker","HOMELYWOOD");box.append(title,makeLink("menu","hwn-link"),makeLink("booking","hwn-link"),makeLink("beer","hwn-link"));const out=$("logoutBtn");if(out)out.before(box)}
+    }
+  }
   function init(){
     header=document.querySelector("header");if(!header||typeof HTMLDialogElement==="undefined"||typeof HTMLDialogElement.prototype.showModal!=="function")return;
     const legacy=node("div","hwn-legacy");while(header.firstChild)legacy.append(header.firstChild);header.append(legacy);
@@ -70,11 +109,11 @@
     if(page==="public"){const hours=legacy.querySelector("#hoy");if(hours){const aux=node("div","hwn-aux");aux.append(hours);dialog.append(aux)}}
     document.body.append(dialog);dialog.addEventListener("close",()=>{document.body.classList.remove("hwn-menu-open");trigger.setAttribute("aria-expanded","false");opener?.focus()});dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
     document.body.classList.add("hwn-v2",staffPage?"hwn-staff":"hwn-public","hwn-page-"+page);
-    header.classList.add("hwn-ready");update();render();if(staffPage)refresh();
+    header.classList.add("hwn-ready");update();render();if(staffPage)refresh();contextUX();
     addEventListener("hashchange",update);new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
     addEventListener("beforeunload",e=>{const s=state();if(!confirmedDeparture&&(s.block||s.dirty)){e.preventDefault();e.returnValue=""}});
     // Existing direct links retain their handlers; guard only real page departures.
-    document.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||a.closest(".hwn-bar,.hwn-dialog")||e.defaultPrevented)return;let dest;try{dest=new URL(a.href,location.href)}catch(_){return}if(dest.origin!==location.origin||dest.pathname!==location.pathname){if(!mayLeave()){e.preventDefault();e.stopImmediatePropagation()}else{confirmedDeparture=true;setTimeout(()=>{confirmedDeparture=false},800)}}},true);
+    document.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(!a||a.closest(".hwn-bar,.hwn-dialog,.hwc-account-links")||e.defaultPrevented)return;let dest;try{dest=new URL(a.href,location.href)}catch(_){return}if(dest.origin!==location.origin||dest.pathname!==location.pathname){if(!mayLeave()){e.preventDefault();e.stopImmediatePropagation()}else{confirmedDeparture=true;setTimeout(()=>{confirmedDeparture=false},800)}}},true);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

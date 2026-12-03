@@ -53,3 +53,42 @@ body.hwn-page-staffAccess header.hwn-ready+div{margin:0 0 18px}
 
 body.hwn-v2 header.hwn-ready{top:env(safe-area-inset-top,0px)!important}
 @media(max-width:350px){.hwn-ready .hwn-brand img{display:none!important}.hwn-ready .hwn-word{font-size:20px!important}.hwn-ready .hwn-tagline{font-size:8px!important}}
+
+/* V3 — contextual interface, no business rules or new backend operations. */
+.hwn-v2{--hwc-gap:12px}
+.hwc-context{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:13px 15px;border:1px solid #494134;border-radius:12px;background:linear-gradient(112deg,#282115,#1b1b1b 65%);margin:0 0 10px;color:#f4f4ef}
+.hwc-copy{display:grid;gap:3px;min-width:0}
+.hwc-kicker{font:700 10px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.13em;color:#eab64d}
+.hwc-title{font:400 clamp(24px,4vw,32px)/1.05 "Bebas Neue",Impact,sans-serif;color:#f4f4ef;overflow-wrap:anywhere}
+.hwc-sub{font:500 13px/1.3 Barlow,system-ui,sans-serif;color:#bcbcb3;overflow-wrap:anywhere}
+.hwc-draft{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #a47720;border-radius:8px;background:#30250f;color:#f2a900;font:600 14px Barlow,system-ui,sans-serif;cursor:pointer;flex-shrink:0}
+.hwc-draft[hidden]{display:none!important}.hwc-draft svg,.hwc-fullscreen svg{width:20px;height:20px;flex-shrink:0}
+.hwn-page-waiter .scanbar{margin-bottom:16px!important}
+.hwn-page-waiter .summary{scroll-margin-top:106px}
+.hwn-page-cash .hw-tablebar{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center}
+.hwn-page-cash .hw-tablebar>.hwc-context{padding:10px 12px;margin:0;border:0;background:transparent}
+.hwn-page-cash .hwc-sub{font-size:15px;color:#f2a900;font-weight:700}
+.hwn-page-cash .hw-tablebar .hw-field{margin:0}
+.hwn-page-cash .hw-tablebar>#refresh{align-self:end}
+.hwn-page-kitchen #dashboard>.topline{gap:10px;margin-bottom:12px}
+.hwn-page-kitchen .kitchen-tools{display:flex;gap:8px;align-items:center}
+.hwn-page-kitchen .hwc-fullscreen{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.hwn-page-kitchen .hwc-fullscreen[aria-pressed=true]{color:#f2a900;border-color:#a47720}
+.hwn-page-workspace .vl-shell{grid-template-columns:minmax(0,1fr)!important;min-height:0}
+.hwn-page-workspace .vl-sidebar{display:none!important}
+.hwn-page-workspace .vl-main{width:min(100%,1440px);margin:0 auto;padding:clamp(20px,3vw,40px) clamp(14px,3vw,32px)}
+.hwn-page-workspace #areas{align-items:stretch}
+.hwn-page-workspace #areas .area{min-width:0}
+.hwn-page-account .hwc-account-links{display:grid;gap:6px;padding:16px 0;margin:12px 0;border-top:1px solid #3d3d3d}
+.hwn-page-account .hwc-account-links .hwn-link{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border:1px solid #3d3d3d;border-radius:9px;color:#f4f4ef;background:#242424;text-decoration:none}
+.hwn-page-account .hwc-account-links .hwn-link svg{color:#f2a900}
+.hwn-page-public nav.bt a[aria-current=page]{color:#f2a900;background:#f2a9000d;border-radius:8px}
+.hwn-page-public nav.bt a{min-height:44px;justify-content:center}
+.hwn-page-public #cartb{min-height:48px;display:inline-flex;align-items:center;gap:8px;border:1px solid #ffd06a}
+.hwn-page-public #cartb[hidden]{display:none!important}
+.hwn-page-management .mgr-stats{gap:12px}
+.hwn-page-management .mgr-tools{gap:8px}
+.hwn-page-management .mgr-tabs,.hwn-page-catalog .mm-tabs{margin-top:16px}
+.hwn-page-staffAccess .area-check,.hwn-page-staffAccess .opts label{min-height:44px}
+@media(min-width:1050px){.hwn-page-public #cartb{bottom:24px;right:max(24px,calc((100vw - 1440px)/2))}}
+@media(max-width:680px){.hwc-context{padding:11px 12px}.hwn-page-cash .hw-tablebar{grid-template-columns:minmax(0,1fr) auto}.hwn-page-cash .hw-tablebar>.hwc-context{grid-column:1/-1;padding:0 0 10px;border-bottom:1px solid #3d3d3d;border-radius:0}.hwn-page-public #cartb{bottom:calc(68px + env(safe-area-inset-bottom,0px));right:12px}.hwn-page-waiter .summary{scroll-margin-top:100px}}
