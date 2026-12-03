@@ -6,10 +6,28 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Homelywood · Pub &amp; Food · Livigno — Menù 2027</title>
+<title>Homelywood · Pub &amp; Club · Livigno — Menù 2027</title>
 <link rel="stylesheet" href="./assets/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
+<style>
+/* Homepage-only brand treatment: two floors, one soul. */
+#v-home .hero .hw-floor-line{display:block;color:#f3e9d7;line-height:1.04}
+#v-home .hero .hw-floor-wild{color:#ff5900}
+#v-home .hero .hw-hero-manifesto{display:grid;gap:4px;margin:12px 0 20px}
+#v-home .hw-hero-manifesto strong{font-size:clamp(20px,2.4vw,27px);color:#f3e9d7;line-height:1.25}
+#v-home .hero .hw-club-cta{border-color:#b36ae8;color:#f3e9d7;background:#29183d;cursor:pointer}
+#v-home .hero .hw-club-cta:hover{background:#3a2352;border-color:#e2b9ff}
+#v-home .hero .btns>.btn{min-width:0}
+#v-home .hw-club-story{display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;overflow:hidden;padding:clamp(20px,4vw,38px);margin:0 0 34px;border:1px solid #6c427d;border-radius:12px;background:linear-gradient(115deg,#17121e,#29183d 65%,#40214a);color:#f3e9d7;scroll-margin-top:100px}
+#v-home .hw-club-story:focus-visible,#v-home .hw-club-cta:focus-visible{outline:2px solid #f3e9d7;outline-offset:3px}
+#v-home .hw-club-story .tile-kicker{color:#e4b7f9}
+#v-home .hw-club-story h2{font-size:clamp(30px,5vw,54px);line-height:1.05;margin:6px 0 10px;color:#f3e9d7}
+#v-home .hw-club-story h2 span{color:#ff935a}
+#v-home .hw-club-story p{max-width:580px;line-height:1.55;margin:0;color:#e8d9ef}
+#v-home .hw-club-arrow{font-size:clamp(48px,10vw,112px);font-weight:800;line-height:1;color:#e6bcff;flex:none}
+@media(max-width:680px){#v-home .hero h1{font-size:clamp(29px,8.4vw,54px)}#v-home .hero .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#v-home .hero .btns>.btn:first-child{grid-column:auto}#v-home .hero .btns>.btn{font-size:17px;padding:10px 6px;line-height:1.1}#v-home .hw-club-story{gap:8px}}
+</style>
 </head>
 <body>
 <header class="hdr">
@@ -37,11 +55,12 @@
     <div class="hero">
       <div class="hero-in">
         <img src="./assets/logo-hero.png" alt="Homelywood" class="hero-logo">
-        <span class="eyebrow">OFFICIAL FOOD MENU 2027 · LIVIGNO</span>
-        <h1>BURGER, PASTA, PIZZA &amp; BORSA DELLA BIRRA</h1>
-        <p>100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.</p>
+        <span class="eyebrow" lang="en">HOMELYWOOD · LIVIGNO</span>
+        <h1 lang="en"><span class="hw-floor-line">EAT DOWNSTAIRS.</span> <span class="hw-floor-line hw-floor-wild">GO WILD UPSTAIRS.</span></h1>
+        <p class="hw-hero-manifesto" lang="en"><strong>Two floors. One soul.</strong><span>Good food. Good music. Good people. A little madness.</span></p>
         <div class="btns">
           <a class="btn" href="./index.html#menu">IL MENÙ 2027</a>
+          <button type="button" class="btn l hw-club-cta" id="hw-club-cta" aria-controls="hw-club-story">SCOPRI IL CLUB ↑</button>
           <a class="btn l" href="./index.html#borsa">BORSA DELLA BIRRA</a>
           <a class="btn l" href="./index.html#prenota">PRENOTA UN TAVOLO</a>
         </div>
@@ -73,6 +92,15 @@
           <span>Accedi alla tua area personale. Lucky Wheel in arrivo.</span>
           <span class="tile-soon">ACCEDI / REGISTRATI</span>
         </a>
+      </section>
+
+      <section class="hw-club-story" id="hw-club-story" tabindex="-1" aria-labelledby="hw-club-title">
+        <div class="hw-club-copy">
+          <span class="tile-kicker" lang="en">UPSTAIRS · THE CLUB</span>
+          <h2 id="hw-club-title" lang="en">DINNER IS JUST <span>THE BEGINNING.</span></h2>
+          <p id="hw-club-description">Hai finito di mangiare? Sali al piano superiore: drink, musica e un’altra atmosfera ti aspettano. La serata continua al club.</p>
+        </div>
+        <span class="hw-club-arrow" aria-hidden="true">↑</span>
       </section>
 
       <section class="home-market">
@@ -257,9 +285,9 @@ window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting||!!pendingOrderDra
 const T = {
   it: {
     hoy: "Oggi (mercoledì): 12:00–23:00",
-    heroEyebrow: "OFFICIAL FOOD MENU 2027 · LIVIGNO",
-    heroTitle: "BURGER, PASTA, PIZZA & BORSA DELLA BIRRA",
-    heroSubtitle: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
+    heroEyebrow: "HOMELYWOOD · LIVIGNO",
+    heroTitle: "<span class=\"hw-floor-line\">EAT DOWNSTAIRS.</span> <span class=\"hw-floor-line hw-floor-wild\">GO WILD UPSTAIRS.</span>",
+    heroSubtitle: "Good food. Good music. Good people. A little madness.",
     menuTitle: "IL MENÙ 2027",
     menuNote: "Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
     searchPlaceholder: "Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)",
@@ -300,9 +328,9 @@ const T = {
   },
   en: {
     hoy: "Today (Wednesday): 12:00–23:00",
-    heroEyebrow: "OFFICIAL FOOD MENU 2027 · LIVIGNO",
-    heroTitle: "BURGERS, PASTA, PIZZA & BEER MARKET",
-    heroSubtitle: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
+    heroEyebrow: "HOMELYWOOD · LIVIGNO",
+    heroTitle: "<span class=\"hw-floor-line\">EAT DOWNSTAIRS.</span> <span class=\"hw-floor-line hw-floor-wild\">GO WILD UPSTAIRS.</span>",
+    heroSubtitle: "Good food. Good music. Good people. A little madness.",
     menuTitle: "THE 2027 MENU",
     menuNote: "Add dishes to your cart and choose dine in, takeaway or delivery. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
     searchPlaceholder: "Search dish or ingredient (e.g. Angus, Carbonara, Guinness, Falafel...)",
@@ -411,8 +439,12 @@ const applyLang = (lang) => {
   const heroTitle = document.querySelector('.hero-in h1');
   if (heroTitle) heroTitle.innerHTML = langData.heroTitle;
   
-  const heroSubtitle = document.querySelector('.hero-in p');
+  const heroSubtitle = document.querySelector('.hw-hero-manifesto span');
   if (heroSubtitle) heroSubtitle.textContent = langData.heroSubtitle;
+  const clubCta=document.getElementById('hw-club-cta');
+  if(clubCta)clubCta.textContent=lang==='en'?'DISCOVER THE CLUB ↑':'SCOPRI IL CLUB ↑';
+  const clubDescription=document.getElementById('hw-club-description');
+  if(clubDescription)clubDescription.textContent=lang==='en'?'Finished dinner? Head upstairs for drinks, music and a whole new atmosphere. The night continues at the club.':'Hai finito di mangiare? Sali al piano superiore: drink, musica e un’altra atmosfera ti aspettano. La serata continua al club.';
   
   const btns = document.querySelectorAll('.hero-in .btns a');
   if (btns.length >= 3) {
@@ -1297,6 +1329,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeCustomizer();op(0)}});
 
 const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
+document.getElementById("hw-club-cta").addEventListener("click",()=>{const story=document.getElementById("hw-club-story");story.focus({preventScroll:true});story.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
 addEventListener("hashchange",route);route();rMenu();rB();loadMenuModifiers();
 supabaseClient.channel("homelywood-customer-prices")
  .on("postgres_changes",{event:"*",schema:"public",table:"products"},schedulePriceRefresh)
