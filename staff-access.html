@@ -28,7 +28,7 @@
 <div class="grid">
 <label class="field">Nome e cognome<input id="fullName" required maxlength="100" autocomplete="name"></label>
 <label class="field">Email<input id="email" type="email" required autocomplete="email"></label>
-<label class="field">Ruolo operativo<select id="role"><option value="waiter">Sala</option><option value="kitchen">Cucina</option><option value="cashier">Cassa</option><option value="delivery">Delivery</option><option value="manager">Manager operativo</option></select></label>
+<label class="field">Ruolo operativo<select id="role"><option value="waiter">Staff operativo · Sala / Cassa</option><option value="kitchen">Cucina</option><option value="cashier">Cassa</option><option value="delivery">Delivery</option><option value="manager">Manager operativo</option></select></label>
 </div>
 <h3>AREE VISIBILI</h3><div id="areas" class="areas"></div>
 <h3 style="margin-top:22px">OPERAZIONI CONSENTITE</h3><p class="muted">Le operazioni sono selezionabili solo per le aree abilitate. Le autorizzazioni non selezionate restano negate.</p>
@@ -61,6 +61,13 @@ function render(){
  $("operations").innerHTML=Object.entries(ops).map(([area,items])=>'<section class="area" data-op-section="'+area+'"><h3>'+areas[area]+'</h3><div class="opts">'+Object.entries(items).map(([key,label])=>'<label><input type="checkbox" data-op-area="'+area+'" data-op="'+key+'">'+label+'</label>').join("")+'</div></section>').join("");
  $("areas").addEventListener("change",sync);sync();
 }
+const waiterPreset={waiter:['view_tables','create_order','edit_order'],cash:['view_orders','register_payment','close_cash'],kitchen:['view_orders']};
+function applyRolePreset(){
+ const isWaiter=$("role").value==="waiter";
+ $("areas").querySelectorAll("[data-area]").forEach(x=>{x.checked=isWaiter&&Object.prototype.hasOwnProperty.call(waiterPreset,x.dataset.area)});
+ $("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.checked=isWaiter&&!!waiterPreset[x.dataset.opArea]?.includes(x.dataset.op)});
+ sync();
+}
 function sync(){const allowed=new Set([...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area));$("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.disabled=!allowed.has(x.dataset.opArea);if(x.disabled)x.checked=false})}
 async function init(){
  const {data:{session}}=await db.auth.getSession();if(!session){location.replace("./account.html?next=manager-preview.html");return}
@@ -80,7 +87,8 @@ $("staffForm").addEventListener("submit",async e=>{
  }catch(err){message(err.message||"Errore durante la creazione.",true)}
  finally{button.disabled=false;button.textContent="CREA ACCOUNT E INVIA INVITO"}
 });
-$("staffForm").addEventListener("reset",()=>setTimeout(sync,0));
+$("role").addEventListener("change",applyRolePreset);
+$("staffForm").addEventListener("reset",()=>setTimeout(applyRolePreset,0));
 
 let hw53QrBusy=false,hw53QrSelected=null;
 const hw53Uuid=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -124,6 +132,6 @@ $("hw53QrRefresh").onclick=hw53LoadQrs;
 $("hw53QrPrint").onclick=()=>{if(hw53QrSelected&&!hw53QrBusy)window.print()};
 $("hw53QrTest").onclick=()=>{if(!hw53QrSelected||hw53QrBusy)return;const u=new window.URL("./index.html",location.href);u.searchParams.set("qr",hw53QrSelected.qr_key);u.hash="menu";window.open(u.href,"_blank","noopener,noreferrer")};
 
-render();init().catch(e=>message(e.message,true));
+render();applyRolePreset();init().catch(e=>message(e.message,true));
 })();
 </script></body></html>
