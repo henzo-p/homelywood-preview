@@ -1,0 +1,13 @@
+DROP FUNCTION public.hw53_resolve(uuid,bigint,text,integer,text);
+DROP FUNCTION private.hw53_resolve(uuid,bigint,text,integer,text);
+DROP FUNCTION public.hw53_inbox(uuid);
+DROP FUNCTION private.hw53_inbox(uuid);
+DROP FUNCTION public.hw53_request_status(uuid,uuid);
+DROP FUNCTION private.hw53_request_status(uuid,uuid);
+DROP FUNCTION public.hw53_submit(uuid,uuid,uuid,jsonb,jsonb);
+DROP FUNCTION private.hw53_submit(uuid,uuid,uuid,jsonb,jsonb);
+DROP FUNCTION public.hw53_issue_access(uuid);
+DROP FUNCTION private.hw53_issue_access(uuid);
+DROP FUNCTION private.hw53_quote_dine_in(jsonb,jsonb);
+DROP TABLE private.hw53_dine_requests;
+DROP TABLE private.hw53_table_access;
