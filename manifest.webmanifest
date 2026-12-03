@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Homelywood · Pub & Food",
+  "short_name": "Homelywood",
+  "description": "Homelywood Digital · Livigno",
+  "lang": "it",
+  "start_url": "/index.html#home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/assets/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
