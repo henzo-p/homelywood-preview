@@ -3,6 +3,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+window.hwNavBind?.(sb,()=>({block:saving,dirty:changedCount()>0||JSON.stringify(afterpartyValues())!==JSON.stringify(Object.fromEntries(Object.keys(afterpartyValues()).map(k=>[k,settings[k]??null])))}));
+
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(n)||0);
 const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

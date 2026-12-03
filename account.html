@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="it">
 <head>
+<link rel="stylesheet" href="./assets/navigation.css">
+<script src="./assets/navigation.js" data-page="account"></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
@@ -117,6 +120,8 @@ const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const POLICY_VERSION = "v1.0-draft";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+window.hwNavBind?.(supabaseClient,()=>({block:!!document.querySelector('form button[type=submit]:disabled')}));
+
 const $ = id => document.getElementById(id);
 let activityLoggedUserId=null;
 function deviceAuditInfo(){

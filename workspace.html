@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="it">
 <head>
+<link rel="stylesheet" href="./assets/navigation.css">
+<script src="./assets/navigation.js" data-page="workspace"></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
@@ -122,6 +125,8 @@ body.hw-workspace{padding:0;background:#111;--navw:216px;--headH:76px}
 const SUPABASE_URL="https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window.hwNavBind?.(db,()=>({}));
+
 const AREAS={
  management:{title:"MANAGEMENT",description:"Controllo operativo, gestione del personale e strumenti manageriali.",href:"./manager-preview.html",ready:true},
  kitchen:{title:"CUCINA",description:"Comande, preparazione e avanzamento degli ordini.",href:"./staff.html",ready:true},

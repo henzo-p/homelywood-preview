@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="it">
 <head>
+<link rel="stylesheet" href="./assets/navigation.css">
+<script src="./assets/navigation.js" data-page="kitchen"></script>
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111111">
@@ -196,6 +199,8 @@ body.hw-kitchen{background:#111;padding:0}
   const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+window.hwNavBind?.(db,()=>({block:!!document.querySelector("#orders [data-order-status]:disabled")&&[...document.querySelectorAll("#orders [data-order-status]:disabled")].some(b=>b.textContent.includes("AGGIORNAMENTO"))}));
+
   const $ = id => document.getElementById(id);
   function auditDeviceInfo(){
     const ua=navigator.userAgent||"";
