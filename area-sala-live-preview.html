@@ -243,7 +243,7 @@ function hw551Decoder(){
 function hw551QrCandidate(raw){
  const s=String(raw||'').trim();
  try{const u=new URL(s);if(u.origin!==location.origin)return null;const q=u.searchParams.get('qr');if(q&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q))return s;return null}catch{}
- return /^(?:(?:TABLE|TAVOLO)[\\/:=_-]?)?\\d{1,4}$/i.test(s)&&parseTableCode(s)?s:null;
+ return /^(?:(?:TABLE|TAVOLO)[\/:=_-]?)?[0-9]{1,4}$/i.test(s)&&parseTableCode(s)?s:null;
 }
 async function hw551DecodeImage(source,decoder){
  const w=source.videoWidth||source.naturalWidth||source.width,h=source.videoHeight||source.naturalHeight||source.height;if(!w||!h)return null;
