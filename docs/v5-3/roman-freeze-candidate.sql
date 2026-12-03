@@ -147,7 +147,7 @@ begin
  if plan.cancelled_at is not null then raise exception 'Plan cancelled';end if;
  select * into share from public.sala_roman_shares where plan_id=p_plan and person_number=p_person for update;
  if share.plan_id is null then raise exception 'Share unavailable';end if;
- if not exists(select 1 from private.hw53_checkout_reservations r where r.request_id=p_request and r.session_id=s.id and r.roman_plan=p_plan and r.roman_person=p_person and r.actor_id=auth.uid() and r.method=p_method and r.state in ('reserved','recorded')) then raise exception 'Matching Roman reservation required' using errcode='22023';end if;
+ if not exists(select 1 from private.hw53_checkout_reservations rr where rr.request_id=p_request and rr.session_id=s.id and rr.roman_plan=p_plan and rr.roman_person=p_person and rr.actor_id=auth.uid() and rr.method=p_method and rr.state in ('reserved','recorded')) then raise exception 'Matching Roman reservation required' using errcode='22023';end if;
  if share.payment_id is not null then
  select * into r from public.sala_payments where id=share.payment_id;
  if r.request_id=p_request and r.method=p_method and r.actor_id=auth.uid() then return r;end if;
