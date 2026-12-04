@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Homelywood · Prova operatore</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;color:#faf7ed;background:#121212}
+body{margin:0 auto;max-width:48rem;padding:clamp(20px,5vw,55px)} h1{line-height:1.08;font-size:clamp(2rem,7vw,3rem)}
+.badge{background:#ffbf26;color:#15110a;padding:.4rem .8rem;border-radius:.5rem;font-weight:800;display:inline-block}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 16rem),1fr));gap:12px}
+.paths a{display:block;color:inherit;background:#202020;border:1px solid #574920;border-radius:12px;padding:14px;text-decoration:none}
+.paths a:hover,.paths a:focus-visible{outline:2px solid #ffbf26}
+small{display:block;font-size:.95rem;color:#ddd;margin-top:.35rem} li{margin:.4rem 0}
+</style>
+</head>
+<body>
+<p class="badge">ANTEPRIMA · DATI SIMULATI</p>
+<h1>Homelywood <br>Prova operatore</h1>
+<p>Usa le schermate aggiornate con dati dimostrativi. Questa prova non invia comande, non registra incassi e non usa gli account del locale.</p>
+<nav class="paths" aria-label="Scenari di prova">
+<a href="./index.html?prova=1#menu"><strong>QR cassa e TV</strong><small>Menu da consultare, senza richiesta di scansione.</small></a>
+<a href="./index.html?prova=1&amp;qr=00000000-0000-4000-8000-000000000505#menu"><strong>QR Tavolo 05</strong><small>Ingresso dimostrativo a un tavolo convalidato.</small></a>
+<a href="./area-sala-live-preview.html?prova=1"><strong>Sala</strong><small>Attività urgenti, invio ai reparti ed esito da verificare.</small></a>
+<a href="./cash-preview.html?prova=1"><strong>Bar e Cassa</strong><small>Code separate e saldo residuo in evidenza.</small></a>
+</nav>
+<h2>Prova in tre passaggi</h2>
+<ol>
+<li>Apri entrambi gli ingressi QR. Solo il secondo deve mostrare «Tavolo 05 · Mangia qui».</li>
+<li>In Sala seleziona il tavolo 5 e aggiungi un Cheese Burger e una Birra dimostrativa. Per il caso di rete interrotta, premi «Simula perdita della risposta» prima di inviare; verifica l’esito, senza reinserire la comanda.</li>
+<li>In Bar e Cassa controlla «Da preparare», premi «Segna pronto» sulla comanda di prova e apri «Da incassare». Il conto dimostrativo del tavolo 5 mostra 12,00 € residui su 22,00 € totali.</li>
+</ol>
+<p>La richiesta conto non è ancora collegata. In Bar e Cassa puoi indicare il piano su questo dispositivo; l’etichetta non modifica lo smistamento delle comande.</p>
+</body>
+</html>
