@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head>
+<head><script>if(/^(www\.)?homelywood\.app$/i.test(location.hostname)){document.documentElement.style.display="none";location.replace("/");}</script>
 <link rel="stylesheet" href="./assets/navigation.css">
 <script src="./assets/navigation.js" data-page="account"></script>
 
@@ -65,7 +65,7 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 </style>
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 </head>
-<body class="hw-ops hw-account">
+<body class="hw-ops hw-account"><div style="background:#4b331e;color:#ffe0b1;text-align:center;padding:8px 14px;font:600 13px Barlow,system-ui,sans-serif">HOMELYWOOD · COLLAUDO ISOLATO · Nessun ordine o pagamento reale · <a href="./workspace.html" style="color:inherit;text-decoration:underline">WORKSPACE TEST</a></div>
 <header><a class="brand" href="./index.html"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD<small>THE MOUNTAIN STAGE</small></span></a><a class="back" href="./index.html">← Torna al menù</a></header>
 <main>
 <div class="kicker">YOUR HOMELYWOOD WORLD</div>
@@ -117,8 +117,8 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 </main>
 <footer>HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
 <script>
-const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
+const SUPABASE_URL = "https://gtodvpfunkqdggltiknf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_y5zNr-N7LJAsS9lHmzJe4w_4vtboM15";
 const POLICY_VERSION = "v1.0-draft";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.hwNavBind?.(supabaseClient,()=>({block:!!document.querySelector('form button[type=submit]:disabled')}));
@@ -179,59 +179,25 @@ async function renderAccount(user){
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
 }
 async function checkSession(){
-  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
-  if(location.hash.includes("type=invite")){showForm("newPasswordForm");message("Invito Homelywood Staff: scegli una password personale per attivare il tuo account.");return}
+  if(/type=(recovery|invite)/.test(location.hash)){history.replaceState(null,"",location.pathname);showForm("loginForm");return}
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(session?.user){await renderAccount(session.user);return}
   showForm("loginForm");
 }
 $("loginTab").onclick=()=>showForm("loginForm");
-$("signupTab").onclick=()=>showForm("signupForm");
-$("forgotBtn").onclick=()=>showForm("resetForm");
+$("signupTab").hidden=true;$("signupTab").disabled=true;$("signupTab").onclick=null;
+$("forgotBtn").hidden=true;$("forgotBtn").disabled=true;$("forgotBtn").onclick=null;
 $("backLogin").onclick=()=>showForm("loginForm");
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"ACCESSO…");
   try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await renderAccount(data.user)}
-  catch(err){message("Accesso non riuscito. Verifica email e password e riprova.",true);console.error(err)}
+  catch(err){message("Accesso test non riuscito: "+(err.message||"verifica email e password"),true);console.error(err)}
   finally{busy(f,false)}
 };
-$("signupForm").onsubmit=async e=>{
-  e.preventDefault();clearMessage();const f=e.currentTarget;
-  if(!$("terms").checked||!$("privacy").checked){message("Per continuare devi accettare i termini e confermare di aver letto l’informativa.",true);return}
-  busy(f,true,"CREAZIONE ACCOUNT…");
-  try{
-    const first=$("firstName").value.trim(),last=$("lastName").value.trim();
-    const {data,error}=await supabaseClient.auth.signUp({
-      email:$("signupEmail").value.trim(),
-      password:$("signupPassword").value,
-      options:{emailRedirectTo:location.origin+location.pathname+"?mode=login&verified=1",data:{
-        first_name:first,last_name:last,full_name:first+" "+last,phone:$("phone").value.trim()||null,
-        preferred_language:(navigator.language||"it").slice(0,2).match(/^(it|en|de)$/)?.[0]||"it",
-        terms_accepted:true,privacy_notice_acknowledged:true,marketing_accepted:$("marketing").checked,
-        policy_version:POLICY_VERSION
-      }}
-    });
-    if(error)throw error;
-    if(data.session?.user){await renderAccount(data.session.user);message("Account creato. Il tuo Homelywood ID è pronto.")}
-    else{showForm("loginForm");message("Registrazione ricevuta! Controlla la tua email e conferma l’indirizzo per attivare l’accesso.")}
-  }catch(err){message(err.message==="User already registered"?"Esiste già un account con questa email. Prova ad accedere.":"Non è stato possibile completare la registrazione. Controlla i dati e riprova.",true);console.error(err)}
-  finally{busy(f,false)}
-};
-$("resetForm").onsubmit=async e=>{
-  e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"INVIO…");
-  try{const {error}=await supabaseClient.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:location.origin+location.pathname+"?mode=reset"});if(error)throw error;message("Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password.")}
-  catch(err){message("Non è stato possibile inviare il link. Riprova più tardi.",true);console.error(err)}
-  finally{busy(f,false)}
-};
-$("newPasswordForm").onsubmit=async e=>{
-  e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"SALVATAGGIO…");
-  try{const {error}=await supabaseClient.auth.updateUser({password:$("newPassword").value});if(error)throw error;message("Password aggiornata. Ora puoi accedere.");history.replaceState(null,"",location.pathname);showForm("loginForm")}
-  catch(err){message("Non è stato possibile aggiornare la password. Richiedi un nuovo link di recupero.",true);console.error(err)}
-  finally{busy(f,false)}
-};
+for(const id of ["signupForm","resetForm","newPasswordForm"]){$(id).onsubmit=e=>{e.preventDefault();message("Operazione disattivata nel collaudo.",true)}}
 $("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
 $("staffLogoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-supabaseClient.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
-checkSession();
+// Login handler and initial check own the redirect; no database requests inside the auth callback.
+$("loginEmail").value="catalog-manager@example.invalid";checkSession().catch(e=>message(e.message||"Accesso non disponibile",true));
 </script>
 </body></html>

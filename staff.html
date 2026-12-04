@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head>
+<head><script>if(/^(www\.)?homelywood\.app$/i.test(location.hostname)){document.documentElement.style.display="none";location.replace("/");}</script>
 <link rel="stylesheet" href="./assets/navigation.css">
 <script src="./assets/navigation.js" data-page="kitchen"></script>
 
@@ -152,7 +152,7 @@ body.hw-kitchen{background:#111;padding:0}
 </style>
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 </head>
-<body class="hw-ops hw-kitchen">
+<body class="hw-ops hw-kitchen"><div style="background:#4b331e;color:#ffe0b1;text-align:center;padding:8px 14px;font:600 13px Barlow,system-ui,sans-serif">HOMELYWOOD · COLLAUDO ISOLATO · Nessun ordine o pagamento reale · <a href="./workspace.html" style="color:inherit;text-decoration:underline">WORKSPACE TEST</a></div>
   <div class="shell">
     <header>
       <div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · STAFF AREA</small></span></div>
@@ -197,8 +197,8 @@ body.hw-kitchen{background:#111;padding:0}
 
 <script>
 (() => {
-  const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
+  const SUPABASE_URL = "https://gtodvpfunkqdggltiknf.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_y5zNr-N7LJAsS9lHmzJe4w_4vtboM15";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let hwNavKitchenWrites=0;
 window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById("login-button")?.disabled===true}));

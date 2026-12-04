@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it"><head>
+<html lang="it"><head><script>if(/^(www\.)?homelywood\.app$/i.test(location.hostname)){document.documentElement.style.display="none";location.replace("/");}</script>
 <link rel="stylesheet" href="./assets/navigation.css">
 <script src="./assets/navigation.js" data-page="staffAccess"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><title>Homelywood · Account Staff</title>
@@ -19,7 +19,7 @@
 #hw53QrLink{overflow-wrap:anywhere;display:block;margin:10px 0}
 @media print{body>*{display:none!important}body>main.wrap{display:block!important;margin:0!important;width:100%!important}main.wrap>*{display:none!important}#hw53QrPanel{display:block!important;background:white!important;border:0!important;margin:0!important;padding:0!important}#hw53QrPanel>*{display:none!important}#hw53QrLabel{display:block!important;margin:0 auto!important;break-inside:avoid}#hw53QrLabel canvas{width:55mm!important;height:55mm!important}}
 </style></head>
-<body class="hw-ops hw-staff-access"><main class="wrap">
+<body class="hw-ops hw-staff-access"><div style="background:#4b331e;color:#ffe0b1;text-align:center;padding:8px 14px;font:600 13px Barlow,system-ui,sans-serif">HOMELYWOOD · COLLAUDO ISOLATO · Nessun ordine o pagamento reale · <a href="./workspace.html" style="color:inherit;text-decoration:underline">WORKSPACE TEST</a></div><main class="wrap">
 <header class="top"><div><div class="kicker">HOMELYWOOD ID · CONTROL ROOM</div><h1 class="title">ACCOUNT <span style="color:var(--lime)">STAFF.</span></h1><div class="muted">Crea account e configura aree e operazioni autorizzate.</div></div><a class="btn" href="./manager-preview.html">← TORNA ALLA CONTROL ROOM</a></header>
 <div id="message" class="msg" role="status"></div>
 <section class="card">
@@ -48,7 +48,7 @@
 </main>
 <script>
 (()=> {
-const URL="https://osilbdyogneeeaeaudns.supabase.co",KEY="sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg",db=window.supabase.createClient(URL,KEY);
+const URL="https://gtodvpfunkqdggltiknf.supabase.co",KEY="sb_publishable_y5zNr-N7LJAsS9lHmzJe4w_4vtboM15",db=window.supabase.createClient(URL,KEY);
 window.hwNavBind?.(db,()=>({block:document.getElementById('submit').disabled||hw53QrBusy,dirty:!!(document.getElementById('fullName').value||document.getElementById('email').value||document.querySelector('#staffForm input:checked'))}));
 
 const areas={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community",bar:"Bar / Banco"};
@@ -80,10 +80,7 @@ $("staffForm").addEventListener("submit",async e=>{
   const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Sessione scaduta.");
   const selected=[...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area);if(!selected.length)throw new Error("Seleziona almeno un'area.");
   const permissions={};for(const area of Object.keys(ops))permissions[area]=[...$("operations").querySelectorAll('[data-op-area="'+area+'"]:checked')].map(x=>x.dataset.op);
-  const response=await fetch(URL+"/functions/v1/admin-create-staff",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({full_name:$("fullName").value.trim(),email:$("email").value.trim(),role:$("role").value,areas:selected,operations:permissions,device_info:device()})});
-  const result=await response.json();if(!response.ok)throw new Error(result.error||"Creazione non riuscita.");
-  message("Account creato. Invito inviato a "+result.email+". L'operatore dovrà aprire l'email e impostare la propria password.");
-  $("staffForm").reset();sync();
+  throw new Error("Inviti email disattivati nell’ambiente di prova.");
  }catch(err){message(err.message||"Errore durante la creazione.",true)}
  finally{button.disabled=false;button.textContent="CREA ACCOUNT E INVIA INVITO"}
 });
@@ -98,7 +95,7 @@ function hw53QrControls(){
 }
 function hw53ShowQr(row){
  if(!/^[1-9][0-9]{0,3}$/.test(row.table_number)||!hw53Uuid(row.qr_key)||typeof qrcode!=="function")throw Error("QR non verificabile");
- const url=new window.URL("https://homelywood.app/");url.searchParams.set("qr",row.qr_key);url.hash="menu";
+ const url=new window.URL("./index.html",location.href);url.searchParams.set("qr",row.qr_key);url.hash="menu";
  const code=qrcode(0,"M");code.addData(url.href);code.make();
  const n=code.getModuleCount(),cell=8,margin=4,c=$("hw53QrCanvas");
  c.width=c.height=(n+2*margin)*cell;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#000";
