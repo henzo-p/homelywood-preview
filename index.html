@@ -1246,11 +1246,13 @@ try{
  const candidate=new URL(location.href).searchParams.get("qr");
  hw53QR=hw53UUID(candidate)?candidate:null;
 }catch(e){hw53StorageOK=false;console.warn("Dine-in local storage unavailable")}
+const hw53HasTableLink=new URL(location.href).searchParams.has("qr");
 function hw53RenderTable(){
  const title=$("#hw53TableTitle"),status=$("#hw53TableStatus"),cartStatus=$("#hw53CartTable");
- title.textContent=hw53Session?hw53Tr("TAVOLO ","TABLE ")+hw53Session.table_number:hw53Tr("MANGIA QUI","DINE IN");
- const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53Tr("Scansiona il QR del tavolo per ordinare. Il menu rimane consultabile.","Scan your table QR to order. You can still browse the menu.");
+ title.textContent=hw53Session?hw53Tr("Tavolo ","Table ")+String(hw53Session.table_number).padStart(2,"0")+hw53Tr(" · Mangia qui"," · Dine in"):hw53Tr("MANGIA QUI","DINE IN");
+ const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Scansiona il QR del tavolo per ordinare. Il menu rimane consultabile.","Scan your table QR to order. You can still browse the menu.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
+ $("#hw53ScanQr").hidden=!!hw53Session;
  $("#hw53ScanQr").disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
  $("#hw53CameraClose").textContent=hw53Tr("Chiudi fotocamera","Close camera");
  $("#hw53JoinRetry").hidden=!hw53QR||hw53Joining||!!hw53Session||!hw53StorageOK;
