@@ -87,9 +87,10 @@
     }
   }
   function createClient(){
-    return {from,rpc,auth:{getUser:async()=>yes({user:account}),getSession:async()=>yes({session:{user:account}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>yes(null)}};
+    const realtime={on(){return realtime},subscribe(){return realtime},unsubscribe(){return Promise.resolve()}};
+    return {from,rpc,channel:()=>realtime,removeChannel:async()=>null,auth:{getUser:async()=>yes({user:account}),getSession:async()=>yes({session:{user:account}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>yes(null)}};
   }
-  window.HWOperatorPreview={createClient};
+  window.HWOperatorPreview={createClient,billRequests:()=>[{id:id(951),table_number:"12",created_at:new Date(started-50000).toISOString()}]};
   window.addEventListener("DOMContentLoaded",()=>{
     const bar=document.createElement("aside");
     bar.style.cssText="padding:8px 12px;background:#ffe5a0;color:#171204;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font:700 14px system-ui;position:relative;z-index:5";

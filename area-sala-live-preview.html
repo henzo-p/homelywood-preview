@@ -420,7 +420,8 @@ function activityRows(){
   return {key:r.id,title:'Rispondi al passaggio tavolo',detail:'Tavolo '+(session?.table_number||'—'),date:r.created_at,
    open:()=>openActivityTarget($('transferInbox').querySelector('[data-activity-transfer="'+CSS.escape(r.id)+'"]')||$('transferInbox'))};
  }):[];
- return [...ready,...qr,...incoming];
+ const demoBills=(window.HWOperatorPreview?.billRequests?.()??[]).map(r=>({key:r.id,title:'Conto richiesto',detail:'Tavolo '+r.table_number+' · simulazione',date:r.created_at,open:()=>{if(!activityBlocked()&&selectTable(String(r.table_number)))openActivityTarget($('paymentInfo'));}}));
+ return [...ready,...qr,...demoBills,...incoming];
 }
 function activityBlocked(){return sending||uncertain||sessionBusy||transferBusy||hw53InboxBusy||assignmentBusy||activitySaving}
 function openActivityTarget(target){
@@ -429,11 +430,11 @@ function openActivityTarget(target){
  requestAnimationFrame(()=>{target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});});
 }
 function renderSalaQuickActions(rows){
- const host=$('salaQuickActions'),quick=rows.filter(r=>r.title==='Conferma richiesta QR'||r.title==='Servi · Bar');
+ const host=$('salaQuickActions'),quick=rows.filter(r=>r.title==='Conferma richiesta QR'||r.title==='Servi · Bar'||r.title==='Conto richiesto');
  const blocked=activityBlocked()||!navigator.onLine,signature=JSON.stringify([blocked,quick.map(r=>[r.key,r.detail])]);if(host.dataset.signature===signature)return;
  host.dataset.signature=signature;host.hidden=!quick.length;host.replaceChildren();
  for(const row of quick){const button=document.createElement('button');button.type='button';button.className='btn';button.disabled=blocked;
- const isBar=row.title==='Servi · Bar';button.textContent=(isBar?'Birre pronte':'Ordine da approvare')+' · '+row.detail;
+ const isBar=row.title==='Servi · Bar';button.textContent=(isBar?'Birre pronte':row.title==='Conto richiesto'?'Conto richiesto':'Ordine da approvare')+' · '+row.detail;
  button.onclick=()=>{if(activityBlocked())return;if(isBar){if(!activityDialog.open)activityDialog.showModal();renderActivity();const links=[...$('salaActivityRows').querySelectorAll('button.sala-activity-link')];const current=activityRows().findIndex(r=>JSON.stringify(r.key)===JSON.stringify(row.key));links[current]?.focus();}else row.open();};host.append(button);}
 }
 function renderActivity(){
