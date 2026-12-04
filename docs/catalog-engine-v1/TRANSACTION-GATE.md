@@ -1,0 +1,7 @@
+# Manager transaction candidate
+
+Source-only, not applied. Uses existing manager authorization, explicit function grants, private RLS tables, serialized revision and audit. New category/product are unpublished, new variants have no source links. Existing Bacco labels and prices preserved in source. Rules are patches; default deletes only overlay rule, never source associations. No publish API, no new routes, no live engine switch.
+
+Still required before integration: execute both SQL files on isolated PostgreSQL with exact GOLD schema, test authorization and grants, conflict/revision rollback, collisions, valid/invalid JSON, numeric limits, draft flags, audit and preservation of historical data. Verify existing legacy product/category save operations cannot unexpectedly conflict with future overlays; transaction currently serializes candidate writes only, code creation uses source table locks. Integrate and test Manager UI plus shared public/staff catalog readers and quote validation before any live deployment. Existing manager page remains unchanged.
+
+Live read-only equivalence test: old/new options without overlays = 2786 vs 2786; zero lost/gained (including label/price); no duplicates; single product exclusion, category exclusion of inherited variants, product override precedence, direct links preserved, global disable, protected variants/products and double-burger guard passed. This tests query logic, not installed schema or real mutation.
