@@ -943,8 +943,8 @@ const MENU_EN_SECONDARY_NAMES=Object.freeze({
 
 function renderItem(x,catIdx,itemIdx,isBeer){
  const commercialEnglishName=["Burger di Pollo","I Tegami dello Chef","Le Specialità"].includes(x[7]),mainName=x.catalogText?(lang==="it"?x[0]:x[1]):commercialEnglishName?x[1]:(lang==="it"?x[0]:x[1]),hasDifferentName=x[0]!==x[1],englishSecondaryName=MENU_EN_SECONDARY_NAMES[x[1]]||"",secName=x.catalogText?(lang==="it"?x.catalogText.subtitle_it:x.catalogText.subtitle_en):!hasDifferentName?"":lang==="it"?x[1]:englishSecondaryName,desc=lang==="it"?x[2]:x[3],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
- const isSoftDrink=catalogCategoryMap.get(1500)===M[catIdx];
- const allergenMarkup=isSoftDrink&&!alg?"":alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
+ const hideGenericAllergenNotice=[1500,1600,1950,2100,2900].some(code=>catalogCategoryMap.get(code)===M[catIdx]);
+ const allergenMarkup=hideGenericAllergenNotice&&!alg?"":alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(isBeer||(needsDineInFlag(M[catIdx],x)&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
