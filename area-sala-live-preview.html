@@ -113,24 +113,39 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 .hw-sala .modalback{padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}.hw-sala .modal{max-height:88dvh}
 }
 @media(max-width:350px){.hw-sala .tables{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-sala .product{grid-template-columns:minmax(0,1fr)}.hw-sala .product::before{display:none}.hw-sala .product span,.hw-sala .product strong{grid-column:1}.hw-sala .scanbar .btn{font-size:14px}}
+
+#salaActivityButton{position:relative}
+#salaActivityButton[hidden],#salaActivityBadge[hidden]{display:none!important}
+#salaActivityButton svg{width:20px;height:20px}
+.sala-activity-badge{position:absolute;top:-3px;right:-3px;background:var(--go,#ffb400);color:#171717;border-radius:20px;min-width:16px;padding:1px 4px;font:700 11px/1.35 system-ui}
+#salaActivityDialog{box-sizing:border-box;width:min(92vw,420px);max-height:80vh;overflow:auto;border:1px solid var(--line,#444);border-radius:14px;background:var(--bg,#161616);color:var(--text,#eee);padding:16px}
+#salaActivityDialog::backdrop{background:#0009}
+#salaActivityTitle{margin:0;font-size:1.2rem}
+#salaActivityStatus:empty{display:none}
+.sala-activity-row{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line,#444);padding:6px 0}
+.sala-activity-link{flex:1;min-width:0;min-height:44px;background:transparent;color:inherit;border:0;text-align:left;padding:6px 2px}
+.sala-activity-link small{display:block;color:var(--muted,#aaa);margin-top:3px}
+[data-activity-request],[data-activity-transfer],#sentOrders{scroll-margin-top:calc(var(--hwn-header-height,64px) + 12px)}
 </style><link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 <link rel="stylesheet" href="./assets/quick-price-keypad.css">
 <script src="./assets/quick-price-keypad.js"></script>
 </head><body class="hw-ops hw-sala"><main class="app">
-<header class="top"><div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · AREA SALA</small></span></div><div class="actions"><a class="btn" href="./workspace.html">Workspace</a><a class="btn" href="./account.html">Account</a><span id="who" class="pill"></span><button class="btn" id="logout" hidden>Esci</button></div></header>
+<header class="top"><div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · AREA SALA</small></span></div><div class="actions"><a class="btn" href="./workspace.html">Workspace</a><a class="btn" href="./account.html">Account</a><span id="who" class="pill"></span><button type="button" class="hwn-icon" id="salaActivityButton" aria-label="Attività Sala" aria-haspopup="dialog" aria-controls="salaActivityDialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="sala-activity-badge" id="salaActivityBadge" aria-hidden="true" hidden></span></button><button class="btn" id="logout" hidden>Esci</button></div></header>
 <div id="msg" class="notice" role="status">Connessione staging…</div>
 <div id="salaLayout" hidden><div class="scanbar"><button class="btn primary" id="scan">▦ Scansiona QR tavolo</button><button class="btn" id="manual">Numero tavolo</button><button class="btn" id="refresh">Aggiorna tavoli e menu</button></div>
 <section class="panel" id="hw53InboxPanel" style="margin-bottom:12px" aria-labelledby="hw53InboxTitle"><div class="heading"><h2 id="hw53InboxTitle">Richieste cliente · MANGIA QUI</h2><button class="btn" type="button" id="hw53InboxRefresh">Aggiorna richieste</button></div><p class="muted" id="hw53InboxStatus" role="status" aria-live="polite">Modulo in verifica…</p><div id="hw53InboxRows"></div></section><div class="layout"><section class="panel"><div class="heading"><h2>Tavoli</h2><span class="muted" id="tableCount">—</span></div><div class="tools"><input id="table" placeholder="Numero tavolo" inputmode="numeric" autocomplete="off"><button class="btn" id="selectNumber">Apri / seleziona</button></div><div id="tables" class="tables"></div><p class="foot">Sessioni aperte condivise nello staging e comande attive. L'anagrafica completa Bacco non è ancora collegata.</p><div id="tableReadStatus" class="muted" role="status"></div><div id="transferInbox" aria-live="polite"></div></section>
 <section class="panel"><div class="heading"><h2 id="title">Seleziona un tavolo</h2><span class="pill" id="tableStatus">—</span></div><div id="detail" class="muted">Scansiona il QR oppure inserisci il numero.</div>
 <div id="orderArea" hidden><div class="notice" id="paymentInfo"></div><div id="sentOrders"></div><div class="heading"><h2>Aggiungi al conto</h2><span class="muted">Catalogo reale</span></div><div class="tools"><input id="search" placeholder="Cerca piatto, bevanda…" autocomplete="off"></div><div id="cats" class="chips"></div><div class="chips" id="salaQuickDrinks"></div><div id="products" class="products"></div>
 <div class="people"><div class="heading"><h2>Persone al tavolo</h2><button class="btn" id="addPerson">＋ Aggiungi persona</button></div><div id="peopleList" class="peoplegrid"></div><p class="foot">Coperti condivisi nello staging. Attribuzioni degli articoli ancora limitate alla bozza locale.</p></div>
-<div class="summary"><div class="heading"><h2>Riepilogo</h2><span class="muted" id="itemCount">0 articoli</span></div><div id="cart"></div><textarea class="field" id="notes" placeholder="Note per la cucina"></textarea><div class="line total"><span>Totale bozza</span><span id="total">€ 0,00</span></div><div id="splitSummary"></div><div class="actions"><button class="btn primary" id="send">Invia comanda</button><button class="btn" id="clear">Svuota bozza</button><button class="btn" id="showClose">Riepilogo conto</button></div><div class="actions"><button class="btn full" id="transfer" disabled>Richiedi passaggio tavolo</button></div><p class="foot" id="feedback" role="status"></p></div></div></section></div></div><p class="foot">STAGING · Pagamenti in sola lettura. Apertura e coperti condivisi; attribuzioni individuali in bozza locale; invio comande tramite RPC esistente. Nessuna stampa Bacco.</p><div id="variantModal" class="modalback" hidden><section class="modal"><div class="row"><h2 id="variantTitle">Configura prodotto</h2><button class="btn" id="variantClose">Chiudi</button></div><p class="muted" id="variantHint">Seleziona le opzioni Bacco compatibili.</p><div id="variantList"></div><div class="line total" style="margin-top:12px"><span>Prezzo unitario</span><span id="variantTotal">€ 0,00</span></div><div class="actions"><button class="btn primary" id="variantAdd">Aggiungi al conto</button></div></section></div></main><div id="modalRoot"></div><script type="module">
+<div class="summary"><div class="heading"><h2>Riepilogo</h2><span class="muted" id="itemCount">0 articoli</span></div><div id="cart"></div><textarea class="field" id="notes" placeholder="Note per la cucina"></textarea><div class="line total"><span>Totale bozza</span><span id="total">€ 0,00</span></div><div id="splitSummary"></div><div class="actions"><button class="btn primary" id="send">Invia comanda</button><button class="btn" id="clear">Svuota bozza</button><button class="btn" id="showClose">Riepilogo conto</button></div><div class="actions"><button class="btn full" id="transfer" disabled>Richiedi passaggio tavolo</button></div><p class="foot" id="feedback" role="status"></p></div></div></section></div></div><p class="foot">STAGING · Pagamenti in sola lettura. Apertura e coperti condivisi; attribuzioni individuali in bozza locale; invio comande tramite RPC esistente. Nessuna stampa Bacco.</p><div id="variantModal" class="modalback" hidden><section class="modal"><div class="row"><h2 id="variantTitle">Configura prodotto</h2><button class="btn" id="variantClose">Chiudi</button></div><p class="muted" id="variantHint">Seleziona le opzioni Bacco compatibili.</p><div id="variantList"></div><div class="line total" style="margin-top:12px"><span>Prezzo unitario</span><span id="variantTotal">€ 0,00</span></div><div class="actions"><button class="btn primary" id="variantAdd">Aggiungi al conto</button></div></section></div></main><div id="modalRoot"></div>
+<dialog id="salaActivityDialog" aria-labelledby="salaActivityTitle"><div class="heading"><h2 id="salaActivityTitle">Attività Sala</h2><button class="btn" id="closeSalaActivity" type="button" aria-label="Chiudi attività">Chiudi</button></div><p class="muted" id="salaActivityStatus" role="status"></p><div id="salaActivityRows"></div></dialog>
+<script type="module">
 const U='https://osilbdyogneeeaeaudns.supabase.co',K='sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg',$=x=>document.getElementById(x),eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n||0),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let sb,items=[],prods=[],cats=[],cat='Tutti',table='',canCreate=false,authorized=false,sending=false,uncertain=false;let actorId='',actorName='',activePerson=1,stopQrScanner=null,scanEpoch=0,configEpoch=0,tableReadEpoch=0;const drafts=new Map(),openOrders=new Map(),sessions=new Map();let sessionBusy=false,canEdit=false,sessionFresh=false,transferBusy=false,transferFresh=false,transferEpoch=0;let transfers=[];const cents=n=>Math.round(Number(n)*100),lineCents=x=>(cents(x.price)+x.options.reduce((s,o)=>s+cents(o.price),0))*x.qty;
 async function allowed(op){const r=await sb.rpc('staff_has_operation_access',{p_area_key:'waiter',p_operation_key:op});if(r.error)throw r.error;return r.data===true}
 async function checkAccess(){const {data,error}=await sb.auth.getUser();if(error||!data?.user)return false;const r=await sb.rpc('staff_has_area_access',{p_area_key:'waiter'});return !r.error&&r.data===true&&await allowed('view_tables')}
 async function start(){let {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=createClient(U,K);
-window.hwNavBind?.(sb,()=>({block:sending||uncertain||sessionBusy||transferBusy||assignmentBusy||hw53InboxBusy||window.HWQuickPrice?.isOpen(),dirty:items.length>0||[...drafts.values()].some(d=>d.items?.length||d.notes)}));
-let {data:{session}}=await sb.auth.getSession();if(!session){location.replace('./account.html');return}if(!await checkAccess())throw Error('Profilo non autorizzato per Area Sala');authorized=true;canCreate=await allowed('create_order');canEdit=await allowed('edit_order');actorId=session.user.id;actorName=session.user.email||'Operatore Sala';$('who').textContent=actorName;$('logout').hidden=false;$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('./account.html')};$('table').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openTableFromQR($('table').value)}};$('selectNumber').onclick=()=>openTableFromQR($('table').value);$('scan').onclick=openScanner;$('manual').onclick=manualScan;$('addPerson').onclick=addPerson;$('transfer').onclick=requestTransfer;$('showClose').onclick=showClose;$('notes').oninput=()=>{if(drafts.has(table))drafts.get(table).notes=$('notes').value};$('refresh').onclick=()=>Promise.all([menu(),tables(),loadTransfers()]).catch(e=>$('tableReadStatus').textContent=e.message);$('search').oninput=products;$('clear').onclick=()=>{if(sending||uncertain)return;items.length=0;cart()};$('send').onclick=send;await menu();await tables();await loadTransfers().catch(()=>{});$('salaLayout').hidden=false;cart();void hw53LoadInbox();setInterval(()=>{void hw53LoadInbox();if(!sending&&!sessionBusy&&!transferBusy){tables().catch(e=>$('tableReadStatus').textContent=e.message);loadTransfers().catch(()=>{})}},6000)}
+window.hwNavBind?.(sb,()=>({block:sending||uncertain||sessionBusy||transferBusy||assignmentBusy||hw53InboxBusy||activitySaving||window.HWQuickPrice?.isOpen(),dirty:items.length>0||[...drafts.values()].some(d=>d.items?.length||d.notes)}));
+let {data:{session}}=await sb.auth.getSession();if(!session){location.replace('./account.html');return}if(!await checkAccess())throw Error('Profilo non autorizzato per Area Sala');authorized=true;canCreate=await allowed('create_order');canEdit=await allowed('edit_order');actorId=session.user.id;actorName=session.user.email||'Operatore Sala';$('who').textContent=actorName;$('logout').hidden=false;$('logout').onclick=async()=>{await sb.auth.signOut();location.replace('./account.html')};$('table').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openTableFromQR($('table').value)}};$('selectNumber').onclick=()=>openTableFromQR($('table').value);$('scan').onclick=openScanner;$('manual').onclick=manualScan;$('addPerson').onclick=addPerson;$('transfer').onclick=requestTransfer;$('showClose').onclick=showClose;$('notes').oninput=()=>{if(drafts.has(table))drafts.get(table).notes=$('notes').value};$('refresh').onclick=()=>Promise.all([menu(),tables(),loadTransfers()]).catch(e=>$('tableReadStatus').textContent=e.message);$('search').oninput=products;$('clear').onclick=()=>{if(sending||uncertain)return;items.length=0;cart()};$('send').onclick=send;await menu();await tables();await loadTransfers().catch(()=>{});$('salaLayout').hidden=false;cart();mountActivityButton();refreshActivity();void hw53LoadInbox();setInterval(()=>{refreshActivity();void hw53LoadInbox();if(!sending&&!sessionBusy&&!transferBusy){tables().catch(e=>$('tableReadStatus').textContent=e.message);loadTransfers().catch(()=>{})}},6000)}
 async function menu(){const {data,error}=await sb.rpc('hw_catalog_v1_public_catalog');if(error||!Array.isArray(data?.categories)||!Array.isArray(data?.products))throw Error(error?.message||'Catalogo non disponibile');cats=data.categories.map(c=>({...c,name:c.text?.name_it||c.name}));prods=data.products.filter(p=>{const c=cats.find(x=>x.id===p.category_id);return p.available===true&&c?.active===true&&(p.dine_in_override??c.dine_in_allowed)===true&&![9054,2215,2216,2217].includes(Number(p.bacco_code))}).map(p=>({...p,name:p.text?.name_it||p.name,base_price:Number(p.price),price:Number(p.display_price??p.price)}));$('msg').textContent=prods.length+' prodotti dal catalogo di prova';catsUI();products()}
 function catsUI(){$('cats').innerHTML=['Tutti',...cats.map(x=>x.name)].map(n=>'<button class="chip '+(cat===n?'on':'')+'" data-c="'+esc(n)+'">'+esc(n)+'</button>').join('');$('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;catsUI();products()})}
 const quickDrinks=[{kind:'shot',name:'Shot',cents:350},{kind:'drink',name:'Drink',cents:700},{kind:'beer',name:'Birra',cents:600}];
@@ -217,9 +232,9 @@ async function renderDepartmentStatus(v,rows){
 }
 function renderDetail(){renderTransferButton();if(!table)return;const d=drafts.get(table),rows=openOrders.get(table)||[];const v=sessions.get(table);$('tableStatus').textContent=v?'Aperto · staging':rows.length?'Comande senza sessione':'Bozza';$('detail').textContent=v?Number(v.covers)+' coperti · Responsabile: '+(v.responsible_id===actorId?'Tu ('+actorName+')':'Altro operatore · '+String(v.responsible_id).slice(0,8)):'Responsabile non ancora registrato';if(d?.stale)$('detail').textContent+=' · Bozza di una sessione precedente: invio bloccato.';renderBill(v);$('sentOrders').innerHTML=rows.length?'<h3>Comande già inviate</h3>'+rows.map(o=>'<div class="line"><span>#'+esc(o.order_number)+' · '+esc(o.status)+'<small> · '+'Verifica conto tavolo'+'</small></span><b>'+eur(Number(o.total))+'</b></div>').join(''):'';if(v&&rows.length)void renderDepartmentStatus(v,rows)}
 let assignedRows=[],assignmentFresh=false;
-async function tables(){const epoch=++tableReadEpoch;const [o,v,a]=await Promise.all([sb.from('orders').select('id,order_number,table_number,status,payment_status,total,assigned_waiter,created_at').eq('order_type','dine_in').not('status','in','(completed,cancelled)').order('created_at',{ascending:false}),sb.from('sala_table_sessions').select('id,table_number,covers,responsible_id,revision,opened_at').is('closed_at',null),sb.from('sala_item_assignments').select('session_id,person_number,shared_people,revision,order_item_id,order_items!inner(id,product_name,quantity,line_total,order_id,orders!inner(status,payment_status))')]);if(epoch!==tableReadEpoch)return;assignmentFresh=!a.error;assignedRows=a.error?[]:(a.data||[]);if(o.error||v.error){sessionFresh=false;$('tableReadStatus').textContent='Stato tavoli non aggiornato';cart();throw o.error||v.error}sessionFresh=true;sessions.clear();for(const x of v.data||[])if(/^[1-9][0-9]{0,3}$/.test(String(x.table_number)))sessions.set(String(x.table_number),x);openOrders.clear();for(const [id,rows] of groupOrders(o.data||[]))openOrders.set(id,rows);for(const id of drafts.keys())syncDraft(id);$('tableReadStatus').textContent='Sessioni e comande aggiornate';renderTables();renderDetail();cart()}
+async function tables(){const epoch=++tableReadEpoch;const [o,v,a]=await Promise.all([sb.from('orders').select('id,order_number,table_number,status,payment_status,total,assigned_waiter,created_at').eq('order_type','dine_in').not('status','in','(completed,cancelled)').order('created_at',{ascending:false}),sb.from('sala_table_sessions').select('id,table_number,covers,responsible_id,revision,opened_at').is('closed_at',null),sb.from('sala_item_assignments').select('session_id,person_number,shared_people,revision,order_item_id,order_items!inner(id,product_name,quantity,line_total,order_id,orders!inner(status,payment_status))')]);if(epoch!==tableReadEpoch)return;assignmentFresh=!a.error;assignedRows=a.error?[]:(a.data||[]);if(o.error||v.error){sessionFresh=false;$('tableReadStatus').textContent='Stato tavoli non aggiornato';cart();renderActivity();throw o.error||v.error}sessionFresh=true;sessions.clear();for(const x of v.data||[])if(/^[1-9][0-9]{0,3}$/.test(String(x.table_number)))sessions.set(String(x.table_number),x);openOrders.clear();for(const [id,rows] of groupOrders(o.data||[]))openOrders.set(id,rows);for(const id of drafts.keys())syncDraft(id);$('tableReadStatus').textContent='Sessioni e comande aggiornate';renderTables();renderDetail();cart();renderActivity()}
 function renderTransferButton(){const v=sessions.get(table);const pending=transfers.some(r=>r.session_id===v?.id&&r.status==='pending');$('transfer').disabled=!(authorized&&canEdit&&sessionFresh&&transferFresh&&v&&v.responsible_id===actorId&&!pending&&!sending&&!sessionBusy&&!uncertain&&!transferBusy);$('transfer').textContent=pending?'Passaggio in attesa di risposta':'Richiedi passaggio tavolo'}
-function renderTransferInbox(){const host=$('transferInbox');const pending=transfers.filter(r=>r.status==='pending'&&(r.from_id===actorId||r.to_id===actorId));host.innerHTML='<h3>Passaggi tavolo</h3>'+(!transferFresh?'<p class="muted">Richieste non aggiornate.</p>':'')+(pending.length?pending.map(r=>{const v=[...sessions.values()].find(x=>x.id===r.session_id);const incoming=r.to_id===actorId;return '<div class="notice"><b>Tavolo '+esc(v?.table_number||'—')+'</b><p>'+ (incoming?'Richiesta di assegnazione ricevuta':'Richiesta inviata · in attesa')+'</p><div class="actions">'+(incoming?'<button class="btn primary" data-action="accepted" data-request="'+esc(r.id)+'">Accetta</button><button class="btn" data-action="rejected" data-request="'+esc(r.id)+'">Rifiuta</button>':'<button class="btn" data-action="cancelled" data-request="'+esc(r.id)+'">Annulla richiesta</button>')+'</div></div>'}).join(''):'<p class="muted">Nessuna richiesta in attesa.</p>');host.querySelectorAll('[data-request]').forEach(b=>{b.disabled=!(authorized&&canEdit&&transferFresh&&!transferBusy&&!sending&&!sessionBusy&&!uncertain);b.onclick=()=>resolveTransfer(b.dataset.request,b.dataset.action)});renderTransferButton()}
+function renderTransferInbox(){const host=$('transferInbox');const pending=transfers.filter(r=>r.status==='pending'&&(r.from_id===actorId||r.to_id===actorId));host.innerHTML='<h3>Passaggi tavolo</h3>'+(!transferFresh?'<p class="muted">Richieste non aggiornate.</p>':'')+(pending.length?pending.map(r=>{const v=[...sessions.values()].find(x=>x.id===r.session_id);const incoming=r.to_id===actorId;return '<div class="notice" data-activity-transfer="'+esc(r.id)+'"><b>Tavolo '+esc(v?.table_number||'—')+'</b><p>'+ (incoming?'Richiesta di assegnazione ricevuta':'Richiesta inviata · in attesa')+'</p><div class="actions">'+(incoming?'<button class="btn primary" data-action="accepted" data-request="'+esc(r.id)+'">Accetta</button><button class="btn" data-action="rejected" data-request="'+esc(r.id)+'">Rifiuta</button>':'<button class="btn" data-action="cancelled" data-request="'+esc(r.id)+'">Annulla richiesta</button>')+'</div></div>'}).join(''):'<p class="muted">Nessuna richiesta in attesa.</p>');host.querySelectorAll('[data-request]').forEach(b=>{b.disabled=!(authorized&&canEdit&&transferFresh&&!transferBusy&&!sending&&!sessionBusy&&!uncertain);b.onclick=()=>resolveTransfer(b.dataset.request,b.dataset.action)});renderTransferButton();renderActivity()}
 async function loadTransfers(){const epoch=++transferEpoch;const {data,error}=await sb.from('sala_transfer_requests').select('id,session_id,from_id,to_id,status,created_at,resolved_at').eq('status','pending').order('created_at',{ascending:false});if(epoch!==transferEpoch)return;if(error){transferFresh=false;renderTransferInbox();throw error}transfers=data||[];transferFresh=true;renderTransferInbox()}
 async function requestTransfer(){const v=sessions.get(table);if($('transfer').disabled||!v)return;const id=v.id;transferBusy=true;renderTransferInbox();try{const {data,error}=await sb.rpc('sala_transfer_targets');if(error)throw error;const list=data||[];if(!list.length){modal('Passaggio tavolo','<p>Nessun altro operatore autorizzato disponibile. Crea o abilita un secondo account Sala.</p>','<button class="btn" id="modalCancel">Chiudi</button>');$('modalCancel').onclick=closeScanner;return}modal('Passaggio · Tavolo '+v.table_number,'<p>Il responsabile non cambia fino all’accettazione.</p><label for="transferTarget">Nuovo responsabile</label><select class="field" id="transferTarget">'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.display_name)+'</option>').join('')+'</select><p id="transferError" role="status"></p>','<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmTransfer">Invia richiesta</button>');$('modalCancel').onclick=closeScanner;$('confirmTransfer').onclick=async()=>{if(transferBusy||sending||sessionBusy||uncertain)return;transferBusy=true;$('confirmTransfer').disabled=true;$('modalCancel').disabled=true;try{const {data,error}=await sb.rpc('sala_request_transfer',{p_session_id:id,p_to_id:$('transferTarget').value});if(error)throw error;if(!(Array.isArray(data)?data[0]:data)?.id)throw Error('Richiesta non confermata');closeScanner();$('feedback').textContent='Richiesta di passaggio registrata.';await loadTransfers()}catch(e){if($('transferError'))$('transferError').textContent=e.message;else $('feedback').textContent='Verifica lo stato della richiesta: '+e.message;await loadTransfers().catch(()=>{})}finally{transferBusy=false;if($('confirmTransfer'))$('confirmTransfer').disabled=false;if($('modalCancel'))$('modalCancel').disabled=false;renderTransferInbox()}}}catch(e){$('feedback').textContent='Passaggio non disponibile: '+e.message}finally{transferBusy=false;renderTransferInbox()}}
 async function resolveTransfer(id,action){if(!canEdit||transferBusy||sending||sessionBusy||uncertain||!transferFresh)return;transferBusy=true;renderTransferInbox();try{const {data,error}=await sb.rpc('sala_resolve_transfer',{p_request_id:id,p_action:action});if(error)throw error;if(!(Array.isArray(data)?data[0]:data)?.id)throw Error('Risposta non confermata');$('tableReadStatus').textContent='Richiesta '+({accepted:'accettata',rejected:'rifiutata',cancelled:'annullata'}[action]);await Promise.all([tables(),loadTransfers()])}catch(e){$('tableReadStatus').textContent='Verifica richiesta: '+e.message;await Promise.allSettled([tables(),loadTransfers()])}finally{transferBusy=false;renderTransferInbox()}}
@@ -261,7 +276,7 @@ function hw53RenderInbox(rows){
   const liveIds=new Set(rows.map(r=>r.id));for(const key of hw53PersonSelection.keys())if(!liveIds.has(key))hw53PersonSelection.delete(key);
   for(const r of rows){
    const currentSession=sessions.get(String(r.table_number));
-   const section=document.createElement('section');section.className='notice';
+   const section=document.createElement('section');section.className='notice';section.dataset.activityRequest=r.id;
    const header=document.createElement('div');header.className='row';
    const title=document.createElement('b');title.textContent='Tavolo '+r.table_number+' · Da approvare';
    const amount=document.createElement('strong');amount.textContent=eur(Number(r.quote?.total));
@@ -299,7 +314,7 @@ async function hw53LoadInbox(){
   if(epoch!==hw53InboxEpoch)return;
   if(error)throw error;
   if(!Array.isArray(data))throw Error('Risposta richieste non valida');
-  hw53InboxFresh=true;
+  hw53InboxFresh=true;activityRequests=data;
   $('hw53InboxStatus').textContent=data.length+' richieste da verificare fisicamente prima di approvare.';
   hw53RenderInbox(data);
  }catch(e){
@@ -307,7 +322,7 @@ async function hw53LoadInbox(){
   hw53InboxFresh=false;
   $('hw53InboxStatus').textContent=e?.code==='PGRST202'||e?.code==='42883'?'Modulo richieste non ancora attivo. Le comande manuali restano disponibili.':'Richieste non aggiornate. Riprova prima di approvare.';
   hw53SetActions();
- }finally{if(epoch===hw53InboxEpoch)hw53InboxLoading=false}
+ }finally{if(epoch===hw53InboxEpoch){hw53InboxLoading=false;renderActivity()}}
 }
 async function hw53ResolveRequest(r,action,person){
  if(hw53InboxBusy||!hw53InboxFresh||!authorized||!canCreate||sending||uncertain||sessionBusy)return;
@@ -335,6 +350,114 @@ async function hw53ResolveRequest(r,action,person){
  finally{hw53InboxBusy=false;$('hw53InboxRefresh').disabled=false;hw53SetActions();await hw53LoadInbox()}
 }
 $('hw53InboxRefresh').onclick=hw53LoadInbox;
+let activityRequests=[],readyToServe=[],readyFresh=false,activityLoading=false,activitySaving=false;
+let activityError='', activityEpoch=0;
+const activityDialog=$('salaActivityDialog');
+const activityButton=$('salaActivityButton');
+const activityBadge=$('salaActivityBadge');
+
+function activityAge(date){
+ const minutes=Math.floor((Date.now()-Date.parse(date))/60000);
+ return Number.isFinite(minutes)?(minutes<1?'Adesso':'Da '+minutes+' min'):'';
+}
+function activityRows(){
+ const ready=readyFresh?readyToServe.map(r=>({
+  key:[r.order_id,r.department,r.revision],title:'Servi · '+(r.department==='bar'?'Bar':'Cucina'),
+  detail:'Tavolo '+r.table_number+' · #'+r.order_number,date:r.ready_at,
+  open:()=>{if(!activityBlocked()&&selectTable(String(r.table_number)))openActivityTarget($('sentOrders'))},
+  confirm:canEdit?()=>confirmServed(r):null
+ })):[];
+ const qr=hw53InboxFresh&&canCreate?activityRequests.map(r=>({
+  key:r.id,title:'Conferma richiesta QR',detail:'Tavolo '+r.table_number,date:r.created_at,
+  open:()=>openActivityTarget($('hw53InboxRows').querySelector('[data-activity-request="'+CSS.escape(r.id)+'"]')||$('hw53InboxPanel'))
+ })):[];
+ const incoming=transferFresh&&canEdit?transfers.filter(r=>r.to_id===actorId&&r.status==='pending').map(r=>{
+  const session=[...sessions.values()].find(s=>s.id===r.session_id);
+  return {key:r.id,title:'Rispondi al passaggio tavolo',detail:'Tavolo '+(session?.table_number||'—'),date:r.created_at,
+   open:()=>openActivityTarget($('transferInbox').querySelector('[data-activity-transfer="'+CSS.escape(r.id)+'"]')||$('transferInbox'))};
+ }):[];
+ return [...ready,...qr,...incoming];
+}
+function activityBlocked(){return sending||uncertain||sessionBusy||transferBusy||hw53InboxBusy||assignmentBusy||activitySaving}
+function openActivityTarget(target){
+ if(!target||activityBlocked())return;
+ activityDialog.close();
+ requestAnimationFrame(()=>{target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});});
+}
+function renderActivity(){
+ if(!authorized)return;
+ const rows=activityRows();
+ const stale=!navigator.onLine||!readyFresh||(canCreate&&!hw53InboxFresh)||(canEdit&&(!transferFresh||!sessionFresh));
+ const badge=stale?'!':String(rows.length);
+ activityBadge.hidden=!stale&&!rows.length;
+ if(activityBadge.textContent!==badge)activityBadge.textContent=badge;
+ const label=stale?'Attività Sala · dati da aggiornare':'Attività Sala · '+rows.length+' da svolgere';
+ if(activityButton.getAttribute('aria-label')!==label)activityButton.setAttribute('aria-label',label);
+ if(!activityDialog.open)return;
+ const status=activityError||(stale?'Dati da aggiornare.':'');
+ if($('salaActivityStatus').textContent!==status)$('salaActivityStatus').textContent=status;
+ const signature=JSON.stringify([activityBlocked(),rows.map(r=>[r.key,r.title,r.detail,activityAge(r.date),!!r.confirm])]);
+ const host=$('salaActivityRows');
+ if(host.dataset.signature===signature)return;
+ host.dataset.signature=signature;
+ host.replaceChildren();
+ if(!rows.length&&!stale){host.textContent='Nessuna attività aperta.';return}
+ for(const row of rows){
+  const line=document.createElement('div');line.className='sala-activity-row';
+  const link=document.createElement('button');link.type='button';link.className='sala-activity-link';
+  link.disabled=activityBlocked();
+  const title=document.createElement('strong');title.textContent=row.title;
+  const detail=document.createElement('small');detail.textContent=[row.detail,activityAge(row.date)].filter(Boolean).join(' · ');
+  link.append(title,detail);link.onclick=row.open;line.append(link);
+  if(row.confirm){
+   const done=document.createElement('button');done.type='button';done.className='btn';
+   done.textContent='Servita';done.disabled=activityBlocked();done.onclick=row.confirm;line.append(done);
+  }
+  host.append(line);
+ }
+}
+async function loadReadyActivity(){
+ if(!authorized||activityLoading||activitySaving)return;
+ const epoch=++activityEpoch;activityLoading=true;
+ try{
+  const {data,error}=await sb.rpc('hw_sala_ready_to_serve');
+  if(error||!Array.isArray(data))throw error||Error('Ready list unavailable');
+  if(epoch===activityEpoch){readyToServe=data;readyFresh=true}
+ }catch{if(epoch===activityEpoch)readyFresh=false}
+ finally{if(epoch===activityEpoch)activityLoading=false;renderActivity()}
+}
+async function confirmServed(row){
+ if(!canEdit||activityBlocked()||!readyFresh)return;
+ activitySaving=true;activityEpoch++;activityLoading=false;activityError='';renderActivity();
+ try{
+  const {data,error}=await sb.rpc('hw_sala_confirm_served',{p_order:row.order_id,p_department:row.department,p_revision:row.revision});
+  if(error||data!==true)throw error||Error('Service not confirmed');
+  readyToServe=readyToServe.filter(r=>r.order_id!==row.order_id||r.department!==row.department);
+ }catch{activityError='Conferma da verificare. Aggiorno le attività.'}
+ finally{activitySaving=false;renderActivity();void loadReadyActivity()}
+}
+function refreshActivity(){
+ if(!authorized||document.hidden)return;
+ void loadReadyActivity();
+}
+function mountActivityButton(){
+ const menu=document.querySelector('.hwn-menu');
+ if(menu)menu.before(activityButton);
+ activityButton.hidden=false;
+ renderActivity();
+}
+activityButton.onclick=()=>{
+ if(!authorized||activityDialog.open)return;
+ activityError='';$('salaActivityRows').dataset.signature='';
+ activityDialog.showModal();renderActivity();
+ void loadReadyActivity();void hw53LoadInbox();if(!transferBusy)void loadTransfers().catch(()=>{});
+};
+$('closeSalaActivity').onclick=()=>activityDialog.close();
+window.addEventListener('offline',()=>{readyFresh=false;renderActivity()});
+window.addEventListener('online',refreshActivity);
+document.addEventListener('visibilitychange',refreshActivity);
+
 
 start().catch(e=>{authorized=false;canCreate=false;$('salaLayout').hidden=true;$('msg').textContent=e.message||'Accesso non disponibile'});
 </script></body></html>
+
