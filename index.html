@@ -939,6 +939,10 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  const allergenMarkup=alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(isBeer)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
  const variants=priceOptions(x);
+ if(Number(x[8])===9054&&HW53_UNVERIFIED_WINGS.has(9054)){
+  const status=lang==="en"?"Not available to order online. Ask our staff.":"Non ordinabili online al momento. Chiedi allo staff.";
+  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'<div class="meta"><span class="alg pending">'+esc(status)+'</span></div></div><div class="pr">'+variants.map(v=>'<div class="vr"><span>'+(v[0]?esc(variantDisplayLabel(v[0],lang))+" ":"")+eu(Number(v[1])||0)+'</span></div>').join("")+'</div></div>';
+ }
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
   const action=mods.length?'data-customize="'+catIdx+'.'+itemIdx+'.'+index+'"':'data-add="'+catIdx+'.'+itemIdx+'.'+index+'"';
   const hasBaccoProduct=Number(x[8])>0&&x[11]!==false&&!HW53_UNVERIFIED_WINGS.has(Number(x[8]));
