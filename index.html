@@ -1,6 +1,7 @@
 
 <!-- saved from url=(0014)about:internet -->
 <html lang="it"><head><script src="./assets/plus-additions-limit.js"></script>
+<script src="./assets/jsqr-1.4.0.js"></script><script src="./assets/table-qr-scanner.js"></script>
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="./assets/navigation.css"><script src="./assets/navigation.js" data-page="public"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -100,7 +101,7 @@
   </section>
 
   <section class="v" id="v-menu">
-<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Scansiona il QR del tuo tavolo.</p><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><div id="hw53Recent" aria-live="polite"></div></div></div>
+<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Scansiona il QR del tuo tavolo.</p><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><div id="hw53Recent" aria-live="polite"></div></div></div>
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
       <div class="note">Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
@@ -1198,7 +1199,44 @@ const hw53DeviceKey="hw53.device.v1",hw53PendingKey="hw53.pending.v1",hw53Recent
 const hw53UUID=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const hw53Tr=(it,en)=>lang==="en"?en:it;
 let hw53StorageOK=true,hw53Device=null,hw53Session=null,hw53QR=null,hw53Joining=false,hw53PollBusy=false;
-let pendingOrderDraft=null,hw53Recent=[];
+let pendingOrderDraft=null,hw53Recent=[],stopCustomerQrScanner=null;
+function hw53CloseCamera(){
+ stopCustomerQrScanner?.();stopCustomerQrScanner=null;
+ $("#hw53Camera").hidden=true;
+}
+function hw53ScanQr(){
+ if(orderSubmitting||pendingOrderDraft||hw53Joining||!hw53StorageOK)return;
+ hw53CloseCamera();
+ const panel=$("#hw53Camera"),video=$("#hw53CameraVideo"),status=$("#hw53CameraStatus");
+ video.hidden=false;panel.hidden=false;
+ status.textContent=hw53Tr("Inquadra il QR del tavolo.","Point the camera at the table QR code.");
+ function cameraError(){
+  video.hidden=true;
+  status.textContent=hw53Tr("Fotocamera non disponibile. Consenti l’accesso oppure usa l’app Fotocamera del telefono.","Camera unavailable. Allow camera access or use your phone’s Camera app.");
+ }
+ stopCustomerQrScanner=window.hwStartTableQrScanner?.(video,raw=>{
+  let qr;
+  try{
+   const url=new URL(raw);
+   if(!["https://homelywood.app","https://www.homelywood.app"].includes(url.origin))throw Error("Wrong origin");
+   qr=url.searchParams.get("qr");
+  }catch{}
+  if(!hw53UUID(qr)){
+   status.textContent=hw53Tr("Inquadra un QR di un tavolo Homelywood.","Scan a Homelywood table QR code.");
+   return;
+  }
+  hw53CloseCamera();
+  hw53QR=qr;
+  const url=new URL(location.href);url.searchParams.set("qr",qr);url.hash="menu";
+  history.replaceState(null,"",url);
+  return hw53Join();
+ },cameraError);
+ if(!stopCustomerQrScanner)cameraError();
+}
+$("#hw53ScanQr").onclick=hw53ScanQr;
+$("#hw53CameraClose").onclick=hw53CloseCamera;
+addEventListener("pagehide",hw53CloseCamera);
+addEventListener("hashchange",()=>{if(location.hash!=="#menu")hw53CloseCamera()});
 try{
  hw53Device=localStorage.getItem(hw53DeviceKey);
  if(!hw53UUID(hw53Device)){hw53Device=crypto.randomUUID();localStorage.setItem(hw53DeviceKey,hw53Device)}
@@ -1213,6 +1251,8 @@ function hw53RenderTable(){
  title.textContent=hw53Session?hw53Tr("TAVOLO ","TABLE ")+hw53Session.table_number:hw53Tr("MANGIA QUI","DINE IN");
  const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53Tr("Scansiona il QR del tavolo per ordinare. Il menu rimane consultabile.","Scan your table QR to order. You can still browse the menu.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
+ $("#hw53ScanQr").disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
+ $("#hw53CameraClose").textContent=hw53Tr("Chiudi fotocamera","Close camera");
  $("#hw53JoinRetry").hidden=!hw53QR||hw53Joining||!!hw53Session||!hw53StorageOK;
  $("#hw53JoinRetry").textContent=hw53Tr("Riprova","Retry");
  $("#hw53Recovery").hidden=!pendingOrderDraft;

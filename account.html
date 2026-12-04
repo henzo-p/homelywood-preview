@@ -120,8 +120,26 @@ body.hw-ops{min-height:100vh;--bg:var(--hw-bg);--panel:var(--hw-panel);--panel2:
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
 const POLICY_VERSION = "v1.0-draft";
+// Read the email callback before Supabase consumes and removes its URL fragment.
+const emailHash=new URLSearchParams(location.hash.slice(1));
+const emailQuery=new URLSearchParams(location.search);
+const callbackType=emailHash.get("type")||emailQuery.get("type");
+const callbackToken=emailHash.get("access_token");
+const callbackError=emailHash.has("error")||emailHash.has("error_code")||emailQuery.has("error")||emailQuery.has("error_code");
+const accountRedirect="https://homelywood.app/account.html";
+let passwordMode=["invite","recovery"].includes(callbackType)?callbackType:null;
+let recoverySession=false;
+const passwordSetupKey="hw.account.password-setup";
+function passwordSetup(mode,userId){
+  try{
+    if(mode===undefined)return JSON.parse(sessionStorage.getItem(passwordSetupKey)||"null");
+    if(mode)sessionStorage.setItem(passwordSetupKey,JSON.stringify({mode,userId}));
+    else sessionStorage.removeItem(passwordSetupKey);
+  }catch{}
+  return null;
+}
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-window.hwNavBind?.(supabaseClient,()=>({block:!!document.querySelector('form button[type=submit]:disabled')}));
+window.hwNavBind?.(supabaseClient,()=>({block:!!passwordMode||!!document.querySelector('form button[type=submit]:disabled')}));
 
 const $ = id => document.getElementById(id);
 let activityLoggedUserId=null;
@@ -179,14 +197,33 @@ async function renderAccount(user){
   $("publicCode").textContent=data?.public_code||"In assegnazione…";
 }
 async function checkSession(){
-  if(location.hash.includes("type=recovery")){showForm("newPasswordForm");return}
-  if(location.hash.includes("type=invite")){showForm("newPasswordForm");message("Invito Homelywood Staff: scegli una password personale per attivare il tuo account.");return}
   const {data:{session}}=await supabaseClient.auth.getSession();
+  const savedSetup=passwordSetup();
+  if(!callbackError&&!passwordMode&&savedSetup?.userId&&savedSetup.userId===session?.user?.id&&["invite","recovery"].includes(savedSetup.mode)){
+    passwordMode=savedSetup.mode;
+    recoverySession=true;
+  }
+  if(callbackError||passwordMode){
+    const validSession=!callbackError&&session?.user&&(recoverySession||session.access_token===callbackToken);
+    if(!validSession){
+      history.replaceState(null,"",location.pathname);
+      passwordSetup(null);
+      passwordMode=null;
+      showForm("resetForm");
+      message("Link scaduto o già utilizzato. Richiedi un nuovo link di recupero con la stessa email.",true);
+      return;
+    }
+    passwordSetup(passwordMode,session.user.id);
+    history.replaceState(null,"",location.pathname);
+    showForm("newPasswordForm");
+    message(passwordMode==="invite"?"Invito Homelywood Staff: scegli una password personale per attivare il tuo account.":"Scegli una nuova password per il tuo account.");
+    return;
+  }
   if(session?.user){await renderAccount(session.user);return}
   showForm("loginForm");
 }
-$("loginTab").onclick=()=>showForm("loginForm");
-$("signupTab").onclick=()=>showForm("signupForm");
+$("loginTab").onclick=()=>{if(!passwordMode)showForm("loginForm")};
+$("signupTab").onclick=()=>{if(!passwordMode)showForm("signupForm")};
 $("forgotBtn").onclick=()=>showForm("resetForm");
 $("backLogin").onclick=()=>showForm("loginForm");
 $("loginForm").onsubmit=async e=>{
@@ -204,7 +241,7 @@ $("signupForm").onsubmit=async e=>{
     const {data,error}=await supabaseClient.auth.signUp({
       email:$("signupEmail").value.trim(),
       password:$("signupPassword").value,
-      options:{emailRedirectTo:location.origin+location.pathname+"?mode=login&verified=1",data:{
+      options:{emailRedirectTo:accountRedirect,data:{
         first_name:first,last_name:last,full_name:first+" "+last,phone:$("phone").value.trim()||null,
         preferred_language:(navigator.language||"it").slice(0,2).match(/^(it|en|de)$/)?.[0]||"it",
         terms_accepted:true,privacy_notice_acknowledged:true,marketing_accepted:$("marketing").checked,
@@ -219,19 +256,35 @@ $("signupForm").onsubmit=async e=>{
 };
 $("resetForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"INVIO…");
-  try{const {error}=await supabaseClient.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:location.origin+location.pathname+"?mode=reset"});if(error)throw error;message("Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password.")}
-  catch(err){message("Non è stato possibile inviare il link. Riprova più tardi.",true);console.error(err)}
+  try{const {error}=await supabaseClient.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:accountRedirect});if(error)throw error;message("Se l’indirizzo è associato a un account, riceverai un’email con il link per reimpostare la password.")}
+  catch(err){message(err.status===429||err.code==="over_email_send_rate_limit"
+    ?"Troppi invii di email in poco tempo. Attendi prima di richiedere un altro link."
+    :"Non è stato possibile inviare il link. Riprova più tardi.",true);console.error(err)}
   finally{busy(f,false)}
 };
 $("newPasswordForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"SALVATAGGIO…");
-  try{const {error}=await supabaseClient.auth.updateUser({password:$("newPassword").value});if(error)throw error;message("Password aggiornata. Ora puoi accedere.");history.replaceState(null,"",location.pathname);showForm("loginForm")}
+  try{
+    if(!passwordMode)throw Error("Password callback required");
+    const {error}=await supabaseClient.auth.updateUser({password:$("newPassword").value});
+    if(error)throw error;
+    const {error:signOutError}=await supabaseClient.auth.signOut({scope:"local"});
+    if(signOutError)console.warn("Unable to close password setup session",signOutError.code);
+    passwordMode=null;passwordSetup(null);$("newPassword").value="";
+    showForm("loginForm");
+    message("Password aggiornata. Ora puoi accedere con email e password.");
+  }
   catch(err){message("Non è stato possibile aggiornare la password. Richiedi un nuovo link di recupero.",true);console.error(err)}
   finally{busy(f,false)}
 };
 $("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
 $("staffLogoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-supabaseClient.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
-checkSession();
+supabaseClient.auth.onAuthStateChange(event=>{
+  if(event==="PASSWORD_RECOVERY"){
+    recoverySession=true;
+    passwordMode="recovery";
+  }
+});
+checkSession().catch(error=>{console.error(error);message("Impossibile verificare il link o la sessione. Riprova.",true)});
 </script>
 </body></html>
