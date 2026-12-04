@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="it"><head><script>if(/^(www\.)?homelywood\.app$/i.test(location.hostname)){document.documentElement.style.display="none";location.replace("/");}</script>
+<link rel="stylesheet" href="../assets/navigation.css">
+<script src="../assets/navigation.js" data-page="staffAccess"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111"><title>Homelywood · Account Staff</title>
+<style>
+:root{color-scheme:dark;--bg:#11130f;--panel:#1b2019;--line:#394235;--text:#f4f2e9;--muted:#a9b09f;--lime:#a5e65a;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{width:min(980px,calc(100% - 28px));margin:28px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}.kicker{color:var(--lime);font-size:11px;letter-spacing:.16em;font-weight:800}.title{font:42px/1 "Arial Narrow",Impact,sans-serif;margin:8px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px;color:var(--muted);font-size:12px}.field input,.field select{background:#10130f;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:11px;min-height:42px}.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.area{border:1px solid var(--line);padding:10px;border-radius:8px}.area h3{font-size:13px;color:var(--lime);margin:0 0 8px}.opts{display:grid;gap:7px}.opts label,.area-check{display:flex;gap:8px;align-items:center;font-size:12px}.btn{border:1px solid var(--line);background:#252d21;color:var(--text);padding:10px 14px;border-radius:8px;cursor:pointer}.primary{background:var(--lime);border-color:var(--lime);color:#182012;font-weight:900}.muted{color:var(--muted)}.msg{display:none;padding:12px;border:1px solid var(--lime);border-radius:8px;margin:12px 0}.msg.error{border-color:var(--red);color:var(--red)}.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}input[type=checkbox]{accent-color:var(--lime);width:17px;height:17px}@media(max-width:650px){.grid,.areas{grid-template-columns:1fr}.title{font-size:36px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/operations-design.css">
+<link rel="stylesheet" href="../assets/operations-completion.css">
+<link rel="stylesheet" href="../assets/homelywood-design-v4.css">
+<script src="../assets/vendor/qrcode-generator-2.0.4.js"></script>
+<style>
+#hw53QrPanel[hidden],#hw53QrLabel[hidden]{display:none!important}
+#hw53QrList{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+#hw53QrLabel{background:#fff;color:#111;max-width:320px;margin:18px auto;padding:18px;text-align:center;border-radius:8px}
+#hw53QrCanvas{display:block;width:min(100%,240px);height:auto;margin:8px auto;image-rendering:pixelated}
+#hw53QrLink{overflow-wrap:anywhere;display:block;margin:10px 0}
+@media print{body>*{display:none!important}body>main.wrap{display:block!important;margin:0!important;width:100%!important}main.wrap>*{display:none!important}#hw53QrPanel{display:block!important;background:white!important;border:0!important;margin:0!important;padding:0!important}#hw53QrPanel>*{display:none!important}#hw53QrLabel{display:block!important;margin:0 auto!important;break-inside:avoid}#hw53QrLabel canvas{width:55mm!important;height:55mm!important}}
+</style></head>
+<body class="hw-ops hw-staff-access"><div style="background:#4b331e;color:#ffe0b1;text-align:center;padding:8px 14px;font:600 13px Barlow,system-ui,sans-serif">HOMELYWOOD · COLLAUDO ISOLATO · Nessun ordine o pagamento reale · <a href="./workspace.html" style="color:inherit;text-decoration:underline">WORKSPACE TEST</a></div><main class="wrap">
+<header class="top"><div><div class="kicker">HOMELYWOOD ID · CONTROL ROOM</div><h1 class="title">ACCOUNT <span style="color:var(--lime)">STAFF.</span></h1><div class="muted">Crea account e configura aree e operazioni autorizzate.</div></div><a class="btn" href="./manager-preview.html">← TORNA ALLA CONTROL ROOM</a></header>
+<div id="message" class="msg" role="status"></div>
+<section class="card">
+<h2>CREAZIONE ACCOUNT</h2><p class="muted">Inserisci i dati dell'operatore. Riceverà un invito via email per attivare il proprio accesso.</p>
+<form id="staffForm">
+<div class="grid">
+<label class="field">Nome e cognome<input id="fullName" required maxlength="100" autocomplete="name"></label>
+<label class="field">Email<input id="email" type="email" required autocomplete="email"></label>
+<label class="field">Ruolo operativo<select id="role"><option value="waiter">Staff operativo · Sala / Cassa</option><option value="kitchen">Cucina</option><option value="cashier">Cassa</option><option value="delivery">Delivery</option><option value="manager">Manager operativo</option></select></label>
+</div>
+<h3>AREE VISIBILI</h3><div id="areas" class="areas"></div>
+<h3 style="margin-top:22px">OPERAZIONI CONSENTITE</h3><p class="muted">Le operazioni sono selezionabili solo per le aree abilitate. Le autorizzazioni non selezionate restano negate.</p>
+<div id="operations" class="areas"></div>
+<div class="actions"><button class="btn" type="reset">ANNULLA</button><button id="submit" class="btn primary" type="submit">CREA ACCOUNT E INVIA INVITO</button></div>
+</form></section>
+<section class="card" id="hw53QrPanel" hidden aria-labelledby="hw53QrTitle">
+<h2 id="hw53QrTitle">QR TAVOLI · MANGIA QUI</h2><p class="muted">Genera una sola etichetta permanente per ogni tavolo reale. La sessione cambia automaticamente. Nessun accesso a Bacco.</p>
+<form id="hw53QrForm"><div class="grid"><label class="field">Numero tavolo<input id="hw53QrNumber" inputmode="numeric" pattern="[1-9][0-9]{0,3}" required maxlength="4" autocomplete="off"></label><button class="btn primary" id="hw53QrCreate" type="submit">GENERA / RECUPERA QR</button></div></form>
+<p id="hw53QrStatus" role="status" aria-live="polite"></p><div id="hw53QrList"></div>
+<button class="btn" type="button" id="hw53QrRefresh">Aggiorna elenco</button>
+<div id="hw53QrLabel" hidden><strong>HOMELYWOOD</strong><h2 id="hw53QrTable"></h2><canvas id="hw53QrCanvas" role="img" aria-label="QR permanente del tavolo"></canvas><p>Scansiona · Ordina · Attendi la Sala</p><p>Scan · Order · Wait for staff</p><small>homelywood.app</small></div>
+<a id="hw53QrLink" hidden target="_blank" rel="noopener noreferrer"></a>
+<p class="muted" id="hw53QrNotice" hidden>Etichetta definitiva per homelywood.app: stampa soltanto dopo aver verificato il dominio e il QR con uno smartphone. Il link di prova usa invece questa anteprima.</p>
+<div class="actions"><button class="btn" id="hw53QrTest" type="button" disabled>Apri link di prova</button><button class="btn primary" id="hw53QrPrint" type="button" disabled>Stampa etichetta</button></div>
+</section>
+</main>
+<script>
+(()=> {
+const URL="https://gtodvpfunkqdggltiknf.supabase.co",KEY="sb_publishable_y5zNr-N7LJAsS9lHmzJe4w_4vtboM15",db=window.supabase.createClient(URL,KEY);
+window.hwNavBind?.(db,()=>({block:document.getElementById('submit').disabled||hw53QrBusy,dirty:!!(document.getElementById('fullName').value||document.getElementById('email').value||document.querySelector('#staffForm input:checked'))}));
+
+const areas={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community",bar:"Bar / Banco"};
+const ops={bar:{view_orders:"Visualizzare comande Bar",update_order_status:"Preparazione bevande",create_counter_sale:"Creare conti Banco"},management:{view_dashboard:"Visualizzare dashboard",manage_staff:"Gestire account staff",manage_settings:"Modificare impostazioni",view_reports:"Consultare report"},kitchen:{view_orders:"Visualizzare comande",acknowledge_orders:"Prendere visione",update_order_status:"Aggiornare stato ordini",manage_stock:"Gestire scorte"},cash:{view_orders:"Visualizzare ordini",register_payment:"Registrare pagamenti",issue_refund:"Gestire rimborsi",close_cash:"Chiusura cassa"},waiter:{view_tables:"Visualizzare tavoli",create_order:"Creare ordini",edit_order:"Modificare ordini",cancel_order:"Annullare ordini",manage_reservations:"Gestire prenotazioni"},delivery:{view_deliveries:"Visualizzare consegne",assign_delivery:"Assegnare consegne",update_delivery_status:"Aggiornare stato consegne"},community:{view_customers:"Visualizzare clienti",manage_customer_profiles:"Gestire profili clienti",manage_promotions:"Gestire promozioni"}};
+const $=id=>document.getElementById(id);
+function message(t,error=false){$("message").textContent=t;$("message").classList.toggle("error",error);$("message").style.display="block"}
+function device(){return {user_agent:navigator.userAgent.slice(0,350),device:/iPhone|Android|iPad/.test(navigator.userAgent)?"Mobile":"Desktop"}}
+function render(){
+ $("areas").innerHTML=Object.entries(areas).map(([k,v])=>'<label class="area-check area"><input type="checkbox" data-area="'+k+'">'+v+'</label>').join("");
+ $("operations").innerHTML=Object.entries(ops).map(([area,items])=>'<section class="area" data-op-section="'+area+'"><h3>'+areas[area]+'</h3><div class="opts">'+Object.entries(items).map(([key,label])=>'<label><input type="checkbox" data-op-area="'+area+'" data-op="'+key+'">'+label+'</label>').join("")+'</div></section>').join("");
+ $("areas").addEventListener("change",sync);sync();
+}
+const waiterPreset={waiter:['view_tables','create_order','edit_order'],cash:['view_orders','register_payment','close_cash'],kitchen:['view_orders'],bar:['view_orders','update_order_status','create_counter_sale']};
+function applyRolePreset(){
+ const isWaiter=$("role").value==="waiter";
+ $("areas").querySelectorAll("[data-area]").forEach(x=>{x.checked=isWaiter&&Object.prototype.hasOwnProperty.call(waiterPreset,x.dataset.area)});
+ $("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.checked=isWaiter&&!!waiterPreset[x.dataset.opArea]?.includes(x.dataset.op)});
+ sync();
+}
+function sync(){const allowed=new Set([...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area));$("operations").querySelectorAll("[data-op-area]").forEach(x=>{x.disabled=!allowed.has(x.dataset.opArea);if(x.disabled)x.checked=false});if($("role").value==="waiter"){$("areas").querySelectorAll("[data-area]").forEach(x=>x.disabled=true);$("operations").querySelectorAll("[data-op-area]").forEach(x=>x.disabled=true)}else{$("areas").querySelectorAll("[data-area]").forEach(x=>x.disabled=false)}}
+async function init(){
+ const {data:{session}}=await db.auth.getSession();if(!session){location.replace("./account.html?next=manager-preview.html");return}
+ const {data,error}=await db.rpc("is_homelywood_admin");if(error||!data){message("Accesso riservato all'Admin.",true);$("staffForm").classList.add("hidden");return}
+ $("hw53QrPanel").hidden=false;void hw53LoadQrs();
+}
+$("staffForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("submit");button.disabled=true;button.textContent="CREAZIONE…";
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Sessione scaduta.");
+  const selected=[...$("areas").querySelectorAll("[data-area]:checked")].map(x=>x.dataset.area);if(!selected.length)throw new Error("Seleziona almeno un'area.");
+  const permissions={};for(const area of Object.keys(ops))permissions[area]=[...$("operations").querySelectorAll('[data-op-area="'+area+'"]:checked')].map(x=>x.dataset.op);
+  throw new Error("Inviti email disattivati nell’ambiente di prova.");
+ }catch(err){message(err.message||"Errore durante la creazione.",true)}
+ finally{button.disabled=false;button.textContent="CREA ACCOUNT E INVIA INVITO"}
+});
+$("role").addEventListener("change",applyRolePreset);
+$("staffForm").addEventListener("reset",()=>setTimeout(applyRolePreset,0));
+
+let hw53QrBusy=false,hw53QrSelected=null;
+const hw53Uuid=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+function hw53QrControls(){
+ $("hw53QrCreate").disabled=hw53QrBusy;$("hw53QrRefresh").disabled=hw53QrBusy;
+ $("hw53QrTest").disabled=hw53QrBusy||!hw53QrSelected;$("hw53QrPrint").disabled=hw53QrBusy||!hw53QrSelected;
+}
+function hw53ShowQr(row){
+ if(!/^[1-9][0-9]{0,3}$/.test(row.table_number)||!hw53Uuid(row.qr_key)||typeof qrcode!=="function")throw Error("QR non verificabile");
+ const url=new window.URL("./index.html",location.href);url.searchParams.set("qr",row.qr_key);url.hash="menu";
+ const code=qrcode(0,"M");code.addData(url.href);code.make();
+ const n=code.getModuleCount(),cell=8,margin=4,c=$("hw53QrCanvas");
+ c.width=c.height=(n+2*margin)*cell;const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#000";
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ctx.fillRect((x+margin)*cell,(y+margin)*cell,cell,cell);
+ $("hw53QrTable").textContent="TAVOLO "+row.table_number;$("hw53QrLabel").hidden=false;
+ $("hw53QrLink").href=url.href;$("hw53QrLink").textContent=url.href;$("hw53QrLink").hidden=false;
+ $("hw53QrNotice").hidden=false;hw53QrSelected=row;hw53QrControls();
+}
+async function hw53LoadQrs(){
+ if(hw53QrBusy)return;hw53QrBusy=true;hw53QrControls();
+ try{
+  const {data,error}=await db.rpc("hw53_list_qrs");if(error)throw error;
+  if(!Array.isArray(data))throw Error("Elenco QR non verificabile");
+  const host=$("hw53QrList");host.replaceChildren();
+  for(const row of data){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Tavolo "+row.table_number;b.onclick=()=>{if(hw53QrBusy)return;try{hw53ShowQr(row)}catch(e){$("hw53QrStatus").textContent=e.message}};host.append(b)}
+  $("hw53QrStatus").textContent=data.length+" QR permanenti registrati.";
+ }catch(e){hw53QrSelected=null;$("hw53QrLabel").hidden=true;$("hw53QrLink").hidden=true;$("hw53QrNotice").hidden=true;$("hw53QrStatus").textContent="Registro QR non disponibile: "+(e.message||"Riprova.")}
+ finally{hw53QrBusy=false;hw53QrControls()}
+}
+$("hw53QrForm").onsubmit=async e=>{
+ e.preventDefault();if(hw53QrBusy)return;
+ const table=$("hw53QrNumber").value.trim();if(!/^[1-9][0-9]{0,3}$/.test(table))return;
+ if(!confirm("Confermi che il tavolo "+table+" esiste realmente nel locale?"))return;
+ hw53QrSelected=null;$("hw53QrLabel").hidden=true;$("hw53QrLink").hidden=true;$("hw53QrNotice").hidden=true;
+ hw53QrBusy=true;hw53QrControls();
+ try{const {data,error}=await db.rpc("hw53_provision_qr",{p_table_number:table});if(error)throw error;hw53ShowQr({table_number:table,qr_key:data});$("hw53QrStatus").textContent="QR permanente disponibile."}
+ catch(e){$("hw53QrStatus").textContent="Generazione da verificare: "+(e.message||"Riprova lo stesso tavolo.")}
+ finally{hw53QrBusy=false;hw53QrControls();void hw53LoadQrs()}
+};
+$("hw53QrRefresh").onclick=hw53LoadQrs;
+$("hw53QrPrint").onclick=()=>{if(hw53QrSelected&&!hw53QrBusy)window.print()};
+$("hw53QrTest").onclick=()=>{if(!hw53QrSelected||hw53QrBusy)return;const u=new window.URL("./index.html",location.href);u.searchParams.set("qr",hw53QrSelected.qr_key);u.hash="menu";window.open(u.href,"_blank","noopener,noreferrer")};
+
+render();applyRolePreset();init().catch(e=>message(e.message,true));
+})();
+</script></body></html>

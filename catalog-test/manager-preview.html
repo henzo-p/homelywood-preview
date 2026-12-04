@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="it">
+<head><script>if(/^(www\.)?homelywood\.app$/i.test(location.hostname)){document.documentElement.style.display="none";location.replace("/");}</script>
+<link rel="stylesheet" href="../assets/navigation.css">
+<script src="../assets/navigation.js" data-page="management"></script>
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111"><title>Homelywood · Manager ID</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px auto 55px}
+.mgr-kicker{color:var(--go);font:700 11px Barlow,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.mgr-title{font:400 clamp(38px,7vw,58px)/.95 "Bebas Neue",Impact,sans-serif;margin:8px 0;color:var(--tx)}
+.mgr-title span{color:var(--go)}.mgr-intro{max-width:680px;color:var(--mt);font-size:14px;line-height:1.55}
+.mgr-banner{margin:18px 0;padding:12px 14px;border:1px solid #8a6100;background:#f2a90012;border-radius:8px;color:var(--tx);font-size:12px;line-height:1.5}
+.mgr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.mgr-stat,.mgr-card{background:linear-gradient(145deg,#242424,#171717);border:1px solid var(--ln);border-radius:11px;padding:17px}
+.mgr-stat small{display:block;color:var(--mt);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.mgr-stat strong{display:block;color:var(--go);font:34px/1.1 "Bebas Neue",Impact,sans-serif;margin:7px 0 3px}
+.mgr-stat span{font-size:11px;color:var(--mt)}
+.mgr-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,.8fr);gap:14px}
+.mgr-card h2{font:26px/1 "Bebas Neue",Impact,sans-serif;margin:0 0 14px}
+.mgr-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mgr-tools input,.mgr-tools select,.mgr-login input{min-height:42px;background:var(--cd);border:1px solid var(--ln);border-radius:7px;color:var(--tx);padding:9px 11px;font:14px Barlow,system-ui,sans-serif}
+.mgr-tools input{flex:1;min-width:180px}.mgr-tools select{min-width:130px}
+.mgr-table-wrap{overflow:auto}.mgr-table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}
+.mgr-table th{text-align:left;color:var(--mt);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--ln)}
+.mgr-table td{padding:12px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.mgr-user{font-weight:700}.mgr-sub{display:block;color:var(--mt);font-size:10px;margin-top:3px}
+.mgr-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#1d382b;color:#8ee0ae;font-size:10px}
+.mgr-status.off{background:#463611;color:#ffd47a}
+.mgr-action{background:none;border:1px solid var(--ln);border-radius:6px;color:var(--go);padding:7px 10px;font:16px "Bebas Neue",Impact,sans-serif;cursor:pointer}
+.mgr-side-list{display:grid;gap:12px}.mgr-side-item{display:flex;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--ln);font-size:12px}
+.mgr-side-item span{color:var(--mt)}.mgr-footnote{font-size:11px;color:var(--mt);line-height:1.5;margin-top:14px}
+.mgr-empty{padding:24px;text-align:center;color:var(--mt);font-size:12px}
+.mgr-hidden{display:none!important}.mgr-login{max-width:430px}.mgr-login label{display:block;color:var(--mt);font-size:12px;margin:12px 0 5px}
+.mgr-login input{width:100%;min-height:46px}.mgr-btn{width:100%;margin-top:14px;min-height:46px}
+.mgr-message{display:none;margin:0 0 14px;padding:11px 13px;border:1px solid var(--go);border-radius:7px;font-size:12px;line-height:1.5}
+.mgr-message.error{border-color:#b44;background:#b4422418}.mgr-tabs{display:flex;gap:8px;margin:18px 0}
+.mgr-tab{padding:10px 14px;border:1px solid var(--ln);border-radius:7px;background:#171717;color:var(--mt);font:18px "Bebas Neue",Impact,sans-serif;cursor:pointer}
+.mgr-tab.active{background:var(--go);border-color:var(--go);color:#111}
+.mgr-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mgr-logout{background:none;border:1px solid var(--ln);border-radius:7px;color:var(--go);padding:8px 12px;cursor:pointer}
+.mgr-toggle{accent-color:var(--go);width:18px;height:18px;vertical-align:middle}
+.mgr-area-grid{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:7px;min-width:330px}
+.mgr-area-chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:6px;padding:6px 8px;color:var(--mt);font-size:10px;white-space:nowrap}
+.mgr-detail-btn{background:transparent;border:1px solid var(--ln);color:var(--go);border-radius:6px;padding:7px 9px;cursor:pointer;font-size:11px}
+.mgr-modal{position:fixed;inset:0;background:#000b;z-index:1000;display:grid;place-items:center;padding:16px}
+.mgr-modal-card{width:min(850px,100%);max-height:88vh;overflow:auto;background:#171917;border:1px solid var(--ln);border-radius:12px;padding:20px}
+.mgr-log{display:grid;grid-template-columns:160px 1fr 170px;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:12px}
+.mgr-log small{display:block;color:var(--mt);margin-top:4px}
+@media(max-width:600px){.mgr-area-grid{grid-template-columns:repeat(2,minmax(100px,1fr));min-width:220px}.mgr-log{grid-template-columns:1fr;gap:3px}}
+@media(max-width:800px){.mgr-stats{grid-template-columns:repeat(2,1fr)}.mgr-grid{grid-template-columns:1fr}}
+@media(max-width:440px){.mgr-main{width:calc(100% - 24px);margin-top:22px}.mgr-stats{gap:8px}.mgr-stat{padding:13px}.mgr-card{padding:14px}}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/operations-design.css">
+<style>
+
+.hw-manager .hdr{flex-wrap:wrap;gap:12px;padding:12px max(16px,calc((100% - 1120px)/2));border-bottom:2px solid var(--hw-gold)}
+.hw-manager .hdr>div{flex-wrap:wrap}
+.hw-manager .hdr nav a,.hw-manager .hdr>div>a{display:inline-flex;align-items:center;min-height:44px;font:18px/1 var(--hw-display);text-decoration:none}
+.hw-manager .mgr-main{margin-top:24px}
+.hw-manager .mgr-title{font-size:clamp(36px,6vw,52px);margin:8px 0 12px}
+.hw-manager .mgr-intro{font-size:15px}
+.hw-manager .mgr-stat,.hw-manager .mgr-card{border-radius:12px;background:var(--hw-panel)}
+.hw-manager .mgr-stat strong{font-size:36px;font-variant-numeric:tabular-nums}
+.hw-manager .mgr-stat small,.hw-manager .mgr-stat span{font-size:12px}
+.hw-manager .mgr-table{font-size:14px}
+.hw-manager .mgr-sub,.hw-manager .mgr-area-chip{font-size:12px}
+.hw-manager .mgr-tabs{flex-wrap:wrap}
+.hw-manager .mgr-action,.hw-manager .mgr-detail-btn,.hw-manager .mgr-logout,.hw-manager .mgr-tab{min-height:44px;border-radius:8px}
+.hw-manager .mgr-detail-btn,.hw-manager .mgr-logout{font:18px/1 var(--hw-display)}
+.hw-manager .mgr-tools input,.hw-manager .mgr-tools select{min-height:44px}
+.hw-manager .mgr-modal-card{background:var(--hw-panel)}
+.hw-manager .mgr-side-item,.hw-manager .mgr-log{font-size:14px}
+@media(max-width:760px){.hw-manager .hdr>div{width:100%}.hw-manager .hdr nav{gap:4px!important}.hw-manager .mgr-main{margin-top:18px}.hw-manager .mgr-tabs .mgr-tab{flex:1}.hw-manager .mgr-tools input,.hw-manager .mgr-tools select{min-width:0;flex:1 1 100%}}
+
+</style>
+<style>
+/* Vector Light V1 — Management. Real data, real privileges, no additional actions. */
+body.hw-manager{--tx:var(--hw-text);--mt:var(--hw-muted);--go:var(--hw-gold);--ln:var(--hw-line);--cd:#151515;background:#111;padding:0 0 24px}
+.hw-manager .hdr{position:relative;inset:auto;isolation:isolate;min-height:76px;padding:12px clamp(16px,3vw,40px);background:radial-gradient(ellipse at 95% 0,#51320e 0,transparent 58%),#121212;border-bottom:1px solid #805b09}
+.hw-manager .hdr::after{content:"";position:absolute;inset:0 0 0 auto;width:32%;z-index:-1;background:repeating-radial-gradient(ellipse at 100% 120%,transparent 0 26px,#f2a90013 27px 28px,transparent 29px 44px);pointer-events:none}
+.hw-manager .hdr-brand{gap:14px}
+.hw-manager .hdr-brand .lg{width:46px;height:46px;object-fit:contain}
+.hw-manager .hdr-brand>div{border-left:1px solid #555;padding-left:14px}
+.hw-manager .hdr-brand .bb{font-family:var(--hw-display);font-size:30px!important;color:var(--hw-text)}
+.hw-manager .hdr-tag{color:#e6ad58;font-size:11px;letter-spacing:.08em}
+.hw-manager .hdr nav a,.hw-manager .hdr>div>a{padding:8px 11px;background:#1a1a1a;border:1px solid #444;border-radius:8px;color:var(--hw-text);font-size:17px}
+.hw-manager .hdr nav a:hover,.hw-manager .hdr>div>a:hover{border-color:var(--hw-gold);color:var(--hw-gold)}
+.hw-manager .mgr-main{width:min(calc(100% - 48px),1480px);margin:30px auto 40px}
+.hw-manager .mgr-kicker{font-size:12px;color:#e6ad58;letter-spacing:.14em}
+.hw-manager .mgr-title{font:400 clamp(44px,6.1vw,80px)/1 var(--hw-display);letter-spacing:.015em;margin:8px 0 10px}
+.hw-manager .mgr-title span{color:var(--hw-gold)}
+.hw-manager .mgr-intro{font-size:16px;max-width:820px;color:var(--hw-muted);line-height:1.45}
+.hw-manager .mgr-main>.mgr-intro::after{content:"";display:block;width:64px;height:4px;border-radius:4px;background:var(--hw-gold);margin-top:15px}
+.hw-manager .mgr-topline{gap:10px}
+.hw-manager #signedInAs{overflow-wrap:anywhere;min-width:0;margin:8px 0}
+.hw-manager .mgr-logout{color:var(--hw-text);background:#242424;border-color:#555;padding:8px 15px}
+.hw-manager .mgr-message{font-size:15px;overflow-wrap:anywhere;background:#30250f;color:#ffe1a3}
+.hw-manager .mgr-message.error{background:#351f25;color:#ffd3dc;border-color:#ff7d95}
+.hw-manager .mgr-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.hw-manager .mgr-stat{position:relative;isolation:isolate;overflow:hidden;padding:18px 16px;min-height:128px;border:1px solid #555;background:linear-gradient(135deg,#242424,#171717);--kpi-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2221%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M5%2051v-4c0-18%2036-18%2036%200v4zM43%2013a9%209%200%200%201%200%2018M46%2036c9%200%2014%205%2014%2013%22%2F%3E%3C%2Fsvg%3E")}
+.hw-manager .mgr-stat:nth-child(2){--kpi-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2220%22%20r%3D%2210%22%2F%3E%3Cpath%20d%3D%22M5%2053v-5c0-19%2038-19%2038%200v5zM48%2013v20M38%2023h20%22%2F%3E%3C%2Fsvg%3E")}
+.hw-manager .mgr-stat:nth-child(3){--kpi-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2219%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M7%2051v-5c0-18%2036-18%2036%200v5zM40%2023l7%207%2012-15%22%2F%3E%3C%2Fsvg%3E")}
+.hw-manager .mgr-stat:nth-child(4){--kpi-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%227%22%20y%3D%2213%22%20width%3D%2250%22%20height%3D%2238%22%20rx%3D%225%22%2F%3E%3Cpath%20d%3D%22M8%2017l24%2019%2024-19M8%2048l16-15m32%2015L40%2033%22%2F%3E%3C%2Fsvg%3E")}
+.hw-manager .mgr-stat::before{content:"";position:absolute;inset:0 0 0 auto;width:52%;z-index:-1;background:var(--kpi-icon) right 13px bottom 16px/68px auto no-repeat,radial-gradient(ellipse at 100% 100%,#7d4a0f55,transparent 80%),repeating-radial-gradient(ellipse at 110% 110%,transparent 0 20px,#f2a90012 21px 22px,transparent 23px 34px);opacity:.64;pointer-events:none}
+.hw-manager .mgr-stat small{font-size:13px;font-weight:700;color:var(--hw-text);letter-spacing:.06em}
+.hw-manager .mgr-stat strong{font:46px/1 var(--hw-display);color:var(--hw-gold);margin:9px 0 6px;overflow-wrap:anywhere}
+.hw-manager .mgr-stat span{font-size:13px;line-height:1.25;color:var(--hw-muted)}
+.hw-manager .mgr-tabs{margin:0 0 12px;gap:8px;padding:5px;border:1px solid #444;background:#181818;border-radius:10px;width:fit-content;max-width:100%}
+.hw-manager .mgr-tab{font:22px/1 var(--hw-display);padding:10px 24px;min-height:46px;border:1px solid transparent;background:#242424;color:var(--hw-muted)}
+.hw-manager .mgr-tab.active{background:#f2a900;color:#111;border-color:#f2a900}
+.hw-manager .mgr-card{padding:20px;border:1px solid #505050;background:#1b1b1b}
+.hw-manager .mgr-card h2{font:30px/1 var(--hw-display);margin:0 0 14px}
+.hw-manager .mgr-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,230px);gap:10px;margin-bottom:16px}
+.hw-manager .mgr-tools input,.hw-manager .mgr-tools select{background:#151515;border-color:#555;border-radius:8px;min-height:48px;min-width:0;width:100%;font-size:16px}
+.hw-manager #searchUser{padding-left:38px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2226%22%20r%3D%2216%22%2F%3E%3Cpath%20d%3D%22M38%2038l16%2016%22%2F%3E%3C%2Fsvg%3E") left 10px center/21px no-repeat,#151515}
+.hw-manager .mgr-table-wrap{border:1px solid #444;border-radius:9px;background:#161616;overflow:auto;scrollbar-width:thin}
+.hw-manager .mgr-table{min-width:640px;font-size:15px;line-height:1.4;border-collapse:separate;border-spacing:0}
+.hw-manager .mgr-table th{background:#262626;font-size:12px;font-weight:700;letter-spacing:.055em;padding:13px 12px;color:#d9d9cf;white-space:nowrap}
+.hw-manager .mgr-table td{padding:13px 12px;border-bottom:1px solid #383838}
+.hw-manager .mgr-table tr:last-child td{border-bottom:0}
+.hw-manager .mgr-table tbody tr:nth-child(even){background:#1d1d1d}
+.hw-manager .mgr-table tbody tr:hover{background:#2b261b}
+.hw-manager .mgr-table td:first-child:not(.mgr-empty){position:relative;padding-left:51px;min-width:200px}
+.hw-manager .mgr-table td:first-child:not(.mgr-empty)::before{content:"";position:absolute;left:12px;top:15px;width:29px;height:29px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2221%22%20r%3D%2210%22%2F%3E%3Cpath%20d%3D%22M12%2053v-5c0-19%2040-19%2040%200v5z%22%2F%3E%3C%2Fsvg%3E") center/20px no-repeat,#30250f;border:1px solid #73561b;border-radius:50%;pointer-events:none}
+.hw-manager .mgr-user{font-size:16px;color:var(--hw-text);font-weight:700}
+.hw-manager .mgr-sub{font-size:13px;color:var(--hw-muted);overflow-wrap:anywhere;max-width:100%}
+.hw-manager .mgr-status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid #4d7545;border-radius:7px;background:#19291a;color:#a7e58d}
+.hw-manager .mgr-status::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%;flex:none}
+.hw-manager .mgr-status.off{background:#351f25;border-color:#98505e;color:#ffd3dc}
+.hw-manager .mgr-footnote{font-size:13px;line-height:1.45;margin:14px 0 0}
+.hw-manager .mgr-empty{font-size:15px;padding:24px}
+.hw-manager #staffSection .mgr-topline{margin-bottom:10px}
+.hw-manager #staffSection .mgr-topline h2{margin-bottom:0}
+.hw-manager .mgr-create-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border:1px solid #f2a900;border-radius:8px;background:#f2a900;color:#111;font:20px/1 var(--hw-display);white-space:normal}
+.hw-manager #staffSection .mgr-intro{margin:12px 0 16px}
+.hw-manager #staffSection .mgr-table{min-width:1050px}
+.hw-manager .mgr-area-grid{grid-template-columns:repeat(3,minmax(100px,1fr));min-width:320px;gap:6px}
+.hw-manager .mgr-area-chip{min-height:44px;background:#202020;border-color:#555;padding:6px 8px;font-size:12px;white-space:normal;line-height:1.2}
+.hw-manager .mgr-area-chip:has(input:checked){background:#30250f;border-color:#805b09;color:#ffe1a3}
+.hw-manager .mgr-area-chip:has(input:disabled){opacity:.6}
+.hw-manager .mgr-toggle{width:20px;height:20px;flex:none;accent-color:#f2a900}
+.hw-manager .mgr-detail-btn{padding:9px 12px;background:#242424;border-color:#805b09;color:#ffd27a;white-space:nowrap}
+.hw-manager .mgr-modal-card{background:#1b1b1b;border:1px solid #555;border-top:2px solid #f2a900;padding:20px;max-height:88dvh}
+.hw-manager .mgr-modal-card h2{font-size:30px}
+.hw-manager .mgr-modal-card h3{margin:18px 0 10px}
+.hw-manager .mgr-log{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.hw-manager .account-footer{color:var(--hw-muted)}
+@media(max-width:1000px){.hw-manager .mgr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hw-manager .hdr{gap:8px;padding:10px 12px}.hw-manager .hdr>div{gap:6px!important}.hw-manager .hdr nav{gap:5px!important}.hw-manager .hdr nav a,.hw-manager .hdr>div>a{font-size:15px;padding:7px 9px}.hw-manager .hdr-brand .lg{width:36px;height:36px}.hw-manager .hdr-brand .bb{font-size:24px!important}.hw-manager .hdr-brand>div{padding-left:8px}.hw-manager .mgr-main{width:calc(100% - 24px);margin:20px auto 30px}.hw-manager .mgr-title{font-size:clamp(42px,8vw,60px)}.hw-manager .mgr-stats{gap:8px}.hw-manager .mgr-stat{padding:12px;min-height:114px}.hw-manager .mgr-stat small{font-size:12px}.hw-manager .mgr-stat strong{font-size:38px}.hw-manager .mgr-stat::before{background-size:45px auto,auto,auto;opacity:.42}.hw-manager .mgr-card{padding:12px}.hw-manager .mgr-tools{grid-template-columns:minmax(0,1fr)}.hw-manager .mgr-tabs{width:100%}.hw-manager .mgr-tab{padding:10px 12px;font-size:20px}.hw-manager .mgr-table th,.hw-manager .mgr-table td{padding:12px 10px}.hw-manager .mgr-modal-card{padding:14px}.hw-manager .mgr-modal-card .mgr-area-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}}
+</style>
+<link rel="stylesheet" href="../assets/homelywood-design-v4.css">
+</head>
+<body class="hw-ops hw-manager"><div style="background:#4b331e;color:#ffe0b1;text-align:center;padding:8px 14px;font:600 13px Barlow,system-ui,sans-serif">HOMELYWOOD · COLLAUDO ISOLATO · Nessun ordine o pagamento reale · <a href="./workspace.html" style="color:inherit;text-decoration:underline">WORKSPACE TEST</a></div>
+<header class="hdr"><a class="hdr-brand" href="./index.html#home"><img class="lg" alt="Homelywood" src="../assets/logo-header.png"><div><div class="bb" style="font-size:22px;line-height:1">HOMELYWOOD</div><div class="hdr-tag">Pub &amp; Restaurant · Livigno</div></div></a><div style="display:flex;gap:12px;align-items:center"><a class="home-text-link" href="./workspace.html">CAMBIA AREA →</a><nav style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="home-text-link" href="./manager-menu-preview.html">MENU &amp; PREZZI →</a><a class="home-text-link" href="./workspace.html">WORKSPACES ↗</a><a class="home-text-link" href="./index.html#home">SITO ↗</a><a class="home-text-link" href="./account.html">AREA ID →</a></nav></div></header>
+<main class="mgr-main">
+<div class="mgr-kicker">CONTROL ROOM · HOMELYWOOD ID</div>
+<h1 class="mgr-title">CLIENTI <span>& COMMUNITY.</span></h1>
+<p class="mgr-intro">Console riservata per la gestione della community Homelywood. Accesso consentito esclusivamente a Manager e Admin autorizzati.</p>
+<div id="mgrMessage" class="mgr-message" role="status" aria-live="polite"></div>
+<section id="dashboard" class="mgr-hidden">
+<div class="mgr-topline"><p class="mgr-intro" id="signedInAs">Sessione manager autorizzata.</p><button id="mgrLogout" class="mgr-logout" type="button">ESCI</button></div>
+<div class="mgr-stats">
+<div class="mgr-stat"><small>Utenti registrati</small><strong id="statTotal">—</strong><span>Account cliente</span></div>
+<div class="mgr-stat"><small>Nuovi iscritti</small><strong id="statNew">—</strong><span>Ultimi 30 giorni</span></div>
+<div class="mgr-stat"><small>Account attivi</small><strong id="statActive">—</strong><span>Clienti attivi</span></div>
+<div class="mgr-stat"><small>Consenso marketing</small><strong id="statMarketing">—</strong><span>Percentuale sul totale</span></div>
+</div>
+<section id="operationsReport" class="mgr-card mgr-hidden" aria-labelledby="operationsReportTitle" style="margin-bottom:20px">
+ <div class="mgr-topline"><div><div class="mgr-kicker">STAGING · SOLA LETTURA</div><h2 id="operationsReportTitle">RIEPILOGO OPERATIVO</h2></div><button id="operationsRefresh" class="mgr-logout" type="button">AGGIORNA</button></div>
+ <p class="mgr-intro">Incassi digitali registrati, inclusi quelli di prova. Non rappresentano il fatturato fiscale Bacco.</p>
+ <div class="mgr-tools"><label for="operationsDay">Giorno contabile (Europe/Rome)</label><input id="operationsDay" type="date"></div>
+ <p id="operationsStatus" role="status" aria-live="polite">Caricamento…</p>
+ <div id="operationsValues" hidden>
+ <div class="mgr-stats">
+ <div class="mgr-stat"><small>Incassi registrati</small><strong id="opsPaid">—</strong><span id="opsPaymentCount"></span></div>
+ <div class="mgr-stat"><small>Contanti</small><strong id="opsCash">—</strong><span>Data di incasso</span></div>
+ <div class="mgr-stat"><small>Carta / POS</small><strong id="opsPos">—</strong><span>Data di incasso</span></div>
+ <div class="mgr-stat"><small>Conti chiusi verificati</small><strong id="opsClosedTotal">—</strong><span id="opsClosedCount"></span></div>
+ </div>
+ <p id="opsBreakdown"></p><p id="opsCurrent"></p><p id="opsAlerts" role="status"></p>
+ <p class="mgr-footnote">Gli incassi sono aggregati per data di registrazione, i conti chiusi per data di chiusura: non devono necessariamente coincidere. Gli ordini cliente non ancora associati al conto tavolo e gli incassi esterni non sono inclusi.</p>
+ </div>
+</section>
+<div class="mgr-tabs" role="tablist">
+<button class="mgr-tab active" id="customersTab" type="button">CLIENTI</button>
+<button class="mgr-tab mgr-hidden" id="staffTab" type="button">STAFF &amp; RUOLI</button>
+</div>
+<section id="customersSection" class="mgr-card">
+<h2>UTENTI REGISTRATI</h2>
+<div class="mgr-tools">
+<input id="searchUser" type="search" placeholder="Cerca ID, nome o email…" aria-label="Cerca utenti">
+<select id="marketingFilter" aria-label="Filtra consenso marketing"><option value="all">Marketing: tutti</option><option value="yes">Consenso sì</option><option value="no">Consenso no</option></select>
+</div>
+<div class="mgr-table-wrap"><table class="mgr-table"><thead><tr><th>CLIENTE</th><th>REGISTRAZIONE</th><th>STATO</th><th>MARKETING</th></tr></thead><tbody id="usersBody"><tr><td colspan="4" class="mgr-empty">Caricamento…</td></tr></tbody></table></div>
+<p class="mgr-footnote">Consultazione in sola lettura. I consensi sono mostrati come stato dell’ultima registrazione e non sono modificabili da questa console.</p>
+</section>
+<section id="staffSection" class="mgr-card mgr-hidden">
+<div class="mgr-topline"><h2>GESTIONE RUOLI STAFF</h2><a class="mgr-create-btn" href="./staff-access.html" style="text-decoration:none">＋ CREA ACCOUNT STAFF</a></div>
+<p class="mgr-intro">Solo Admin può assegnare o revocare il permesso Manager. Il ruolo operativo della persona non viene modificato.</p>
+<div class="mgr-table-wrap"><table class="mgr-table"><thead><tr><th>MEMBRO STAFF</th><th>RUOLO OPERATIVO</th><th>ACCOUNT</th><th>MANAGER</th><th>AREE AUTORIZZATE</th><th>ATTIVITÀ</th></tr></thead><tbody id="staffBody"></tbody></table></div>
+<p class="mgr-footnote">I privilegi delle aree sono indipendenti dal ruolo operativo. Ogni modifica viene registrata nello storico.</p>
+</section>
+<div id="staffDetailModal" class="mgr-modal mgr-hidden" role="dialog" aria-modal="true" aria-labelledby="staffDetailTitle">
+ <section class="mgr-modal-card">
+  <div class="mgr-topline"><div><div class="mgr-kicker">AUDIT &amp; PERMISSIONS</div><h2 id="staffDetailTitle">DETTAGLIO OPERATORE</h2></div><button id="closeStaffDetail" class="mgr-logout" type="button">CHIUDI ✕</button></div>
+  <div id="staffDetailContent"></div>
+ </section>
+</div>
+</section>
+</main>
+<footer class="account-footer">HOMELYWOOD PUB &amp; RESTAURANT · LIVIGNO</footer>
+<script>
+const SUPABASE_URL="https://gtodvpfunkqdggltiknf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_y5zNr-N7LJAsS9lHmzJe4w_4vtboM15";
+let sb=null, customers=[], staff=[];
+let hwNavManagerWrites=0;
+function auditDeviceInfo(){
+ const ua=navigator.userAgent||"";
+ return {device:/iPhone|iPad|iPod|Android/.test(ua)?"Mobile":/Macintosh|Windows|Linux/.test(ua)?"Desktop":"Dispositivo",
+ browser:/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Browser",
+ os:/iPhone|iPad|iPod/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS/.test(ua)?"macOS":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"Non rilevato",
+ user_agent:ua.slice(0,350)};
+}
+const $=id=>document.getElementById(id);
+function showMessage(text,error=false){$("mgrMessage").textContent=text;$("mgrMessage").classList.toggle("error",error);$("mgrMessage").style.display="block"}
+function clearMessage(){$("mgrMessage").style.display="none"}
+async function initSupabase(){
+ if(sb)return sb;
+ let sdk;
+ try{sdk=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")}
+ catch(e){sdk=await import("https://esm.sh/@supabase/supabase-js@2")}
+ sb=sdk.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+window.hwNavBind?.(sb,()=>({block:hwNavManagerWrites>0}));
+
+ return sb;
+}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDate(value){if(!value)return "—";return new Date(value).toLocaleDateString("it-IT")}
+function setView(authorized){$("dashboard").classList.toggle("mgr-hidden",!authorized)}
+async function loadDashboard(user){
+ const [{data:manager,error:mErr},{data:admin,error:aErr}]=await Promise.all([
+  sb.rpc("is_homelywood_manager"),sb.rpc("is_homelywood_admin")
+ ]);
+ if(mErr||!manager)throw new Error("Il tuo account non è autorizzato alla Dashboard Manager.");
+ const isAdmin=!aErr&&!!admin;
+ try{await sb.rpc("record_staff_activity",{p_action:"admin_console_access",p_area_key:"management",p_description:"Accesso alla Control Room",p_device_info:auditDeviceInfo()})}catch(auditError){console.warn("Audit non disponibile",auditError)}
+ $("signedInAs").textContent="Sessione: "+(user.email||"utente")+" · "+(isAdmin?"ADMIN":"MANAGER");
+ $("staffTab").classList.toggle("mgr-hidden",!isAdmin);
+ const {data,error}=await sb.rpc("manager_list_customers");
+ if(error)throw error;
+ customers=data||[];
+ renderCustomers();
+ if(isAdmin){
+  const res=await sb.rpc("admin_list_staff");
+  if(res.error)throw res.error;
+  staff=res.data||[];renderStaff();
+ }
+ setView(true);
+ void loadOperationsReport();
+}
+let operationsEpoch=0;
+function reportCurrency(cents){return new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number(cents)/100)}
+async function loadOperationsReport(){
+ const epoch=++operationsEpoch, section=$("operationsReport"), values=$("operationsValues"), status=$("operationsStatus"), date=$("operationsDay");
+ values.hidden=true;status.textContent="Caricamento…";$("operationsRefresh").disabled=true;
+ try{
+  const permission=await sb.rpc("staff_has_operation_access",{p_area_key:"management",p_operation_key:"view_reports"});
+  if(epoch!==operationsEpoch)return;
+  if(permission.error)throw permission.error;
+  if(permission.data!==true){section.classList.add("mgr-hidden");return}
+  section.classList.remove("mgr-hidden");
+  if(!date.value){date.value=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+  const {data,error}=await sb.rpc("manager_daily_operations",{p_day:date.value});
+  if(epoch!==operationsEpoch)return;
+  if(error||!data)throw error||new Error("Report unavailable");
+  for(const [id,key] of [["opsPaid","paid_cents"],["opsCash","cash_cents"],["opsPos","pos_cents"],["opsClosedTotal","closed_total_cents"]])$(id).textContent=reportCurrency(data[key]);
+  $("opsPaymentCount").textContent=Number(data.payment_count)+" registrazioni";
+  $("opsClosedCount").textContent=Number(data.verified_closed_count)+" conti verificati";
+  $("opsBreakdown").textContent="Conti chiusi: consumazioni "+reportCurrency(data.closed_consumption_cents)+" · coperti "+reportCurrency(data.closed_cover_cents);
+  $("opsCurrent").textContent="Situazione attuale: "+Number(data.open_sessions)+" tavoli aperti · "+(data.open_counter_sessions==null?"Banco non verificato":Number(data.open_counter_sessions)+" conti Banco")+" · "+Number(data.pending_customer_requests)+" richieste cliente in attesa";
+  $("opsAlerts").textContent=Number(data.open_accounting_alerts)+" segnalazioni contabili aperte · "+Number(data.unverified_closed_count)+" chiusure del giorno da riconciliare";
+  status.textContent="Dati aggiornati · "+data.day;
+  values.hidden=false;
+ }catch(error){if(epoch===operationsEpoch){section.classList.remove("mgr-hidden");status.textContent="Riepilogo non disponibile. Riprova.";console.warn("Riepilogo operativo",error)}}finally{if(epoch===operationsEpoch)$("operationsRefresh").disabled=false}
+}
+$("operationsRefresh").addEventListener("click",loadOperationsReport);
+$("operationsDay").addEventListener("change",loadOperationsReport);
+function renderCustomers(){
+ const q=$("searchUser").value.trim().toLowerCase(), mk=$("marketingFilter").value;
+ const rows=customers.filter(u=>(!q||[u.public_code,u.full_name,u.email,u.phone].some(v=>String(v||"").toLowerCase().includes(q)))&&(mk==="all"||(mk==="yes"?u.marketing_accepted:!u.marketing_accepted)));
+ const total=customers.length,active=customers.filter(x=>x.account_active).length,marketing=customers.filter(x=>x.marketing_accepted).length;
+ const since=Date.now()-30*24*60*60*1000,newUsers=customers.filter(x=>new Date(x.registered_at).getTime()>=since).length;
+ $("statTotal").textContent=total;$("statNew").textContent=newUsers;$("statActive").textContent=active;
+ $("statMarketing").textContent=total?Math.round(marketing/total*100)+"%":"0%";
+ $("usersBody").innerHTML=rows.length?rows.map(u=>'<tr><td><span class="mgr-user">'+safe(u.full_name||"Cliente")+'</span><span class="mgr-sub">'+safe(u.public_code||"ID non assegnato")+' · '+safe(u.email)+'</span></td><td>'+fmtDate(u.registered_at)+'</td><td><span class="mgr-status '+(u.account_active?"":"off")+'">'+(u.account_active?"Attivo":"Disattivato")+'</span></td><td>'+(u.marketing_accepted?"Sì":"No")+'</td></tr>').join(""):'<tr><td colspan="4" class="mgr-empty">Nessun cliente trovato.</td></tr>';
+}
+const AREA_LABELS={management:"Management",kitchen:"Kitchen",cash:"Cash",waiter:"Waiter",delivery:"Delivery",community:"Community"};
+function renderStaff(){
+ $("staffBody").innerHTML=staff.length?staff.map(s=>{
+  const permissions=s.area_permissions||{};
+  const chips=Object.entries(AREA_LABELS).map(([key,label])=>'<label class="mgr-area-chip"><input class="mgr-toggle" type="checkbox" data-area-user="'+safe(s.user_id)+'" data-area-key="'+key+'" '+(permissions[key]===true?"checked":"")+' '+(!s.account_active?"disabled":"")+'>'+label+'</label>').join("");
+  return '<tr><td><span class="mgr-user">'+safe(s.full_name||"Staff")+'</span><span class="mgr-sub">'+safe(s.email)+'</span></td><td>'+safe(s.operational_role)+'</td><td><span class="mgr-status '+(s.account_active?"":"off")+'">'+(s.account_active?"Attivo":"Disattivo")+'</span></td><td><label><input class="mgr-toggle" type="checkbox" data-staff-id="'+safe(s.user_id)+'" '+(s.manager_enabled?"checked":"")+' '+(!s.account_active?"disabled":"")+' aria-label="Permesso manager per '+safe(s.full_name)+'"></label></td><td><div class="mgr-area-grid">'+chips+'</div></td><td><button class="mgr-detail-btn" type="button" data-staff-detail="'+safe(s.user_id)+'">LOG / DETTAGLI</button></td></tr>';
+ }).join(""):'<tr><td colspan="6" class="mgr-empty">Nessun membro staff registrato.</td></tr>';
+}
+$("mgrLogout").onclick=async()=>{await sb?.auth.signOut();customers=[];staff=[];location.replace("./account.html")};
+$("searchUser").addEventListener("input",renderCustomers);$("marketingFilter").addEventListener("change",renderCustomers);
+$("customersTab").onclick=()=>{$("customersTab").classList.add("active");$("staffTab").classList.remove("active");$("customersSection").classList.remove("mgr-hidden");$("staffSection").classList.add("mgr-hidden")};
+$("staffTab").onclick=()=>{$("staffTab").classList.add("active");$("customersTab").classList.remove("active");$("staffSection").classList.remove("mgr-hidden");$("customersSection").classList.add("mgr-hidden")};
+$("staffBody").addEventListener("change",async e=>{
+ const areaInput=e.target.closest("input[data-area-user]");
+ const managerInput=e.target.closest("input[data-staff-id]");
+ const input=areaInput||managerInput;if(!input)return;
+ input.disabled=true;const desired=input.checked;hwNavManagerWrites++;
+ try{
+  if(areaInput){
+   const {error}=await sb.rpc("set_staff_area_permission",{target_user_id:areaInput.dataset.areaUser,area_key:areaInput.dataset.areaKey,can_access:desired,p_device_info:auditDeviceInfo()});if(error)throw error;
+  }else{
+   const {error}=await sb.rpc("set_staff_manager",{target_user_id:managerInput.dataset.staffId,make_manager:desired});if(error)throw error;
+  }
+  const {data,error:refreshError}=await sb.rpc("admin_list_staff");if(refreshError)throw refreshError;staff=data||[];renderStaff();
+  showMessage(areaInput?(desired?"Accesso area concesso.":"Accesso area revocato."):(desired?"Permesso Manager assegnato.":"Permesso Manager revocato."));
+ }catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}finally{hwNavManagerWrites--}
+});
+async function openStaffDetail(id){
+ const person=staff.find(x=>x.user_id===id);if(!person)return;
+ $("staffDetailTitle").textContent=person.full_name||person.email||"Operatore";
+ $("staffDetailContent").innerHTML='<p class="mgr-intro">'+safe(person.email)+' · '+safe(person.operational_role)+' · '+(person.account_active?"Account attivo":"Account disattivato")+'</p><h3>Privilegi aree</h3><div class="mgr-area-grid">'+Object.entries(AREA_LABELS).map(([key,label])=>'<span class="mgr-area-chip">'+label+': <b>'+(person.area_permissions?.[key]===true?"ABILITATA":"NON ABILITATA")+'</b></span>').join("")+'</div><h3 style="margin-top:22px">Registro attività</h3><div id="staffActivityRows" class="mgr-empty">Caricamento registro…</div>';
+ $("staffDetailModal").classList.remove("mgr-hidden");
+ const {data,error}=await sb.rpc("admin_get_staff_activity",{target_user_id:id,result_limit:200});
+ if(error){$("staffActivityRows").textContent="Impossibile caricare il registro attività.";console.error(error);return}
+ const rows=data||[];
+ $("staffActivityRows").className=rows.length?"":"mgr-empty";
+ $("staffActivityRows").innerHTML=rows.length?rows.map(row=>{
+  const d=row.device_info||{},device=[d.device,d.browser,d.os].filter(Boolean).join(" · ")||"Dispositivo non rilevato";
+  return '<div class="mgr-log"><div><b>'+new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"medium"})+'</b></div><div><b>'+safe(row.action)+'</b><small>'+safe(row.description||"")+' · Area: '+safe(row.area_key||"—")+'</small></div><div>'+safe(device)+'<small>Attore: '+safe(row.actor_id||"Sistema")+'</small></div></div>';
+ }).join(""):'Nessuna attività registrata finora.';
+}
+$("staffBody").addEventListener("click",e=>{const b=e.target.closest("[data-staff-detail]");if(b)openStaffDetail(b.dataset.staffDetail)});
+$("closeStaffDetail").onclick=()=> $("staffDetailModal").classList.add("mgr-hidden");
+$("staffDetailModal").addEventListener("click",e=>{if(e.target===$("staffDetailModal"))$("staffDetailModal").classList.add("mgr-hidden")});
+(async()=>{
+ try{
+  await initSupabase();
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.user){location.replace("./account.html?next=manager-preview.html");return}
+  try{await loadDashboard(session.user)}
+  catch(e){
+   setView(false);
+   showMessage(e.message==="Il tuo account non è autorizzato alla Dashboard Manager."
+     ?"Accesso non autorizzato. Torna all’Area Homelywood ID."
+     :"Non è stato possibile caricare la dashboard. Riprova.",true);
+   console.error(e);
+  }
+ }catch(e){showMessage("Servizio account non disponibile. Ricarica la pagina.",true);console.error(e)}
+})();
+</script></body></html>
