@@ -206,7 +206,7 @@ async function refreshBarView(epoch){
   if(!Array.isArray(rows))throw Error('Coda non verificabile');
   const host=$('cashBarQueue');host.replaceChildren();
   $('cashBarStatus').textContent=rows.length?rows.filter(r=>r.status!=='ready').length+' da preparare · '+rows.filter(r=>r.status==='ready').length+' pronte':'Nessuna comanda Bar';
-  const labels={received:'Ricevuta',accepted:'Accettata',preparing:'In preparazione',ready:'Pronta'};
+  const labels={received:'Da preparare',accepted:'Da preparare',preparing:'Da preparare',ready:'Pronta'};
   for(const row of rows){
    const card=document.createElement('div');card.className='hw-card';card.style.marginTop='8px';
    const add=(tag,str)=>{const e=document.createElement(tag);e.textContent=str;card.append(e);return e};
@@ -218,11 +218,10 @@ async function refreshBarView(epoch){
     if(item.notes)add('p','Nota: '+item.notes);
    }
    if(row.notes)add('p','Nota comanda: '+row.notes);
-   const next={received:['accepted','Accetta'],accepted:['preparing','Prepara'],preparing:['ready','Segna pronto']}[row.status];
-   if(next&&barWrite){
-    const button=add('button',next[1]);button.type='button';button.className='hw-button hw-primary';button.disabled=busy||!!pending||barBusy;
+   if(barWrite&&['received','accepted','preparing'].includes(row.status)){
+    const button=add('button','Segna come pronta');button.type='button';button.className='hw-button hw-primary';button.disabled=busy||!!pending||barBusy;
     button.onclick=async()=>{if(busy||pending||barBusy||counterBusy||counterRequest)return;++overviewEpoch;barBusy=true;controls();host.querySelectorAll('button').forEach(b=>b.disabled=true);
-     try{await rpc('hw53_department_advance',{p_order:row.id,p_department:'bar',p_revision:row.revision,p_status:next[0]})}
+     try{await rpc('hw53_department_advance',{p_order:row.id,p_department:'bar',p_revision:row.revision,p_status:'ready'})}
      catch(e){alert('Verifica stato Bar: '+(e.message||'Riprova'))}
      finally{barBusy=false;controls();void refreshCashOverview()}
     };
