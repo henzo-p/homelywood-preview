@@ -151,7 +151,7 @@ body.hw-kitchen{background:#111;padding:0}
 @media(max-width:600px){.hw-kitchen .shell{padding:10px}.hw-kitchen header{padding:10px;gap:10px}.hw-kitchen .brand{font-size:24px;gap:8px}.hw-kitchen .brand img{width:36px;height:36px}.hw-kitchen .brand span{padding-left:8px}.hw-kitchen .brand small{font-size:10px}.hw-kitchen .stat{min-width:0;flex:1;padding:10px 12px}.hw-kitchen .stat b{font-size:38px}.hw-kitchen .stat span{font-size:18px}.hw-kitchen .order-head{padding:12px}.hw-kitchen .order-body{padding:10px 12px}.hw-kitchen .order-head .muted{font-size:19px}}
 </style>
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
-</head>
+<link rel="stylesheet" href="./assets/hw56-department-notices.css"><script src="./assets/hw56-department-notices.js"></script></head>
 <body class="hw-ops hw-kitchen"><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.4 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div>
   <div class="shell">
     <header>
@@ -189,7 +189,7 @@ body.hw-kitchen{background:#111;padding:0}
         <span class="bell" aria-hidden="true">🔔</span>
         <div><strong>NUOVO ORDINE IN CUCINA</strong><span id="new-order-alert-text">Controlla la nuova comanda.</span></div>
       </div>
-      <div id="orders" class="orders"><div class="empty">Caricamento…</div></div>
+      <section id="hw56KitchenNotices" class="hw56-notices" aria-live="polite" hidden></section><div id="orders" class="orders"><div class="empty">Caricamento…</div></div>
       <p class="foot">Aggiornamento in tempo reale con verifica automatica ogni 5 secondi. La cucina può aggiornare lo stato fino a “Pronto”. Le modifiche non inviano comande a Bacco.</p>
     </main>
     <p id="global-error" class="error" role="alert"></p>
@@ -274,7 +274,9 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       :"Sono arrivate "+count+" nuove comande. Controllale e prendine visione.";
   }
 
+  const hw56KitchenNotices=HW56Notices.mount({host:$("hw56KitchenNotices"),db,department:"kitchen",canAck:()=>!!currentProfile&&currentPermissions.update_order_status,onAck:()=>loadOrders(),onNew:playKitchenChime});
   function showLogin(message=""){
+    hw56KitchenNotices.clear();
     $("login").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
     $("logout").classList.add("hidden");
@@ -380,7 +382,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       const nextAction=order.source==="customer"
         ?({pending:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.status])
         :({received:{value:"accepted",label:"ACCETTA ORDINE"},accepted:{value:"preparing",label:"INIZIA PREPARAZIONE"},preparing:{value:"ready",label:"SEGNA PRONTO"}}[order.status]);
-      const statusAction=nextAction && currentPermissions.update_order_status
+      const statusAction=nextAction && currentPermissions.update_order_status && !hw56KitchenNotices.blocks(order.id)
         ?'<div class="status-actions"><button class="status-btn" type="button" data-order-status="'+esc(nextAction.value)+'" data-order-source="'+esc(order.source)+'" data-order-id="'+esc(order.id)+'">'+esc(nextAction.label)+'</button></div>'
         :(order.status==="ready"?'<div class="status-note">Comanda pronta · avvisa la Sala per il servizio</div>':"");
       const ackAction=isNew && currentPermissions.acknowledge_orders
@@ -401,6 +403,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       const {data,error}=await db.rpc("hw53_department_queue",{p_department:"kitchen"});
       if(error)throw error;
       if(!Array.isArray(data))throw Error("Coda Kitchen non verificabile");
+      await hw56KitchenNotices.refresh();
       const rows=data.map(o=>({...normalizeTableOrder(o),items:Array.isArray(o.items)?o.items:[],revision:o.revision}));
 
       if(firstOrdersLoad){
@@ -510,7 +513,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     const id=button.dataset.orderId;
     const source=button.dataset.orderSource;
     const nextStatus=button.dataset.orderStatus;
-    if(!id||!nextStatus||button.disabled)return;
+    if(!id||!nextStatus||button.disabled||hw56KitchenNotices.blocks(id))return;
     button.disabled=true;
     button.textContent="AGGIORNAMENTO…";
     hwNavKitchenWrites++;
