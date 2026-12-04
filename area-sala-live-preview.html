@@ -115,7 +115,7 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 }
 @media(max-width:350px){.hw-sala .tables{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-sala .product{grid-template-columns:minmax(0,1fr)}.hw-sala .product::before{display:none}.hw-sala .product span,.hw-sala .product strong{grid-column:1}.hw-sala .scanbar .btn{font-size:14px}}
 
-#salaQuickActions[hidden],#salaSendStatus[hidden],#salaSendStatus button[hidden]{display:none}.sala-quick-actions{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}.sala-quick-actions .btn{min-height:44px;text-align:left}.sala-submit-status{margin:0 0 10px}.sala-submit-status button{margin-top:5px}.sala-submit-status strong{display:block}.sala-submit-status p{margin:.25rem 0}#salaActivityButton{position:relative}
+#salaQuickActions[hidden],#salaSendStatus[hidden],#salaSendStatus button[hidden]{display:none}.sala-quick-actions{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}.sala-quick-actions .btn{min-height:44px;text-align:left}.sala-submit-status{margin:0 0 10px}.sala-submit-status button{margin-top:5px}.sala-submit-status strong{display:block}.sala-submit-status p{margin:.25rem 0}.sala-activity-row:has(.sala-person-approval){flex-wrap:wrap}.sala-person-approval{flex:1 1 100%;gap:5px}.sala-person-approval .btn{min-height:44px}#salaActivityButton{position:relative}
 #salaActivityButton[hidden],#salaActivityBadge[hidden]{display:none!important}
 #salaActivityButton svg{width:20px;height:20px}
 .sala-activity-badge{position:absolute;top:-3px;right:-3px;background:var(--go,#ffb400);color:#171717;border-radius:20px;min-width:16px;padding:1px 4px;font:700 11px/1.35 system-ui}
@@ -168,7 +168,7 @@ function updateVariantTotal(){let p=window.currentConfig.product,chosen=[...$('v
 function addProduct(p,options,render=true){if(!authorized||!canCreate||!table||sending||uncertain)return;if(!window.hwPlusLimit.valid(options)){$('variantHint').textContent='Massimo 3 aggiunte (+) per articolo.';return;}let key=options.map(x=>x.bacco_code).sort((a,b)=>a-b).join(','),existing=items.find(x=>x.id===p.id&&x.personId===activePerson&&!x.note&&x.options.map(o=>o.bacco_code).sort((a,b)=>a-b).join(',')===key);if(existing)existing.qty=Math.min(99,existing.qty+1);else items.push({id:p.id,name:p.name,price:+p.price,qty:1,note:'',options,personId:activePerson});if(render)cart()}
 $('variantClose').onclick=()=>$('variantModal').hidden=true;$('variantModal').onclick=e=>{if(e.target.id==='variantModal')$('variantModal').hidden=true};$('variantAdd').onclick=()=>{if($('variantModal').hidden)return;if(window.currentConfig?.table!==table||window.currentConfig?.person!==activePerson||sending||uncertain){$('variantModal').hidden=true;return}let p=window.currentConfig.product,chosen=[...$('variantList').querySelectorAll('input:checked')].map(x=>window.currentConfig.options.find(o=>o.bacco_code===+x.dataset.v));if(!window.hwPlusLimit.valid(chosen)){updateVariantTotal();return}const mixer=selectedSalaMixer(p);if(isSalaGin(p)&&$('salaGinMixer').value&&!mixer){$('variantHint').textContent='Questa tonica non è più disponibile. Scegline un’altra o solo gin.';return}if(mixer){const variantKey=o=>o.map(v=>v.bacco_code).sort((a,b)=>a-b).join(',');const wouldOverflow=(p,o)=>items.some(x=>x.id===p.id&&x.personId===activePerson&&!x.note&&variantKey(x.options)===variantKey(o)&&x.qty>=99);if(wouldOverflow(p,chosen)||wouldOverflow(mixer,[])){$('variantHint').textContent='Limite quantità raggiunto: nessun articolo è stato aggiunto.';return}addProduct(p,chosen,false);addProduct(mixer,[],false);cart()}else addProduct(p,chosen);$('variantModal').hidden=true};
 
-function syncDraft(id){const d=drafts.get(id),v=sessions.get(id);if(!d||!v)return;if(d.sessionId&&d.sessionId!==v.id){d.stale=true;return}d.sessionId=v.id;d.people=Array.from({length:Number(v.covers)},(_,i)=>({id:i+1,name:'Persona '+(i+1)}));d.ownerId=v.responsible_id;d.openedLocally=false}
+function syncDraft(id){const d=drafts.get(id),v=sessions.get(id);if(!d||!v)return;if(d.sessionId&&d.sessionId!==v.id){d.stale=true;return}d.sessionId=v.id;d.people=Array.from({length:Number(v.covers)},(_,i)=>({id:i+1,name:staffPersonLabel(v.id,i+1)}));d.ownerId=v.responsible_id;d.openedLocally=false}
 function sessionResult(data){const v=Array.isArray(data)?data[0]:data;if(!v?.id||!v.table_number||!Number.isInteger(Number(v.covers)))throw Error('Sessione non confermata');return v}
 function acceptSession(v){tableReadEpoch++;sessions.set(String(v.table_number),v);syncDraft(String(v.table_number));}
 function canIncrease(){const v=sessions.get(table);return !!(authorized&&canEdit&&sessionFresh&&v&&!sessionBusy&&!sending&&!uncertain&&Number(v.covers)<60)}
@@ -207,8 +207,14 @@ function allocationCents(x,id){const c=Math.round(Number(x.order_items.line_tota
 function sentPersonRows(id){const sid=sessions.get(table)?.id;return assignedRows.filter(x=>sid&&x.session_id===sid&&x.order_items?.orders?.status!=='cancelled'&&((x.shared_people||[]).length?x.shared_people.includes(id):Number(x.person_number)===id))}
 function sentPersonSum(id){return sentPersonRows(id).reduce((sum,x)=>sum+allocationCents(x,id),0)}
 let assignmentBusy=false;
-async function editAssignment(itemId){const x=assignedRows.find(a=>a.order_item_id===itemId),v=sessions.get(table);if(!x||!v||x.session_id!==v.id||!canEdit||!assignmentFresh||assignmentBusy||sending||uncertain)return;const people=Array.from({length:Number(v.covers)},(_,i)=>i+1);modal('Attribuzione consumazione','<p>'+esc(x.order_items.product_name)+'</p><label>Persona <select id="assignPerson" class="field"><option value="0">Non assegnato / condiviso</option>'+people.map(i=>'<option value="'+i+'" '+(i===x.person_number?'selected':'')+'>Persona '+i+'</option>').join('')+'</select></label><p>Oppure seleziona almeno due persone per condividere:</p>'+people.map(i=>'<label class="line"><span>Persona '+i+'</span><input type="checkbox" data-shared="'+i+'" '+((x.shared_people||[]).includes(i)?'checked':'')+'></label>').join('')+'<p id="assignError" role="status"></p>','<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="saveAssignment">Salva</button>');$('modalCancel').onclick=closeScanner;$('saveAssignment').onclick=async()=>{if(assignmentBusy||sending||uncertain)return;const shared=[...document.querySelectorAll('[data-shared]:checked')].map(e=>Number(e.dataset.shared));if(shared.length===1){$('assignError').textContent='Seleziona almeno due persone.';return}const person=shared.length?0:Number($('assignPerson').value);assignmentBusy=true;$('saveAssignment').disabled=true;$('modalCancel').disabled=true;try{const {error}=await sb.rpc('sala_reassign_item',{p_item:itemId,p_revision:x.revision,p_person:person,p_shared:shared});if(error)throw error;closeScanner();await tables();$('feedback').textContent='Attribuzione aggiornata.'}catch(e){if($('assignError'))$('assignError').textContent=e.message;await tables().catch(()=>{})}finally{assignmentBusy=false;if($('saveAssignment'))$('saveAssignment').disabled=false;if($('modalCancel'))$('modalCancel').disabled=false;cart()}}}
+async function editAssignment(itemId){const x=assignedRows.find(a=>a.order_item_id===itemId),v=sessions.get(table);if(!x||!v||x.session_id!==v.id||!canEdit||!assignmentFresh||assignmentBusy||sending||uncertain)return;const people=Array.from({length:Number(v.covers)},(_,i)=>i+1);modal('Attribuzione consumazione','<p>'+esc(x.order_items.product_name)+'</p><label>Persona <select id="assignPerson" class="field"><option value="0">Non assegnato / condiviso</option>'+people.map(i=>'<option value="'+i+'" '+(i===x.person_number?'selected':'')+'>'+esc(staffPersonLabel(v.id,i))+'</option>').join('')+'</select></label><p>Oppure seleziona almeno due persone per condividere:</p>'+people.map(i=>'<label class="line"><span>'+esc(staffPersonLabel(v.id,i))+'</span><input type="checkbox" data-shared="'+i+'" '+((x.shared_people||[]).includes(i)?'checked':'')+'></label>').join('')+'<p id="assignError" role="status"></p>','<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="saveAssignment">Salva</button>');$('modalCancel').onclick=closeScanner;$('saveAssignment').onclick=async()=>{if(assignmentBusy||sending||uncertain)return;const shared=[...document.querySelectorAll('[data-shared]:checked')].map(e=>Number(e.dataset.shared));if(shared.length===1){$('assignError').textContent='Seleziona almeno due persone.';return}const person=shared.length?0:Number($('assignPerson').value);assignmentBusy=true;$('saveAssignment').disabled=true;$('modalCancel').disabled=true;try{const {error}=await sb.rpc('sala_reassign_item',{p_item:itemId,p_revision:x.revision,p_person:person,p_shared:shared});if(error)throw error;closeScanner();await tables();$('feedback').textContent='Attribuzione aggiornata.'}catch(e){if($('assignError'))$('assignError').textContent=e.message;await tables().catch(()=>{})}finally{assignmentBusy=false;if($('saveAssignment'))$('saveAssignment').disabled=false;if($('modalCancel'))$('modalCancel').disabled=false;cart()}}}
 
+const staffPersonLabels=new Map();
+function staffPersonLabel(session,person){return staffPersonLabels.get(session)?.get(Number(person))||'Persona '+person;}
+function missingPeopleRpc(error){return error?.code==='PGRST202'||error?.code==='42883';}
+async function readStaffPeopleBill(session){const r=await sb.rpc('hw_people_staff_bill',{p_session:session});return missingPeopleRpc(r.error)?sb.rpc('sala_payment_summary',{p_session:session}):r;}
+function applyStaffPersonLabels(v,b){const next=new Map();for(const p of (Array.isArray(b.people)?b.people:[])){const n=Number(p.person),label=typeof p.person_label==='string'?p.person_label.trim():'';if(Number.isInteger(n)&&n>0&&n<=Number(v.covers)&&label)next.set(n,label);}
+ const previous=staffPersonLabels.get(v.id);if(JSON.stringify([...(previous||[])])===JSON.stringify([...next]))return;staffPersonLabels.set(v.id,next);syncDraft(String(v.table_number));if(sessions.get(table)?.id===v.id)cart();}
 function renderPeople(){const d=drafts.get(table);if(!d)return;const people=[{id:0,name:'Non assegnato'},...d.people];$('peopleList').innerHTML=people.map(p=>'<button class="person '+(activePerson===p.id?'active':'')+'" data-person="'+p.id+'" '+(sending||uncertain?'disabled':'')+'><b>'+esc(p.name)+'</b><small>'+eur((personSum(p.id)+sentPersonSum(p.id))/100)+'</small></button>').join('');$('peopleList').querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{if(sending||uncertain)return;activePerson=Number(b.dataset.person);configEpoch++;$('variantModal').hidden=true;renderPeople()});$('addPerson').disabled=!canIncrease()}
 function cart(){updateQuickClose();renderSalaQuick();const d=drafts.get(table);$('send').disabled=!authorized||!canCreate||!table||!sessionFresh||!sessions.has(table)||d?.stale||sessionBusy||sending||uncertain||!items.length;$('clear').disabled=!canCreate||sending||uncertain;$('itemCount').textContent=items.reduce((s,x)=>s+x.qty,0)+' articoli';$('cart').innerHTML=items.map((x,i)=>'<div class="cartline"><div class="row"><b>'+esc(x.name)+'</b><span>'+eur(lineCents(x)/100)+'</span></div><small>'+esc(x.options.map(o=>o.label+' ('+eur(o.price)+')').join(' · '))+'</small>'+ (x.quick_kind?'<button class="btn" data-quick-price="'+i+'">Prezzo '+eur(x.price)+'</button>':'')+'<div class="row"><button class="btn" data-m="'+i+'">−</button><span>'+x.qty+'</span><button class="btn" data-p="'+i+'">＋</button><button class="btn" data-d="'+i+'">Rimuovi</button></div><label class="muted">Persona <select class="field" data-person-line="'+i+'">'+[{id:0,name:'Non assegnato'},...(d?.people||[])].map(p=>'<option value="'+p.id+'" '+(p.id===x.personId?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><input class="field" data-n="'+i+'" placeholder="Nota articolo" value="'+esc(x.note)+'"></div>').join('')||'<p class="muted">Nessun articolo nella bozza.</p>';$('total').textContent=eur(items.reduce((s,x)=>s+lineCents(x),0)/100);$('splitSummary').innerHTML=d?'<p class="muted">Consumazioni registrate e bozza · coperti e pagamenti esclusi</p>'+(!assignmentFresh?'<p role="alert">Attribuzioni non aggiornate: importi registrati non disponibili.</p>':'')+[{id:0,name:'Non assegnato'},...d.people].map(p=>'<div class="line"><span>'+esc(p.name)+'<small> · Registrato: '+(assignmentFresh?eur(sentPersonSum(p.id)/100):'—')+' · Bozza: '+eur(personSum(p.id)/100)+'</small></span><b>'+ (assignmentFresh?eur((sentPersonSum(p.id)+personSum(p.id))/100):'—')+'</b></div>'+sentPersonRows(p.id).map(x=>'<div class="line"><small>'+esc(x.order_items.quantity)+' × '+esc(x.order_items.product_name)+'</small><small>'+eur(allocationCents(x,p.id)/100)+'</small>'+ (canEdit&&x.order_items.orders.payment_status==='unpaid'&&!['cancelled','completed'].includes(x.order_items.orders.status)?'<button class="btn" data-assign="'+esc(x.order_item_id)+'">Assegna</button>':'')+'</div>').join('')).join(''):'';
  for(const [key,fn] of [['m',i=>{if(--items[i].qty<=0)items.splice(i,1)}],['p',i=>items[i].qty=Math.min(99,items[i].qty+1)],['d',i=>items.splice(i,1)]])$('cart').querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>{if(sending||uncertain||!canCreate)return;fn(Number(b.dataset[key]));cart()});
@@ -216,8 +222,8 @@ function cart(){updateQuickClose();renderSalaQuick();const d=drafts.get(table);$
 function groupOrders(rows){const out=new Map();for(const o of rows){const id=String(o.table_number??'').trim();if(!/^[1-9][0-9]{0,3}$/.test(id))continue;if(!out.has(id))out.set(id,[]);out.get(id).push(o)}return out}
 function renderTables(){const ids=[...new Set([...sessions.keys(),...openOrders.keys(),...drafts.keys()])].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}));$('tableCount').textContent=ids.length+' tavoli';$('tables').innerHTML=ids.map(id=>{const d=drafts.get(id),rows=openOrders.get(id)||[],v=sessions.get(id);return '<button class="table" data-t="'+esc(id)+'" aria-current="'+(id===table)+'" '+(sending||uncertain?'disabled':'')+'><b>Tavolo '+esc(id)+(v?.table_alias?' · '+esc(v.table_alias):'')+'</b><span><i class="dot '+(v||rows.length?'busy':'')+'"></i>'+(v?'Aperto · staging':rows.length?'Comande senza sessione':'Bozza')+'</span><span>'+ (v?Number(v.covers)+' coperti · '+(v.responsible_id===actorId?'Tu':'Altro operatore'):'Coperti non registrati')+'</span></button>'}).join('')||'<p class="muted">Nessuna comanda attiva. Usa il QR o il numero tavolo.</p>';$('tables').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>selectTable(b.dataset.t))}
 let billEpoch=0;
-async function renderBill(v){const epoch=++billEpoch,host=$('paymentInfo');host.textContent='Verifica conto centralizzato…';if(!v){host.textContent='Sessione non registrata: conto non disponibile.';return}try{const {data:b,error}=await sb.rpc('sala_payment_summary',{p_session:v.id});if(epoch!==billEpoch||sessions.get(table)?.id!==v.id)return;if(error)throw error;host.innerHTML='<b>Conto registrato · server</b>'+[['Consumazioni',b.consumption_cents],['Coperti',b.cover_cents],['Totale',b.total_cents],['Incassato',b.paid_cents],['Residuo',b.remaining_cents]].map(([k,c])=>'<div class="line"><span>'+k+'</span><b>'+eur(Number(c)/100)+'</b></div>').join('')+(b.reconciliation_required?'<p role="alert">Anomalia contabile: richiedi verifica al Gestore.</p>':'')+'<p class="muted">Bozza esclusa. Incassi registrati in Cassa, non fiscalizzati.</p><button class="btn" id="editBillCovers">Gestisci coperti</button><a class="btn" href="./cash-preview.html">Area Cassa</a>';$('editBillCovers').disabled=!canEdit||b.paid_cents>0||sending||sessionBusy||uncertain;$('editBillCovers').onclick=()=>editBillCovers(v,b)}catch(e){if(epoch===billEpoch)host.textContent='Conto non disponibile: '+e.message}}
-function editBillCovers(v,b){if(!canEdit||b.paid_cents>0||sending||sessionBusy||uncertain)return;modal('Coperti addebitabili','<p>Seleziona solo chi mangia nel locale.</p>'+b.people.filter(p=>p.person>0).map(p=>'<label class="line"><span>Persona '+p.person+' · €1,50</span><input type="checkbox" data-bill-cover="'+p.person+'" '+(p.cover_cents?'checked':'')+'></label>').join('')+'<p id="coverError" role="status"></p>','<button class="btn" id="modalCancel">Annulla</button><button class="btn" id="clearBillCovers">Rimuovi tutti</button><button class="btn primary" id="saveBillCovers">Salva</button>');$('modalCancel').onclick=closeScanner;async function save(clear){if(sessionBusy||sending||uncertain)return;sessionBusy=true;for(const id of ['modalCancel','clearBillCovers','saveBillCovers'])$(id).disabled=true;try{const {error}=await sb.rpc('sala_set_covers',{p_session:v.id,p_revision:b.cover_revision,p_people:clear?[]:[...document.querySelectorAll('[data-bill-cover]:checked')].map(e=>Number(e.dataset.billCover))});if(error)throw error;closeScanner();await tables()}catch(e){if($('coverError'))$('coverError').textContent=e.message;await tables().catch(()=>{})}finally{sessionBusy=false;for(const id of ['modalCancel','clearBillCovers','saveBillCovers'])if($(id))$(id).disabled=false;cart()}}$('clearBillCovers').onclick=()=>save(true);$('saveBillCovers').onclick=()=>save(false)}
+async function renderBill(v){const epoch=++billEpoch,host=$('paymentInfo');host.textContent='Verifica conto centralizzato…';if(!v){host.textContent='Sessione non registrata: conto non disponibile.';return}try{const {data:b,error}=await readStaffPeopleBill(v.id);if(epoch!==billEpoch||sessions.get(table)?.id!==v.id)return;if(error)throw error;if(!b||!Array.isArray(b.people))throw Error('Dati conto non disponibili');applyStaffPersonLabels(v,b);host.innerHTML='<b>Conto registrato · server</b>'+[['Consumazioni',b.consumption_cents],['Coperti',b.cover_cents],['Totale',b.total_cents],['Incassato',b.paid_cents],['Residuo',b.remaining_cents]].map(([k,c])=>'<div class="line"><span>'+k+'</span><b>'+eur(Number(c)/100)+'</b></div>').join('')+(b.reconciliation_required?'<p role="alert">Anomalia contabile: richiedi verifica al Gestore.</p>':'')+'<p class="muted">Bozza esclusa. Incassi registrati in Cassa, non fiscalizzati.</p><button class="btn" id="editBillCovers">Gestisci coperti</button><a class="btn" href="./cash-preview.html">Area Cassa</a>';$('editBillCovers').disabled=!canEdit||b.paid_cents>0||sending||sessionBusy||uncertain;$('editBillCovers').onclick=()=>editBillCovers(v,b)}catch(e){if(epoch===billEpoch)host.textContent='Conto non disponibile: '+e.message}}
+function editBillCovers(v,b){if(!canEdit||b.paid_cents>0||sending||sessionBusy||uncertain)return;modal('Coperti addebitabili','<p>Seleziona solo chi mangia nel locale.</p>'+b.people.filter(p=>p.person>0).map(p=>'<label class="line"><span>'+esc(staffPersonLabel(v.id,p.person))+' · €1,50</span><input type="checkbox" data-bill-cover="'+p.person+'" '+(p.cover_cents?'checked':'')+'></label>').join('')+'<p id="coverError" role="status"></p>','<button class="btn" id="modalCancel">Annulla</button><button class="btn" id="clearBillCovers">Rimuovi tutti</button><button class="btn primary" id="saveBillCovers">Salva</button>');$('modalCancel').onclick=closeScanner;async function save(clear){if(sessionBusy||sending||uncertain)return;sessionBusy=true;for(const id of ['modalCancel','clearBillCovers','saveBillCovers'])$(id).disabled=true;try{const {error}=await sb.rpc('sala_set_covers',{p_session:v.id,p_revision:b.cover_revision,p_people:clear?[]:[...document.querySelectorAll('[data-bill-cover]:checked')].map(e=>Number(e.dataset.billCover))});if(error)throw error;closeScanner();await tables()}catch(e){if($('coverError'))$('coverError').textContent=e.message;await tables().catch(()=>{})}finally{sessionBusy=false;for(const id of ['modalCancel','clearBillCovers','saveBillCovers'])if($(id))$(id).disabled=false;cart()}}$('clearBillCovers').onclick=()=>save(true);$('saveBillCovers').onclick=()=>save(false)}
 let departmentReadEpoch=0;
 async function renderDepartmentStatus(v,rows){
  const epoch=++departmentReadEpoch,host=$('sentOrders');
@@ -483,12 +489,25 @@ $('splitSummary').addEventListener('click',e=>{const b=e.target.closest('[data-a
 /* V5.3 request inbox: additive, no changes to the existing order draft. */
 let hw53InboxBusy=false,hw53InboxEpoch=0,hw53InboxFingerprint='',hw53InboxFresh=false,hw53InboxLoading=false;
 const hw53PersonSelection=new Map();
+function peopleMode(r){return typeof r.capacity_full==='boolean'&&Number.isInteger(Number(r.cover_count))&&r.cover_count!==null;}
+function peopleCoverNumber(r){return Number(r.cover_count);}
+function requestGuestLabel(r){return r.customer_name||r.order_alias||r.suggested_label||'';}
+function approvalChoices(r){
+ if(!peopleMode(r))return [];
+ if(!r.capacity_full)return [['auto','Approva e invia']];
+ const rows=[];if(r.can_add_cover===true&&peopleCoverNumber(r)>=0&&peopleCoverNumber(r)<60)rows.push(['add','Aggiungi 1 coperto e approva']);
+ rows.push(['unassigned','Approva senza assegnare']);return rows;
+}
+function peopleApprovalButton(r,mode,label,notification=false){
+ const b=document.createElement('button');b.type='button';b.className='btn'+(mode==='unassigned'?'':' primary');b.dataset.hw53Action='approved';b.textContent=label;
+ b.onclick=()=>hw53ResolveRequest(r,'approved',mode,{direct:notification||mode==='auto'});return b;
+}
 function hw53SetActions(){
- $('hw53InboxRows').querySelectorAll('button[data-hw53-action]').forEach(b=>{b.disabled=hw53InboxBusy||!hw53InboxFresh||!authorized||!canCreate||sending||uncertain||sessionBusy});
+ $('hw53InboxRows').querySelectorAll('button[data-hw53-action]').forEach(b=>{b.disabled=hw53InboxBusy||!hw53InboxFresh||!authorized||!canCreate||sending||uncertain||sessionBusy||(b.dataset.requirePerson==='yes'&&!b.closest('section')?.querySelector('select')?.value)});
 }
 function hw53RenderInbox(rows){
  const host=$('hw53InboxRows');
- const snapshot=JSON.stringify(rows.map(r=>[r,sessions.get(String(r.table_number))?.id,sessions.get(String(r.table_number))?.covers]));
+ const snapshot=JSON.stringify(rows.map(r=>{const v=sessions.get(String(r.table_number));return [r,v?.id,v?.covers,[...(staffPersonLabels.get(v?.id)||[])]];}));
  if(snapshot!==hw53InboxFingerprint){
   hw53InboxFingerprint=snapshot;host.replaceChildren();
   const liveIds=new Set(rows.map(r=>r.id));for(const key of hw53PersonSelection.keys())if(!liveIds.has(key))hw53PersonSelection.delete(key);
@@ -496,7 +515,7 @@ function hw53RenderInbox(rows){
    const currentSession=sessions.get(String(r.table_number));
    const section=document.createElement('section');section.className='notice';section.dataset.activityRequest=r.id;
    const header=document.createElement('div');header.className='row';
-   const title=document.createElement('b');title.textContent='Tavolo '+r.table_number+(r.order_alias?' · '+r.order_alias:'')+' · Da approvare';
+   const title=document.createElement('b');title.textContent='Tavolo '+r.table_number+(requestGuestLabel(r)?' · '+requestGuestLabel(r):'')+' · Da approvare';
    const amount=document.createElement('strong');amount.textContent=eur(Number(r.quote?.total));
    header.append(title,amount);section.append(header);
    for(const line of r.quote?.items||[]){
@@ -508,15 +527,18 @@ function hw53RenderInbox(rows){
    if(r.notes){const notes=document.createElement('p');notes.textContent='Note: '+r.notes;section.append(notes)}
    const label=document.createElement('label');label.textContent='Assegna richiesta a ';
    const select=document.createElement('select');select.className='field';
+   if(peopleMode(r))select.add(new Option(r.capacity_full?'Scegli una persona per l’assegnazione manuale':'Automatica',''+(r.capacity_full?'':'auto')));
    select.add(new Option('Non assegnato','0'));
-   if(currentSession?.id===r.session_id)for(let p=1;p<=Number(currentSession.covers);p++)select.add(new Option('Persona '+p,String(p)));
+   if(currentSession?.id===r.session_id)for(let p=1;p<=Number(currentSession.covers);p++)select.add(new Option(staffPersonLabel(currentSession.id,p),String(p)));
    const selected=hw53PersonSelection.get(r.id);if(selected!=null&&Array.from(select.options).some(o=>o.value===selected))select.value=selected;
-   select.onchange=()=>hw53PersonSelection.set(r.id,select.value);
+   select.onchange=()=>{hw53PersonSelection.set(r.id,select.value);hw53SetActions();};
    label.append(select);section.append(label);
    const actions=document.createElement('div');actions.className='actions';
+   if(peopleMode(r)&&r.capacity_full)for(const [mode,caption] of approvalChoices(r))actions.append(peopleApprovalButton(r,mode,caption));
    for(const [action,caption] of [['approved','Approva e invia'],['rejected','Rifiuta']]){
     const button=document.createElement('button');button.type='button';button.className='btn'+(action==='approved'?' primary':'');button.dataset.hw53Action=action;button.textContent=caption;
-    button.onclick=()=>hw53ResolveRequest(r,action,select.value);actions.append(button);
+    if(action==='approved'&&peopleMode(r)&&r.capacity_full){button.dataset.requirePerson='yes';button.textContent='Approva con assegnazione manuale';}
+    button.onclick=()=>hw53ResolveRequest(r,action,select.value,{direct:action==='approved'&&select.value==='auto'});actions.append(button);
    }
    section.append(actions);host.append(section);
   }
@@ -528,7 +550,9 @@ async function hw53LoadInbox(){
  if(!authorized||hw53InboxBusy||hw53InboxLoading)return;
  const epoch=++hw53InboxEpoch;hw53InboxLoading=true;
  try{
-  const {data,error}=await sb.rpc('hw53_inbox',{p_session:null});
+  let result=await sb.rpc('hw_people_inbox',{p_session:null});
+  if(missingPeopleRpc(result.error))result=await sb.rpc('hw53_inbox',{p_session:null});
+  const {data,error}=result;
   if(epoch!==hw53InboxEpoch)return;
   if(error)throw error;
   if(!Array.isArray(data))throw Error('Risposta richieste non valida');
@@ -542,24 +566,26 @@ async function hw53LoadInbox(){
   hw53SetActions();
  }finally{if(epoch===hw53InboxEpoch){hw53InboxLoading=false;renderActivity()}}
 }
-async function hw53ResolveRequest(r,action,person){
+async function hw53ResolveRequest(r,action,person,{direct=false}={}){
  if(hw53InboxBusy||!hw53InboxFresh||!authorized||!canCreate||sending||uncertain||sessionBusy)return;
  const v=sessions.get(String(r.table_number));
  if(!v||v.id!==r.session_id){$('hw53InboxStatus').textContent='Sessione non aggiornata. Aggiorna tavoli e richieste.';return}
- const p=Number(person);
- if(action==='approved'&&(!Number.isInteger(p)||p<0||p>Number(v.covers)))return;
+ const auto=action==='approved'&&(person==='auto'||person==='add');
+ const p=person==='unassigned'?0:Number(person);
+ if(auto){if(!peopleMode(r)||(person==='add')!==r.capacity_full)return;if(person==='add'&&(r.can_add_cover!==true||peopleCoverNumber(r)!==Number(v.covers)||peopleCoverNumber(r)<0||peopleCoverNumber(r)>=60)){$('hw53InboxStatus').textContent='Coperti cambiati: aggiorna tavoli e richieste.';await tables().catch(()=>{});await hw53LoadInbox();return;}}
+ else if(action==='approved'&&(person===''||!Number.isInteger(p)||p<0||p>Number(v.covers)))return;
  let reason=null;
  if(action==='approved'){
-  if(!confirm('Confermi la presenza del cliente al tavolo '+r.table_number+' e approvi '+eur(Number(r.quote.total))+'?'))return;
+  if(!direct&&!confirm('Confermi la presenza del cliente al tavolo '+r.table_number+' e approvi '+eur(Number(r.quote.total))+'?'))return;
  }else{
   reason=prompt('Motivo del rifiuto (visibile al cliente):');
   if(reason===null)return;reason=reason.trim();
   if(!reason||reason.length>500){$('hw53InboxStatus').textContent='Indica un motivo valido (massimo 500 caratteri).';return}
  }
- hw53InboxBusy=true;hw53InboxEpoch++;hw53InboxLoading=false;hw53SetActions();$('hw53InboxRefresh').disabled=true;
+ hw53InboxBusy=true;hw53InboxEpoch++;hw53InboxLoading=false;hw53SetActions();$('hw53InboxRefresh').disabled=true;renderActivity();
  try{
   if(!await checkAccess()||!await allowed('create_order'))throw Error('Permesso non disponibile');
-  const {data,error}=await sb.rpc('hw53_resolve',{p_request:r.id,p_revision:v.revision,p_action:action,p_person:action==='approved'?p:null,p_reason:reason});
+  const {data,error}=auto?await sb.rpc('hw_people_approve',{p_request:r.id,p_revision:v.revision,p_expected_covers:person==='add'?peopleCoverNumber(r):null}):await sb.rpc('hw53_resolve',{p_request:r.id,p_revision:v.revision,p_action:action,p_person:action==='approved'?p:null,p_reason:reason});
   if(error)throw error;
   if(data?.status!==action||action==='approved'&&!data.order_id)throw Error('Esito non confermato');
   $('hw53InboxStatus').textContent=action==='approved'?'Comanda approvata.':'Richiesta rifiutata.';
@@ -589,7 +615,7 @@ function activityRows(){
   };
  }):[];
  const qr=hw53InboxFresh&&canCreate?activityRequests.map(r=>({
-  key:r.id,title:'Conferma richiesta QR',detail:'Tavolo '+r.table_number+(r.order_alias?' · '+r.order_alias:''),date:r.created_at,
+  key:r.id,title:'Conferma richiesta QR',detail:'Tavolo '+r.table_number+(requestGuestLabel(r)?' · '+requestGuestLabel(r):'')+' · '+eur(Number(r.quote?.total)),date:r.created_at,peopleRequest:r,
   open:()=>openActivityTarget($('hw53InboxRows').querySelector('[data-activity-request="'+CSS.escape(r.id)+'"]')||$('hw53InboxPanel'))
  })):[];
  const incoming=transferFresh&&canEdit?transfers.filter(r=>r.to_id===actorId&&r.status==='pending').map(r=>{
@@ -602,7 +628,7 @@ function activityRows(){
 function activityBlocked(){return sending||uncertain||sessionBusy||transferBusy||hw53InboxBusy||assignmentBusy||activitySaving}
 function openActivityTarget(target){
  if(!target||activityBlocked())return;
- activityDialog.close();
+ if(activityDialog.open)activityDialog.close();
  requestAnimationFrame(()=>{target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});});
 }
 function renderSalaQuickActions(rows){
@@ -611,7 +637,7 @@ function renderSalaQuickActions(rows){
  host.dataset.signature=signature;host.hidden=!quick.length;host.replaceChildren();
  for(const row of quick){const button=document.createElement('button');button.type='button';button.className='btn';button.disabled=blocked;
  const isBar=row.title==='Servi · Bar';button.textContent=(isBar?'Comanda Bar pronta':'Ordine da approvare')+' · '+row.detail;
- button.onclick=()=>{if(activityBlocked())return;if(isBar){if(!activityDialog.open)activityDialog.showModal();renderActivity();const links=[...$('salaActivityRows').querySelectorAll('button.sala-activity-link')];const current=activityRows().findIndex(r=>JSON.stringify(r.key)===JSON.stringify(row.key));links[current]?.focus();}else row.open();};host.append(button);}
+ button.onclick=()=>{if(activityBlocked())return;if(isBar||peopleMode(row.peopleRequest||{})){if(!activityDialog.open)activityDialog.showModal();renderActivity();const links=[...$('salaActivityRows').querySelectorAll('button.sala-activity-link')];const current=activityRows().findIndex(r=>JSON.stringify(r.key)===JSON.stringify(row.key));links[current]?.focus();}else row.open();};host.append(button);}
 }
 function renderActivity(){
  if(!authorized)return;
@@ -623,9 +649,9 @@ function renderActivity(){
  const label=stale?'Attività Sala · dati da aggiornare':'Attività Sala · '+rows.length+' da svolgere';
  if(activityButton.getAttribute('aria-label')!==label)activityButton.setAttribute('aria-label',label);
  if(!activityDialog.open)return;
- const status=activityError||(stale?'Dati da aggiornare.':'');
+ const status=activityError||(stale?'Dati da aggiornare.':rows.some(r=>r.peopleRequest)?'Approva solo dopo aver verificato la presenza al tavolo.':'');
  if($('salaActivityStatus').textContent!==status)$('salaActivityStatus').textContent=status;
- const signature=JSON.stringify([activityBlocked(),rows.map(r=>[r.key,r.title,r.detail,activityAge(r.date),!!r.confirm])]);
+ const signature=JSON.stringify([activityBlocked(),rows.map(r=>[r.key,r.title,r.detail,activityAge(r.date),!!r.confirm,r.peopleRequest?.capacity_full,r.peopleRequest?.cover_count,r.peopleRequest?.suggested_person,r.peopleRequest?.can_add_cover])]);
  const host=$('salaActivityRows');
  if(host.dataset.signature===signature)return;
  host.dataset.signature=signature;
@@ -638,6 +664,7 @@ function renderActivity(){
   const title=document.createElement('strong');title.textContent=row.title;
   const detail=document.createElement('small');detail.textContent=[row.detail,activityAge(row.date)].filter(Boolean).join(' · ');
   link.append(title,detail);link.onclick=row.open;line.append(link);
+  if(row.peopleRequest&&peopleMode(row.peopleRequest)){const choices=document.createElement('div');choices.className='actions sala-person-approval';for(const [mode,caption] of approvalChoices(row.peopleRequest)){const b=peopleApprovalButton(row.peopleRequest,mode,caption,true);b.disabled=activityBlocked()||!canCreate||!hw53InboxFresh;choices.append(b);}line.append(choices);}
   if(row.confirm){
    const done=document.createElement('button');done.type='button';done.className='btn';
    done.textContent='Servita';done.disabled=activityBlocked();done.onclick=row.confirm;line.append(done);
@@ -691,3 +718,4 @@ document.addEventListener('visibilitychange',refreshActivity);
 
 start().catch(e=>{authorized=false;canCreate=false;$('salaLayout').hidden=true;$('msg').textContent=e.message||'Accesso non disponibile'});
 </script></body></html>
+
