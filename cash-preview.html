@@ -314,6 +314,49 @@ const cashClosedPageSize=30;
 let cashClosedOffset=0,cashClosedBusy=false,cashClosedReset=false;
 const cashClosedRows=new Map();
 const cashHistoryTime=new Intl.DateTimeFormat('it-IT',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Rome'});
+function historicalReceipt(row){
+ const wrap=document.createElement('details');wrap.className='cash-closed-receipt';
+ const button=document.createElement('summary');button.textContent='Vedi riepilogo';
+ const body=document.createElement('div');body.className='hw-card';body.setAttribute('aria-live','polite');
+ wrap.append(button,body);
+ let loaded=false,loading=false;
+ const line=(parent,label,amount)=>{
+  const div=document.createElement('div');div.className='line';
+  const l=document.createElement('span'),r=document.createElement('b');l.textContent=label;r.textContent=eur(amount);
+  div.append(l,r);parent.append(div);
+ };
+ wrap.addEventListener('toggle',async()=>{
+  if(!wrap.open||loaded||loading)return;
+  loading=true;body.textContent='Carico le battute registrate…';
+  try{
+   const detail=await rpc('hw53_cash_detail',{p_session:row.id}), b=detail?.bill;
+   const safe=n=>typeof n==='number'&&Number.isSafeInteger(n);
+   if(b?.session_id!==row.id||!Array.isArray(detail?.lines)||!detail.lines_match
+    ||![b.consumption_cents,b.cover_cents,b.total_cents,b.paid_cents,b.remaining_cents].every(safe))
+    throw Error('Riepilogo non riconciliato.');
+   const content=document.createElement('div');
+   const title=document.createElement('strong');title.textContent='Riepilogo Homelywood · '+accountLabel(row.table_number);content.append(title);
+   const note=document.createElement('p');note.className='muted';note.textContent='Promemoria interno · non è uno scontrino Bacco.';content.append(note);
+   const items=detail.lines.filter(x=>x.quantity>0);
+   if(!items.length){const empty=document.createElement('p');empty.textContent='Nessuna battuta addebitata.';content.append(empty);}
+   for(const item of items){
+    if(!safe(item.quantity)||!safe(item.line_cents)||!safe(item.base_cents)||typeof item.product_name!=='string')throw Error('Battuta non verificata.');
+    line(content,item.quantity+' × '+item.product_name+' · '+eur(item.base_cents)+' / pz',item.line_cents);
+    for(const option of Array.isArray(item.options)?item.options:[]){
+     const x=document.createElement('small');x.style.display='block';x.textContent=option.display_label||option.label||'Aggiunta';content.append(x);
+    }
+   }
+   line(content,'Consumazioni',b.consumption_cents);
+   line(content,'Coperti',b.cover_cents);
+   line(content,'Totale',b.total_cents);
+   line(content,'Incassi registrati in Homelywood',b.paid_cents);
+   line(content,'Residuo',b.remaining_cents);
+   body.replaceChildren(content);loaded=true;
+  }catch(e){body.textContent='Riepilogo non disponibile. Chiudi e riapri per riprovare.';}
+  finally{loading=false;}
+ });
+ return wrap;
+}
 async function loadClosedCashHistory(reset=false){
  if(cashClosedBusy){if(reset)cashClosedReset=true;return}
  cashClosedBusy=true;
@@ -345,7 +388,7 @@ async function loadClosedCashHistory(reset=false){
    const time=document.createElement('time'),date=Date.parse(stamp(row));
    if(Number.isFinite(date)){time.dateTime=stamp(row);time.textContent=cashHistoryTime.format(date)}
    else time.textContent='Orario non disponibile';
-   line.append(label,time);host.append(line);
+   line.append(label,time);host.append(line);host.append(historicalReceipt(row));
   }
   cashClosedOffset=offset+Math.min(closed.length,cashClosedPageSize);
   more.hidden=closed.length<=cashClosedPageSize;
