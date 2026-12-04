@@ -246,7 +246,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_y5zNr-N7LJAsS9lHmzJe4w_4vtboM15";
 const sdk=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const menuRPC=new Set(["hw_catalog_v1_public_catalog","hw53_join_table","hw53_submit","hw53_request_status"]);
 const supabaseClient={auth:sdk.auth,rpc(name,args){if(!menuRPC.has(name))return Promise.resolve({error:new Error("Operazione non abilitata nel collaudo")});return sdk.rpc(name,args)},from(){return {async insert(){return {error:new Error("Prenotazioni non attive nel collaudo")}}}}};
-window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting,uncertain:!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
+window.hwNavBind?.(sdk,()=>({block:orderSubmitting,uncertain:!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
 
 
 // Traduzioni globali per l'app

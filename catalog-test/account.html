@@ -191,13 +191,13 @@ $("backLogin").onclick=()=>showForm("loginForm");
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();clearMessage();const f=e.currentTarget;busy(f,true,"ACCESSO…");
   try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await renderAccount(data.user)}
-  catch(err){message("Accesso non riuscito. Verifica email e password e riprova.",true);console.error(err)}
+  catch(err){message("Accesso test non riuscito: "+(err.message||"verifica email e password"),true);console.error(err)}
   finally{busy(f,false)}
 };
 for(const id of ["signupForm","resetForm","newPasswordForm"]){$(id).onsubmit=e=>{e.preventDefault();message("Operazione disattivata nel collaudo.",true)}}
 $("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("accountPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
 $("staffLogoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("staffPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");showForm("loginForm")};
-supabaseClient.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!location.hash.includes("type=recovery"))await renderAccount(session.user)});
+// Login handler and initial check own the redirect; no database requests inside the auth callback.
 $("loginEmail").value="catalog-manager@example.invalid";checkSession().catch(e=>message(e.message||"Accesso non disponibile",true));
 </script>
 </body></html>
