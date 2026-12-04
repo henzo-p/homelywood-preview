@@ -203,7 +203,7 @@
     <div id="modeWarning" class="note" role="status" aria-live="polite" hidden></div>
     <form id="ordf" hidden="">
       <p id="hw53CartTable" class="note" role="status"></p>
-      <label id="hw53NameLabel">Nome (facoltativo)<input name="n" autocomplete="given-name" maxlength="60"></label>
+      <label id="hw53NameLabel">Nome o alias (obbligatorio)<input name="n" autocomplete="given-name" maxlength="60" required></label>
       <label id="hw53NotesLabel">Note (allergie, intolleranze…)<textarea name="o" rows="2" maxlength="850"></textarea></label>
       <button class="btn" type="submit" style="width:100%">INVIA RICHIESTA</button>
     </form>
@@ -466,7 +466,7 @@ const applyLang = (lang) => {
   const cartTitle = document.querySelector('#dr h2');
   if (cartTitle) cartTitle.innerHTML = langData.cartTitle.replace("IL TUO ", "IL TUO <b>").replace("YOUR ", "YOUR <b>").replace("IHR ", "IHR <b>") + "</b>";
   
-  document.querySelector("#hw53NameLabel").firstChild.textContent=lang==="en"?"Name (optional)":"Nome (facoltativo)";
+  document.querySelector("#hw53NameLabel").firstChild.textContent=lang==="en"?"Name or nickname (required)":"Nome o alias (obbligatorio)";
   document.querySelector("#hw53NotesLabel").firstChild.textContent=lang==="en"?"Notes (allergies, intolerances…)":"Note (allergie, intolleranze…)";
   document.querySelector("#hw53BackMenu").textContent=lang==="en"?"BACK TO MENU":"TORNA AL MENU";
   hw53RenderRecent();
@@ -1314,13 +1314,21 @@ $("#hw53RetrySend").onclick=async()=>{
  if(!pendingOrderDraft||orderSubmitting||!hw53StorageOK)return;
  const d=pendingOrderDraft;orderSubmitting=true;renderModeValidation();
  try{await hw53SendPersisted(d);cart={};$("#ordf").reset();rCart();if(!hw53Session)void hw53Join()}
- catch(e){$("#ordok").textContent=hw53Tr("Esito ancora da verificare. Chiedi al cameriere.","Outcome still uncertain. Ask staff.")}
+ catch(e){
+  if(e?.code==="22023"&&/^order_alias_(required|invalid)$/.test(e.message)){
+   try{localStorage.removeItem(hw53PendingKey);pendingOrderDraft=null}catch{}
+   $("#ordok").textContent=hw53Tr("Richiesta non inviata. Inserisci un nome o un alias prima di inviarla.","Request not sent. Enter a name or nickname before submitting.");
+   if(!pendingOrderDraft&&!hw53Session)void hw53Join();
+  }else $("#ordok").textContent=hw53Tr("Esito ancora da verificare. Chiedi al cameriere.","Outcome still uncertain. Ask staff.");
+ }
  finally{orderSubmitting=false;renderModeValidation()}
 };
 $("#ordf").onsubmit=async e=>{
  e.preventDefault();
  const form=e.target,submit=form.querySelector('button[type="submit"]');
  if(orderSubmitting||submit.disabled||pendingOrderDraft||!hw53Session||!hw53StorageOK||!Object.keys(cart).length)return;
+ const name=form.elements.n.value.trim();
+ if(!name){$("#ordok").textContent=hw53Tr("Inserisci un nome o un alias.","Enter a name or nickname.");form.elements.n.focus();return}
  const revision=cartPriceRevision,session=hw53Session;
  orderSubmitting=true;renderModeValidation();$("#ordok").textContent="";
  try{
@@ -1329,7 +1337,7 @@ $("#ordf").onsubmit=async e=>{
   if(entries.some(([,item])=>HW53_UNVERIFIED_WINGS.has(Number(item.productCode))||HW53_UNVERIFIED_WINGS.has(Number(item.baccoProductCode)))){$("#ordok").textContent=hw53Tr("Prezzo alette non verificabile.","Wings price cannot be verified.");return}
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
   const items=entries.map(([,item])=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
-  const name=form.elements.n.value.trim();const note=form.elements.o.value.trim();const order={order_type:"dine_in",total:Number(total.toFixed(2)),notes:[name?"Nome cliente: "+name:"",note].filter(Boolean).join(" · ")||null};
+  const note=form.elements.o.value.trim();const order={order_type:"dine_in",total:Number(total.toFixed(2)),order_alias:name,notes:note||null};
   const summary=entries.map(([,item])=>({quantity:item.q,it:item.nameIt||item.n,en:item.nameEn||item.n,total:priceInCents(item.p)*item.q/100}));const draft={id:crypto.randomUUID(),access:session.access,session_id:session.session_id,table_number:session.table_number,device:hw53Device,order,items,summary};
   localStorage.setItem(hw53PendingKey,JSON.stringify(draft));pendingOrderDraft=draft;
   await hw53SendPersisted(draft);
@@ -1337,7 +1345,7 @@ $("#ordf").onsubmit=async e=>{
   cart={};form.reset();rCart();
  }catch(err){
   // Only definite server validation failures can clear a pending request; unknown outcomes keep the original ID.
-  const definitive=err?.code==="22023"&&/^(order_item_price_changed|order_total_changed|product_not_published_or_found|product_not_available_for_selected_mode|variation_not_available_for_product|maximum_three_plus_additions|Session closed|Payment already registered|Too many pending requests)/i.test(err.message||"");
+  const definitive=err?.code==="22023"&&/^(order_alias_required|order_alias_invalid|order_item_price_changed|order_total_changed|product_not_published_or_found|product_not_available_for_selected_mode|variation_not_available_for_product|maximum_three_plus_additions|Session closed|Payment already registered|Too many pending requests)/i.test(err.message||"");
   if(definitive&&pendingOrderDraft){try{localStorage.removeItem(hw53PendingKey);pendingOrderDraft=null}catch(e){}}
   $("#ordok").textContent=pendingOrderDraft?hw53Tr("Esito da verificare. Usa Verifica invio nel menu; non ripetere l’ordine.","Outcome uncertain. Use Verify submission in the menu; do not place a second order."):hw53Tr("Richiesta non accettata. Carrello conservato; verifica con il cameriere.","Request not accepted. Cart retained; check with staff.");
  }finally{orderSubmitting=false;renderModeValidation()}
@@ -1380,3 +1388,4 @@ setInterval(tick,7000);setInterval(sec,1000);
 </script>
 
 </body></html>
+

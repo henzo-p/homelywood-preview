@@ -334,7 +334,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
   function normalizeTableOrder(order){
     return {
       source:"table",id:order.id,code:"ORDINE #"+order.order_number,
-      orderType:"dine_in",tableNumber:order.table_number,
+      orderType:"dine_in",tableNumber:order.table_number,alias:order.order_alias,
       notes:order.notes,requestedTime:null,
       status:order.status,createdAt:order.created_at,
       items:[]
@@ -388,7 +388,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
         :"";
       const requested=order.requestedTime?'<span>Richiesto: '+esc(order.requestedTime)+'</span>':"";
       const table=order.tableNumber?'<span>Tavolo: '+esc(order.tableNumber)+'</span>':"";
-      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(type)+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+'</div>'+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
+      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(type)+(order.alias?' · <b>'+esc(order.alias)+'</b>':'')+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+'</div>'+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
     }).join("");
     updateNewOrderAlert();
   }
