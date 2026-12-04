@@ -1147,7 +1147,7 @@ function todayOpeningHours(language,date=new Date()){
   return `${today} (${weekday}): ${openingHours}`;
 }
 $("#hoy").textContent=todayOpeningHours("it");
-$('#hrs .row b').forEach(hours=>{hours.textContent=openingHours});
+$$('#hrs .row b').forEach(hours=>{hours.textContent=openingHours});
 const slots=(a,z)=>{let o="";for(let m=a*60;m<=z*60;m+=30){o+=`<option>${String(Math.floor(m/60)).padStart(2,"0")}:${m%60?"30":"00"}</option>`}return o};
 $("#rh").innerHTML=slots(12,21.5);
 $("[name=p]").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i?"persone":"persona"}</option>`).join("");
