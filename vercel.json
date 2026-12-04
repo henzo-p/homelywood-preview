@@ -4,12 +4,42 @@
       "source": "/(.*)",
       "headers": [
         {
-          "key": "Content-Security-Policy",
-          "value": "connect-src 'self' https://osilbdyogneeeaeaudns.supabase.co wss://osilbdyogneeeaeaudns.supabase.co; object-src 'none'; base-uri 'self';"
-        },
-        {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?homelywood\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'self' https://osilbdyogneeeaeaudns.supabase.co wss://osilbdyogneeeaeaudns.supabase.co; object-src 'none'; base-uri 'self';"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?homelywood\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'none'; object-src 'none'; base-uri 'self';"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
         }
       ]
     }

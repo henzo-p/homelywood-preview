@@ -129,6 +129,9 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window.hwNavBind?.(db,()=>({}));
 
 const AREAS={
+ catalog:{title:"MENU MANAGER",description:"Prodotti, categorie, prezzi e aggiunte.",href:"./manager-menu-preview.html",ready:true},
+ menu:{title:"MENU CLIENTE",description:"Consulta il menu digitale del cliente.",href:"./index.html#menu",ready:true},
+ bar:{title:"BAR",description:"Comande Bar nella dashboard Cassa.",href:"./cash-preview.html#cashBarQueue",ready:true},
  management:{title:"MANAGEMENT",description:"Controllo operativo, gestione del personale e strumenti manageriali.",href:"./manager-preview.html",ready:true},
  kitchen:{title:"CUCINA",description:"Comande, preparazione e avanzamento degli ordini.",href:"./staff.html",ready:true},
  cash:{title:"CASSA",description:"Conti tavolo e registrazione incassi.",href:"./cash-preview.html",ready:true},
@@ -158,12 +161,12 @@ async function init(){
  if(profileError)throw profileError;
  if(!profile||profile.active!==true){showMessage("Profilo non attivo o non disponibile. Contatta un Admin.");return;}
  $("accountLabel").textContent=(session.user.email||"Account staff")+" · "+String(profile.role||"STAFF").toUpperCase();
- const checks=await Promise.all(Object.keys(AREAS).map(async key=>{
+ const checks=await Promise.all(Object.keys(AREAS).filter(key=>!["catalog","menu"].includes(key)).map(async key=>{
   const {data,error}=await db.rpc("staff_has_area_access",{p_area_key:key});
   if(error)throw error;
   return data===true?key:null;
  }));
- renderAreas(checks.filter(Boolean));
+ const keys=checks.filter(Boolean);if(profile.is_admin||profile.is_manager||profile.role==="manager")keys.unshift("catalog");keys.push("menu");renderAreas(keys);
 }
 $("logout").addEventListener("click",async()=>{
  $("logout").disabled=true;
