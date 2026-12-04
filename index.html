@@ -3,7 +3,7 @@
 <html lang="it"><head><script src="./assets/plus-additions-limit.js"></script>
 <script src="./assets/jsqr-1.4.0.js"></script><script src="./assets/table-qr-scanner.js"></script>
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="./assets/navigation.css"><script src="./assets/navigation.js" data-page="public"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="./assets/navigation.css"><script src="./assets/navigation.js" data-page="public"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./assets/operator-ux-preview-fixture.js"></script>
 
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
@@ -101,10 +101,10 @@
   </section>
 
   <section class="v" id="v-menu">
-<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Scansiona il QR del tuo tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><div id="hw53Recent" aria-live="polite"></div></div></div>
+<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">Consulta il menu</b><p id="hw53TableStatus" role="status" aria-live="polite">Scopri piatti e bevande. Per ordinare, chiedi allo staff.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera" hidden>Scansiona un QR tavolo</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><div id="hw53Recent" aria-live="polite"></div></div></div>
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
-      <div class="note">Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
+      <div class="note">Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
       <div id="menu-modifier-status" class="note" role="status" hidden></div>
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
@@ -244,7 +244,7 @@
 // Connessione Supabase pubblica: usare esclusivamente la publishable key.
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.HWOperatorPreview?.createClient()??window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting,uncertain:!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
 
 
@@ -255,7 +255,7 @@ const T = {
     heroTitle: "BURGER, PASTA, PIZZA & BORSA DELLA BIRRA",
     heroSubtitle: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
     menuTitle: "IL MENÙ 2027",
-    menuNote: "Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
+    menuNote: "Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
     searchPlaceholder: "Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BORSA DELLA BIRRA",
     borsaNote: "Prezzi live delle birre alla spina. ★ = i tuoi preferiti (max 3): quando uno crolla ti avvisiamo con timer. Modalità demo: i prezzi si muovono da soli ogni pochi secondi.",
@@ -297,7 +297,7 @@ const T = {
     heroTitle: "BURGERS, PASTA, PIZZA & BEER MARKET",
     heroSubtitle: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
     menuTitle: "THE 2027 MENU",
-    menuNote: "Add dishes to your cart and choose dine in, takeaway or delivery. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
+    menuNote: "All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
     searchPlaceholder: "Search dish or ingredient (e.g. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BEER MARKET",
     borsaNote: "Live beer prices. ★ = your favorites (max 3): when one crashes, we notify you with a timer. Demo mode: prices move randomly every few seconds.",
@@ -1246,12 +1246,17 @@ try{
  const candidate=new URL(location.href).searchParams.get("qr");
  hw53QR=hw53UUID(candidate)?candidate:null;
 }catch(e){hw53StorageOK=false;console.warn("Dine-in local storage unavailable")}
+const hw53HasTableLink=new URL(location.href).searchParams.has("qr");
 function hw53RenderTable(){
  const title=$("#hw53TableTitle"),status=$("#hw53TableStatus"),cartStatus=$("#hw53CartTable");
- title.textContent=hw53Session?hw53Tr("TAVOLO ","TABLE ")+hw53Session.table_number:hw53Tr("MANGIA QUI","DINE IN");
- const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53Tr("Scansiona il QR del tavolo per ordinare. Il menu rimane consultabile.","Scan your table QR to order. You can still browse the menu.");
+ const tableContext=hw53HasTableLink||!!hw53QR;
+ title.textContent=hw53Session?hw53Tr("Tavolo ","Table ")+String(hw53Session.table_number).padStart(2,"0")+hw53Tr(" · Mangia qui"," · Dine in"):tableContext?hw53Tr("Mangia qui","Dine in"):hw53Tr("Consulta il menu","Browse the menu");
+ const message=!tableContext?hw53Tr("Scopri piatti e bevande. Per ordinare, chiedi allo staff.","Explore food and drinks. To order, ask our staff."):!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53Tr("Questo QR tavolo non è valido. Puoi consultare il menu o chiedere allo staff.","This table QR is invalid. You can browse the menu or ask our staff.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
- $("#hw53ScanQr").disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
+ const scan=$("#hw53ScanQr");
+ scan.hidden=!tableContext||hw53Joining||!!hw53Session||!hw53StorageOK;
+ scan.disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
+ scan.textContent=hw53Tr("Scansiona un QR tavolo","Scan a table QR");
  $("#hw53CameraClose").textContent=hw53Tr("Chiudi fotocamera","Close camera");
  $("#hw53JoinRetry").hidden=!hw53QR||hw53Joining||!!hw53Session||!hw53StorageOK;
  $("#hw53JoinRetry").textContent=hw53Tr("Riprova","Retry");
