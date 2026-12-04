@@ -203,7 +203,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 <section id="bill" hidden><p id="cashStale" class="hw-warning" role="status" hidden></p><div class="hw-billgrid"><section class="hw-card vl-balance"><div class="cash-bill-heading"><h2 id="cashSelectedHeading" tabindex="-1">Conto tavolo</h2><button class="hw-button" id="cashReturnToList" type="button">Tavoli</button></div><div id="summary"></div><p id="anomaly" class="hw-warning"></p><details id="hw53ManualDetail"><summary>Articoli e codici Bacco</summary><p class="hw-warning">Conto complessivo, non elenco di articoli ancora da pagare. Verifica gli incassi già registrati prima di utilizzare Bacco. I codici provengono dal catalogo attuale.</p><div id="hw53ManualLines"></div><p id="hw53ManualTotals"></p></details></section>
 <section class="hw-card vl-payment"><h2>Incasso</h2><section id="cashConsumed" aria-labelledby="cashConsumedTitle"><h3 id="cashConsumedTitle">Articoli consumati</h3><div id="cashConsumedRows" tabindex="0" role="region" aria-label="Articoli e quantità del conto"></div></section><p class="hw-warning cash-payment-warning">Prepara prima di incassare. Conferma a denaro ricevuto. Scontrino su Bacco.</p><div id="hw53ReservationPanel" hidden class="hw-warning"><p id="hw53ReservationInfo" role="status"></p><div class="hw-actions"><button class="hw-button hw-primary" id="hw53ConfirmPayment" disabled>Conferma denaro ricevuto</button><button class="hw-button" id="hw53RetryReservation" disabled>Verifica riserva</button><button class="hw-button hw-danger" id="hw53CancelReservation" disabled>Annulla · nessun denaro ricevuto</button></div></div>
 <label class="hw-field cash-pay-destination">Incassa per <select id="payPerson"><option value="">Conto tavolo</option></select></label><p id="personBalance" hidden></p><div class="cash-payment-actions"><label class="hw-field">Importo in euro <input id="amount" inputmode="decimal" placeholder="0,00"></label><button class="hw-button" id="full">Saldo totale</button><button class="hw-button hw-primary" id="cash">Prepara contanti</button><button class="hw-button hw-primary" id="pos">Prepara POS</button></div><p id="paymentStatus" role="status"></p><details id="counterSplitPanel" class="cash-detail" hidden><summary>Divisione veloce · solo calcolo</summary><label class="hw-field">Numero di paganti <input id="counterSplitPeople" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></label><p id="counterSplitResult" role="status"></p><small>Solo promemoria: nessuna quota registrata. Prepara la riserva prima di incassare; conferma il totale soltanto dopo aver ricevuto tutto. Per contanti e POS misti registra gli importi effettivi separatamente.</small></details><details id="romanPanel" class="cash-detail" hidden><summary>Divisione alla romana</summary><p id="romanStatus" role="status"></p><div id="romanPeople"></div><div class="hw-actions"><button class="hw-button" id="romanCreate">Dividi residuo</button><button class="hw-button" id="romanCancel" hidden>Annulla piano non incassato</button></div><div id="romanShares"></div></details></section>
-<details class="hw-card vl-covers cash-detail"><summary>Persone e coperti</summary><div id="people"></div><div class="hw-actions"><button class="hw-button hw-primary" id="saveCovers">Salva coperti selezionati</button><button class="hw-button" id="removeCovers">Rimuovi tutti i coperti</button></div></details>
+<details class="hw-card vl-covers cash-detail" open><summary>Conti per persona e coperti</summary><div id="people"></div><div class="hw-actions"><button class="hw-button hw-primary" id="saveCovers">Salva coperti selezionati</button><button class="hw-button" id="removeCovers">Rimuovi tutti i coperti</button></div></details>
 <details class="hw-card vl-history cash-detail"><summary>Storico incassi</summary><div id="history"></div></details>
 <section class="hw-card vl-close"><h3>Chiusura tavolo</h3><button class="hw-button hw-danger" id="closeTable" disabled>Chiudi sessione digitale</button><p id="closeStatus" role="status">La chiusura non fiscalizza su Bacco.</p></section></div></section></div></div>
 <aside class="cash-side">
@@ -467,7 +467,7 @@ async function refreshCashOverview(){
  const rows=[];
  for(let i=0;i<(data||[]).length;i+=6){
   if(epoch!==overviewEpoch||busy||pending)return;
-  const batch=await Promise.all(data.slice(i,i+6).map(async t=>{try{return {...t,bill:await rpc('sala_payment_summary',{p_session:t.id})}}catch{return {...t,bill:null}}}));
+  const batch=await Promise.all(data.slice(i,i+6).map(async t=>{try{return {...t,bill:await readCashPeopleRpc('hw_people_staff_bill','sala_payment_summary',t.id)}}catch{return {...t,bill:null}}}));
   rows.push(...batch);
  }
  if(epoch!==overviewEpoch||busy||pending)return;
@@ -487,6 +487,31 @@ async function refreshCashOverview(){
  }catch(e){if(epoch!==overviewEpoch||busy||pending)return;cashRows=[];overviewUnavailable=true;renderCashOverview();void refreshBarView(epoch);for(const id of ['cashActive','cashPartial','cashOutstanding','cashSettled'])$(id).textContent='—';$('cashOverviewStatus').textContent='Panoramica non disponibile';if(current)markCashStale('Aggiornamento non riuscito. Verifica il conto con Aggiorna.')}
 }
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+const cashPeopleRpcMissing=new Set();
+async function readCashPeopleRpc(labelRpc,legacyRpc,sessionId){
+ const args={p_session:sessionId};
+ if(!cashPeopleRpcMissing.has(labelRpc)){
+  try{return await rpc(labelRpc,args)}catch(error){
+   if(!['PGRST202','42883'].includes(String(error?.code||'')))throw error;
+   if(![error?.message,error?.details].some(v=>typeof v==='string'&&v.includes(labelRpc)))throw error;
+   cashPeopleRpcMissing.add(labelRpc);
+  }
+ }
+ return rpc(legacyRpc,args);
+}
+function cashPersonLabel(value,people=current?.people??[],lineLabel=''){
+ const number=Number(value)||0;
+ if(number<=0)return 'Non assegnato';
+ const raw=people.find(p=>Number(p.person)===number)?.person_label??lineLabel;
+ if(typeof raw!=='string'||!raw.trim())return 'Persona '+number;
+ const name=raw.trim();
+ const duplicate=people.some(p=>Number(p.person)>0&&Number(p.person)!==number&&typeof p.person_label==='string'&&p.person_label.trim().toLocaleLowerCase('it-IT')===name.toLocaleLowerCase('it-IT'));
+ return duplicate?name+' · Persona '+number:name;
+}
+function cashItemOwners(item,people){
+ if(Array.isArray(item.shared_people)&&item.shared_people.length)return 'Condiviso: '+item.shared_people.map(n=>cashPersonLabel(n,people)).join(', ');
+ return cashPersonLabel(item.person,people,item.person_label);
+}
 function selectedPerson(){const val=$('payPerson').value;return val===''?null:Number(val)}
 function selectedBalance(){if(!current)return 0;const person=selectedPerson();return person===null?current.remaining_cents:(current.people.find(p=>p.person===person)?.remaining_cents||0)}
 function controls(){
@@ -524,8 +549,8 @@ async function load(){if(busy||barBusy||counterBusy||counterRequest)return;++ove
  cashRows=(data||[]).map(t=>({...t,bill:previousBills.get(t.id)??null}));
  const available=cashRows.filter(t=>!isSettledCounter(t)||pending?.p_session===t.id);
  $('table').replaceChildren(...available.map(t=>new Option(accountLabel(t.table_number),t.id)));if([...$('table').options].some(o=>o.value===old))$('table').value=old;if(pending&&[...$('table').options].some(o=>o.value===pending.p_session))$('table').value=pending.p_session;await readBill();if(clearSettledCounterView())syncCashTableOptions();renderCashOverview();$('status').textContent='Dati aggiornati'}catch(e){current=null;$('bill').hidden=true;$('status').textContent='Dati non disponibili: '+e.message}finally{busy=false;controls();void refreshCashOverview()}}
-async function readBill(){const previousSession=current?.session_id;++overviewEpoch;reservationFresh=false;reservation=null;romanFresh=false;romanPlan=null;romanShares=[];const id=$('table').value;if(!id){current=null;$('bill').hidden=true;return}const detail=await rpc('hw53_cash_detail',{p_session:id});if(!detail?.bill||!Array.isArray(detail.lines))throw Error('Riepilogo conto non verificabile');current=detail.bill;const b=current;if(previousSession!==b.session_id){$('counterSplitPeople').value='1';$('romanPanel').open=false}document.querySelector('.vl-covers').hidden=isCounter(b.table_number);renderManualDetail(detail);renderConsumedItems(detail.lines);$('bill').hidden=false;$('summary').innerHTML=[['Da incassare',b.remaining_cents],['Totale',b.total_cents],['Già incassato',b.paid_cents]].map(([k,v])=>'<div class="line'+(k==='Da incassare'?' cash-balance-due':'')+'"><span>'+k+'</span><b>'+eur(v)+'</b></div>').join('');$('anomaly').textContent=b.reconciliation_required?'Anomalia contabile: verifica del Gestore necessaria. Incasso bloccato.':'';$('people').innerHTML=b.people.map(p=>'<div class="line"><span>'+ (p.person===0?'Non assegnato':'Persona '+p.person)+(p.person?'<label><input type="checkbox" data-cover="'+p.person+'" '+(p.cover_cents?'checked':'')+'>Coperto €1,50</label>':'')+'</span><span>Totale '+eur(p.total_cents)+' · Pagato '+eur(p.paid_cents)+' · <b>Residuo '+eur(p.remaining_cents)+'</b></span></div>').join('');$('people').insertAdjacentHTML('beforeend','<p>Gli incassi generici sul tavolo vengono ripartiti progressivamente per numero di persona, non alla romana.</p>');const oldPerson=$('payPerson').value;$('payPerson').replaceChildren(new Option(isCounter(b.table_number)?'Conto Banco':'Conto tavolo',''));for(const p of b.people.filter(p=>p.person>0))$('payPerson').append(new Option('Persona '+p.person+' · residuo '+eur(p.remaining_cents),String(p.person)));if([...$('payPerson').options].some(o=>o.value===oldPerson))$('payPerson').value=oldPerson;const {data,error}=await db.from('sala_payments').select('request_id,amount_cents,method,person_number,created_at').eq('session_id',id).order('created_at',{ascending:false});if(error)throw error;$('history').innerHTML=(data||[]).map(p=>'<div class="line"><span>'+esc(new Date(p.created_at).toLocaleString('it-IT'))+' · '+(p.method==='cash'?'Contanti':'POS')+' · '+(p.person_number?'Persona '+p.person_number:'Conto tavolo')+'</span><b>'+eur(p.amount_cents)+'</b></div>').join('')||'Nessun incasso';if(pending&&pending.p_session===id&&pending.actorId===actorId&&(data||[]).some(p=>p.request_id===pending.p_request)){clearPending();$('paymentStatus').textContent='Incasso precedentemente registrato: confermato.'}await readReservation(id);await readRoman(id);overviewStale=false;$('cashStale').hidden=true;renderSelectedCashBill();if(pending&&!reservation.reserved)$('paymentStatus').textContent='Esito precedente da verificare. Non incassare; verifica la stessa riserva.'}
-function renderConsumedItems(items){
+async function readBill(){const previousSession=current?.session_id;++overviewEpoch;reservationFresh=false;reservation=null;romanFresh=false;romanPlan=null;romanShares=[];const id=$('table').value;if(!id){current=null;$('bill').hidden=true;return}const detail=await readCashPeopleRpc('hw_people_cash_detail','hw53_cash_detail',id);if(!detail?.bill||!Array.isArray(detail.lines))throw Error('Riepilogo conto non verificabile');current=detail.bill;const b=current;if(previousSession!==b.session_id){$('counterSplitPeople').value='1';$('romanPanel').open=false}document.querySelector('.vl-covers').hidden=isCounter(b.table_number);renderManualDetail(detail);renderConsumedItems(detail.lines,isCounter(b.table_number)?null:b.people);$('bill').hidden=false;$('summary').innerHTML=[['Da incassare',b.remaining_cents],['Totale',b.total_cents],['Già incassato',b.paid_cents]].map(([k,v])=>'<div class="line'+(k==='Da incassare'?' cash-balance-due':'')+'"><span>'+k+'</span><b>'+eur(v)+'</b></div>').join('');$('anomaly').textContent=b.reconciliation_required?'Anomalia contabile: verifica del Gestore necessaria. Incasso bloccato.':'';$('people').innerHTML=b.people.map(p=>'<div class="line"><span>'+ esc(cashPersonLabel(p.person,b.people))+(p.person?'<label><input type="checkbox" data-cover="'+p.person+'" '+(p.cover_cents?'checked':'')+'>Coperto €1,50</label>':'')+'</span><span>Totale '+eur(p.total_cents)+' · Pagato '+eur(p.paid_cents)+' · <b>Residuo '+eur(p.remaining_cents)+'</b></span></div>').join('');$('people').insertAdjacentHTML('beforeend','<p>Gli incassi generici sul tavolo vengono ripartiti progressivamente per numero di persona, non alla romana.</p>');const oldPerson=$('payPerson').value;$('payPerson').replaceChildren(new Option(isCounter(b.table_number)?'Conto Banco':'Conto tavolo',''));for(const p of b.people.filter(p=>p.person>0))$('payPerson').append(new Option(cashPersonLabel(p.person,b.people)+' · residuo '+eur(p.remaining_cents),String(p.person)));if([...$('payPerson').options].some(o=>o.value===oldPerson))$('payPerson').value=oldPerson;const {data,error}=await db.from('sala_payments').select('request_id,amount_cents,method,person_number,created_at').eq('session_id',id).order('created_at',{ascending:false});if(error)throw error;$('history').innerHTML=(data||[]).map(p=>'<div class="line"><span>'+esc(new Date(p.created_at).toLocaleString('it-IT'))+' · '+(p.method==='cash'?'Contanti':'POS')+' · '+(p.person_number?esc(cashPersonLabel(p.person_number,b.people)):'Conto tavolo')+'</span><b>'+eur(p.amount_cents)+'</b></div>').join('')||'Nessun incasso';if(pending&&pending.p_session===id&&pending.actorId===actorId&&(data||[]).some(p=>p.request_id===pending.p_request)){clearPending();$('paymentStatus').textContent='Incasso precedentemente registrato: confermato.'}await readReservation(id);await readRoman(id);overviewStale=false;$('cashStale').hidden=true;renderSelectedCashBill();if(pending&&!reservation.reserved)$('paymentStatus').textContent='Esito precedente da verificare. Non incassare; verifica la stessa riserva.'}
+function renderConsumedItems(items,people=null){
  const host=$('cashConsumedRows');host.replaceChildren();
  if(!items.length){host.textContent='Nessun articolo nel conto.';return}
  for(const item of items){
@@ -533,6 +558,7 @@ function renderConsumedItems(items){
   const description=document.createElement('span');description.textContent=item.quantity+' × '+item.product_name;
   const options=(item.options||[]).map(option=>option.label||'Variante');
   if(item.order_alias)options.unshift('#'+item.order_number+' · '+item.order_alias);
+  if(people)options.unshift(cashItemOwners(item,people));
   if(item.notes)options.push('Nota: '+item.notes);
   if(options.length){const detail=document.createElement('small');detail.textContent=options.join(' · ');description.append(detail)}
   const amount=document.createElement('b');amount.textContent=eur(item.line_cents);
@@ -546,7 +572,7 @@ function renderManualDetail(detail){
   const block=document.createElement('div');block.className='hw-card';host.append(block);
   text('strong',item.quantity+' × '+item.product_name+' · '+eur(item.line_cents),block);
   text('p','Cod. '+(item.bacco_code??'non disponibile')+' · Base '+eur(item.base_cents)+' / pz · Comanda #'+item.order_number,block);
-  const owners=Array.isArray(item.shared_people)&&item.shared_people.length?'Condiviso: '+item.shared_people.join(', '):item.person?'Persona '+item.person:'Non assegnato';
+  const owners=cashItemOwners(item,detail.bill.people);
   text('p',owners,block);
   for(const opt of item.options||[])text('p',(opt.label||'Variante')+' · Cod. '+(opt.bacco_code??'—')+' · '+eur(Math.round(Number(opt.price??opt.price_delta??0)*100))+' / pz',block);
   if(item.notes)text('p','Note: '+item.notes,block);
@@ -594,10 +620,10 @@ function renderRoman(){
  if(!romanFresh){$('romanStatus').textContent='Piano non verificato · incassi bloccati';return}
  if(!romanPlan){
   $('romanStatus').textContent='Dividi il residuo in quote uguali. I centesimi residui vengono assegnati in ordine di persona.';
-  for(const person of current?.people||[]){if(!person.person)continue;const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=true;romanSelection.add(person.person);x.onchange=()=>{if(x.checked)romanSelection.add(person.person);else romanSelection.delete(person.person);controls()};l.append(x,document.createTextNode(' Persona '+person.person+' '));p.append(l)}
+  for(const person of current?.people||[]){if(!person.person)continue;const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=true;romanSelection.add(person.person);x.onchange=()=>{if(x.checked)romanSelection.add(person.person);else romanSelection.delete(person.person);controls()};l.append(x,document.createTextNode(' '+cashPersonLabel(person.person)+' '));p.append(l)}
  }else{
   $('romanStatus').textContent='Piano attivo · '+romanShares.filter(x=>x.payment_id).length+'/'+romanShares.length+' quote saldate · residuo '+eur(romanShares.filter(x=>!x.payment_id).reduce((a,x)=>a+Number(x.amount_cents),0));
-  for(const share of romanShares){const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.textContent='Persona '+share.person_number+' · '+eur(share.amount_cents)+(share.payment_id?' · Saldata':'');row.append(label);
+  for(const share of romanShares){const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.textContent=cashPersonLabel(share.person_number)+' · '+eur(share.amount_cents)+(share.payment_id?' · Saldata':'');row.append(label);
    if(!share.payment_id)for(const method of ['cash','pos']){const b=document.createElement('button');b.type='button';b.className='hw-button';b.textContent=method==='cash'?'Contanti':'POS';b.onclick=()=>payRoman(share,method);row.append(b)}s.append(row)}
  }
 }
