@@ -101,7 +101,7 @@
   </section>
 
   <section class="v" id="v-menu">
-<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Scansiona il QR del tuo tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><div id="hw53Recent" aria-live="polite"></div></div></div>
+<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Scansiona il QR del tuo tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><section id="hw-people-table-status" class="card" hidden></section><div id="hw53Recent" aria-live="polite"></div></div></div>
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
       <div class="note">Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
@@ -204,10 +204,11 @@
     <form id="ordf" hidden="">
       <p id="hw53CartTable" class="note" role="status"></p>
       <label id="hw53NameLabel">Nome o alias (obbligatorio)<input name="n" autocomplete="given-name" maxlength="60" required></label>
+      <p id="hw-people-name-notice" class="note" hidden></p>
       <label id="hw53NotesLabel">Note (allergie, intolleranze…)<textarea name="o" rows="2" maxlength="850"></textarea></label>
       <button class="btn" type="submit" style="width:100%">INVIA RICHIESTA</button>
     </form>
-    <div id="ordok" role="status" aria-live="polite"></div><section id="hw53CartRecent" hidden><h3 id="hw53CartRecentTitle">RICHIESTE INVIATE</h3><div id="hw53CartRecentList" aria-live="polite"></div></section><button id="hw53BackMenu" type="button" class="btn l" style="width:100%;margin-top:12px">TORNA AL MENU</button>
+    <div id="ordok" role="status" aria-live="polite"></div><section id="hw53CartRecent" hidden><h3 id="hw53CartRecentTitle">RICHIESTE INVIATE</h3><div id="hw-people-cart-status" class="card" hidden></div><div id="hw53CartRecentList" aria-live="polite"></div></section><button id="hw53BackMenu" type="button" class="btn l" style="width:100%;margin-top:12px">TORNA AL MENU</button>
   </div>
 </div>
 
@@ -1167,7 +1168,7 @@ function renderModeValidation(){
  else if(!menuModifiersReady)warning.textContent=lang==="en"?"Availability could not be verified. Your cart has been kept.":"Disponibilità non verificata. Il carrello è stato conservato.";
  else if(!mode)warning.textContent=lang==="en"?"Choose how you would like to receive your order.":"Scegli come vuoi ricevere il tuo ordine.";
  else warning.innerHTML='<strong>'+(lang==="en"?"Some products are unavailable for this mode.":"Alcuni prodotti non sono disponibili per questa modalità.")+'</strong><p>'+(lang==="en"?"Remove the unavailable items or choose another order mode.":"Rimuovi gli articoli incompatibili oppure scegli un’altra modalità.")+'</p>'+incompatible.map(([key,line])=>'<p>'+esc(lang==="en"?(line.nameEn||line.n):(line.nameIt||line.n))+' <button type="button" class="cr-edit" data-remove-unavailable="'+esc(key)+'">'+(lang==="en"?"Remove":"Rimuovi")+'</button></p>').join("");
- submit.disabled=orderSubmitting||!entries.length||!mode||!menuModifiersReady||incompatible.length>0||!hw53Session||!!pendingOrderDraft||!hw53StorageOK;
+ submit.disabled=orderSubmitting||!entries.length||!mode||!menuModifiersReady||incompatible.length>0||!hw53Session||hwPeopleMode==="checking"||!!pendingOrderDraft||!hw53StorageOK;
  submit.textContent=orderSubmitting?(lang==="en"?"SENDING…":"INVIO IN CORSO…"):(lang==="en"?"SEND REQUEST":"INVIA RICHIESTA");
  hw53RenderTable();
 }
@@ -1279,6 +1280,7 @@ const hw53UUID=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 const hw53Tr=(it,en)=>lang==="en"?en:it;
 let hw53StorageOK=true,hw53Device=null,hw53Session=null,hw53QR=null,hw53Joining=false,hw53PollBusy=false;
 let pendingOrderDraft=null,hw53Recent=[],stopCustomerQrScanner=null;
+let hwPeopleState=null,hwPeopleMode="idle",hwPeopleRead=null;
 function hw53CloseCamera(){
  stopCustomerQrScanner?.();stopCustomerQrScanner=null;
  $("#hw53Camera").hidden=true;
@@ -1331,6 +1333,9 @@ function hw53RenderTable(){
  title.textContent=hw53Session?hw53Tr("Tavolo ","Table ")+String(hw53Session.table_number).padStart(2,"0")+hw53Tr(" · Mangia qui"," · Dine in"):hw53Tr("MANGIA QUI","DINE IN");
  const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Scansiona il QR del tavolo per ordinare. Il menu rimane consultabile.","Scan your table QR to order. You can still browse the menu.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
+ const nameNotice=$("#hw-people-name-notice");nameNotice.hidden=!hw53Session||hwPeopleMode!=="available";
+ nameNotice.textContent=hw53Tr("Il nome o soprannome che inserisci qui sarà visibile ai partecipanti approvati di questo tavolo. Puoi usare un soprannome.","The name or nickname entered here will be visible to approved participants at this table. You can use a nickname.");
+ const aliasInput=$("#hw53NameLabel input");if(nameNotice.hidden)aliasInput.removeAttribute("aria-describedby");else aliasInput.setAttribute("aria-describedby",nameNotice.id);
  $("#hw53ScanQr").hidden=!!hw53Session;
  $("#hw53ScanQr").disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
  $("#hw53CameraClose").textContent=hw53Tr("Chiudi fotocamera","Close camera");
@@ -1343,33 +1348,92 @@ function hw53RenderTable(){
 }
 async function hw53Join(){
  if(!hw53QR||!hw53StorageOK||hw53Joining||pendingOrderDraft)return;
- hw53Joining=true;hw53Session=null;hw53RenderTable();
+ hw53Joining=true;hw53Session=null;hwPeopleState=null;hwPeopleMode="checking";hw53RenderTable();hw53RenderRecent();
  try{const {data,error}=await supabaseClient.rpc("hw53_join_table",{p_qr:hw53QR});if(error||!hw53UUID(data?.access)||!hw53UUID(data?.session_id)||!/^\d{1,4}$/.test(data?.table_number||""))throw error||Error("Invalid table session");hw53Session=data}
  catch(e){console.warn("Table join unavailable",e?.code)}
- finally{hw53Joining=false;renderModeValidation()}
+ finally{hw53Joining=false;if(!hw53Session)hwPeopleMode="idle";renderModeValidation();if(hw53Session)void hwPeopleRefresh()}
 }
 function hw53Remember(d,result){
  if(result?.id!==d.id||!["pending","approved","rejected"].includes(result.status))throw Error("Unexpected request response");
  const entry={id:d.id,device:d.device,session_id:d.session_id,table_number:d.table_number,status:result.status,total:result.total??d.order.total,summary:Array.isArray(d.summary)?d.summary:[],created_at:Date.now()};
  const next=[entry,...hw53Recent.filter(x=>x.id!==d.id)].slice(0,20);
  localStorage.setItem(hw53RecentKey,JSON.stringify(next));localStorage.removeItem(hw53PendingKey);
- hw53Recent=next;pendingOrderDraft=null;hw53RenderRecent();
+ hw53Recent=next;pendingOrderDraft=null;hw53RenderRecent();void hwPeopleRefresh();
 }
 async function hw53SendPersisted(d){
- const {data,error}=await supabaseClient.rpc("hw53_submit",{p_access:d.access,p_device:d.device,p_request:d.id,p_order:d.order,p_items:d.items});
+ const args={p_access:d.access,p_device:d.device,p_request:d.id,p_order:d.order,p_items:d.items};
+ const notice=d.name_notice===true;
+ if(notice)args.p_name_notice=true;
+ const {data,error}=await supabaseClient.rpc(notice?"hw_people_submit":"hw53_submit",args);
  if(error)throw error;
  hw53Remember(d,data);
  return data;
 }
+function hwPeopleAccept(data){
+ if(!data||!Array.isArray(data.requests)||!Array.isArray(data.table_names))return null;
+ const requests=data.requests.filter(r=>hw53UUID(r?.id)&&["pending","approved","rejected"].includes(r.status));
+ const cents=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+ const permitted=requests.some(r=>r.status==="approved");
+ return {requests,yourName:typeof data.your_name==="string"?data.your_name:"",tableNames:permitted?data.table_names.filter(n=>typeof n==="string"&&n.trim()).slice(0,100):[],pending:cents(data.pending_cents),ownApproved:cents(data.own_approved_cents),tableApproved:permitted?cents(data.table_approved_cents):null};
+}
+async function hwPeopleRefresh(){
+ const session=hw53Session,device=hw53Device;
+ if(!session||!device||document.hidden||!hw53StorageOK)return;
+ if(hwPeopleRead?.session===session)return hwPeopleRead.promise;
+ const task={session,promise:null};hwPeopleRead=task;
+ task.promise=(async()=>{
+  try{
+   const {data,error}=await supabaseClient.rpc("hw_people_customer",{p_access:session.access,p_device:device});
+   if(hw53Session!==session||hw53Device!==device)return;
+   if(error)throw error;
+   const safe=hwPeopleAccept(data);
+   if(!safe)throw Error("Invalid table response");
+   hwPeopleState=safe;hwPeopleMode="available";
+  }catch(e){
+   if(hw53Session!==session||hw53Device!==device)return;
+   hwPeopleState=null;
+   // Read capability is safe to probe. Never fall back to another write after a draft has been created.
+   if(hwPeopleMode==="checking")hwPeopleMode="legacy";
+  }finally{
+   if(hwPeopleRead===task)hwPeopleRead=null;
+   if(hw53Session===session&&hw53Device===device){renderModeValidation();hw53RenderRecent()}
+  }
+ })();
+ return task.promise;
+}
+function hwPeopleRender(){
+ const state=hwPeopleState;
+ for(const host of [$("#hw-people-table-status"),$("#hw-people-cart-status")]){
+  if(!state||!state.requests.length){host.hidden=true;host.replaceChildren();continue}
+  const children=[];
+  const title=document.createElement("b");title.textContent=hw53Tr("Riepilogo ordini","Order summary");children.push(title);
+  function line(label,value){
+   if(value==null||value==="")return;
+   const p=document.createElement("p");p.textContent=label+": "+value;children.push(p);
+  }
+  line(hw53Tr("Il tuo nome","Your name"),state.yourName);
+  line(hw53Tr("In attesa di approvazione","Pending approval"),state.pending==null?null:eu(state.pending/100));
+  line(hw53Tr("I tuoi ordini approvati","Your approved orders"),state.ownApproved==null?null:eu(state.ownApproved/100));
+  line(hw53Tr("Totale approvato del tavolo","Approved table total"),state.tableApproved==null?null:eu(state.tableApproved/100));
+  line(hw53Tr("Partecipanti del tavolo","Table participants"),state.tableNames.join(" · "));
+  host.replaceChildren(...children);host.hidden=false;
+ }
+}
 function hw53RenderRecent(){
  const hosts=[$("#hw53Recent"),$("#hw53CartRecentList")];for(const host of hosts)host.replaceChildren();
- const entries=hw53Recent.slice(0,5);
+ const local=hw53Session?hw53Recent.filter(x=>x.session_id===hw53Session.session_id&&x.device===hw53Device):[];
+ const entries=hwPeopleState?hwPeopleState.requests.slice(0,5).map(r=>{
+  const saved=local.find(e=>e.id===r.id),cents=r.status==="approved"?r.approved_cents:r.requested_cents;
+  return {...saved,id:r.id,table_number:hw53Session.table_number,status:r.status,total:Number.isSafeInteger(cents)&&cents>=0?cents/100:saved?.total??null,preparation_status:r.status==="approved"?saved?.preparation_status:null};
+ }):local.slice(0,5);
  $("#hw53CartRecent").hidden=!entries.length;
+ $("#cartb").hidden=!entries.length&&!Object.keys(cart).length;
+ hwPeopleRender();
  $("#hw53CartRecentTitle").textContent=hw53Tr("RICHIESTE INVIATE DA QUESTO DISPOSITIVO","REQUESTS SENT FROM THIS DEVICE");
  const labels={pending:hw53Tr("In attesa della Sala","Waiting for staff"),approved:hw53Tr("Approvato","Approved"),rejected:hw53Tr("Rifiutato","Rejected"),received:hw53Tr("Inviato ai reparti","Sent to staff"),accepted:hw53Tr("Preso in carico","Accepted"),preparing:hw53Tr("In preparazione","Preparing"),ready:hw53Tr("Pronto","Ready"),completed:hw53Tr("Completato","Completed"),cancelled:hw53Tr("Annullato","Cancelled")};
  for(const entry of entries){
   const label=labels[entry.preparation_status||entry.status]||entry.status;
-  const heading=hw53Tr("Tavolo ","Table ")+entry.table_number+" · "+eu(Number(entry.total))+" · "+label;
+  const heading=hw53Tr("Tavolo ","Table ")+entry.table_number+(entry.total==null?"":" · "+eu(Number(entry.total)))+" · "+label;
   const p=document.createElement("p");p.textContent=heading;hosts[0].append(p);
   const card=document.createElement("div");card.className="card";card.style.marginTop="8px";
   const title=document.createElement("b");title.textContent=heading;card.append(title);
@@ -1382,7 +1446,8 @@ async function hw53Poll(){
  if(hw53PollBusy||document.hidden||!hw53StorageOK)return;
  hw53PollBusy=true;
  try{
-  for(const entry of hw53Recent.slice(0,5)){
+  void hwPeopleRefresh();
+  for(const entry of hw53Recent.filter(x=>x.session_id===hw53Session?.session_id&&x.device===hw53Device).slice(0,5)){
    if(["rejected","completed","cancelled"].includes(entry.preparation_status||entry.status))continue;
    const {data,error}=await supabaseClient.rpc("hw53_request_status",{p_request:entry.id,p_device:entry.device});
    if(!error&&data?.id===entry.id){entry.status=data.status;entry.preparation_status=data.preparation_status;entry.resolution_note=data.resolution_note;entry.total=data.total}
@@ -1410,7 +1475,7 @@ $("#ordf").onsubmit=async e=>{
  if(orderSubmitting||submit.disabled||pendingOrderDraft||!hw53Session||!hw53StorageOK||!Object.keys(cart).length)return;
  const name=form.elements.n.value.trim();
  if(!name){$("#ordok").textContent=hw53Tr("Inserisci un nome o un alias.","Enter a name or nickname.");form.elements.n.focus();return}
- const revision=cartPriceRevision,session=hw53Session;
+ const revision=cartPriceRevision,session=hw53Session,hasNameNotice=hwPeopleMode==="available"&&!$("#hw-people-name-notice").hidden;
  orderSubmitting=true;renderModeValidation();$("#ordok").textContent="";
  try{
   if(!await loadMenuModifiers()||revision!==cartPriceRevision||!Object.keys(cart).length||session!==hw53Session||unavailableCartItems("dine_in").length){$("#ordok").textContent=hw53Tr("Verifica prezzi e disponibilità prima di inviare.","Review prices and availability before submitting.");return}
@@ -1419,7 +1484,7 @@ $("#ordf").onsubmit=async e=>{
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
   const items=entries.map(([,item])=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
   const note=form.elements.o.value.trim();const order={order_type:"dine_in",total:Number(total.toFixed(2)),order_alias:name,notes:note||null};
-  const summary=entries.map(([,item])=>({quantity:item.q,it:item.nameIt||item.n,en:item.nameEn||item.n,total:priceInCents(item.p)*item.q/100}));const draft={id:crypto.randomUUID(),access:session.access,session_id:session.session_id,table_number:session.table_number,device:hw53Device,order,items,summary};
+  const summary=entries.map(([,item])=>({quantity:item.q,it:item.nameIt||item.n,en:item.nameEn||item.n,total:priceInCents(item.p)*item.q/100}));const draft={id:crypto.randomUUID(),access:session.access,session_id:session.session_id,table_number:session.table_number,device:hw53Device,order,items,summary,...(hasNameNotice?{name_notice:true}:{})};
   localStorage.setItem(hw53PendingKey,JSON.stringify(draft));pendingOrderDraft=draft;
   await hw53SendPersisted(draft);
   $("#ordok").textContent=hw53Tr("Richiesta inviata. Attendi la conferma del cameriere. Nessun pagamento effettuato.","Request sent. Wait for staff confirmation. No payment has been made.");
