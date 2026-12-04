@@ -1,0 +1,19 @@
+#departmentActivityButton[hidden]{display:none!important}
+.department-activity{position:relative}
+.department-activity svg{width:20px;height:20px}
+.department-activity-badge{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:20px;background:#ffb400;color:#15110a;text-align:center;font:700 11px/18px system-ui}
+#departmentActivityDialog{width:min(420px,calc(100% - 24px));max-height:75vh;box-sizing:border-box;padding:14px 16px;border:1px solid #554a35;border-radius:12px;background:#1a1917;color:#faf7ed}
+#departmentActivityDialog::backdrop{background:#0009}
+#departmentActivityDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#departmentActivityDialog h2{margin:0;font:700 20px/1.2 system-ui}
+#departmentActivityDialog button{font:inherit;color:inherit;min-height:44px;cursor:pointer}
+#departmentActivityDialog button:focus-visible,[data-department-order]:focus-visible{outline:2px solid #ffb400;outline-offset:3px}
+#departmentActivityDialog .department-activity-close{border:1px solid #625233;border-radius:8px;background:#28241b;padding:4px 12px}
+#departmentActivityDialog p{color:#d5cdbc;margin:10px 0 4px}
+#departmentActivityDialog p:empty{display:none}
+#departmentActivityDialog ul{list-style:none;padding:0;margin:6px 0 0}
+#departmentActivityDialog li{border-top:1px solid #443e34}
+#departmentActivityDialog li button{width:100%;padding:8px 0;text-align:left;background:transparent;border:0;overflow-wrap:anywhere}
+#departmentActivityDialog li small{display:block;color:#d5cdbc;margin-top:3px}
+[data-department-order]{scroll-margin-top:calc(var(--hwn-header-height,76px) + 12px)}
+.hw-cash [data-department-order]{scroll-margin-top:calc(var(--hwn-header-height,76px) + 118px)}

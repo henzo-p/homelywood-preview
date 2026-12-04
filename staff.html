@@ -151,6 +151,8 @@ body.hw-kitchen{background:#111;padding:0}
 @media(max-width:600px){.hw-kitchen .shell{padding:10px}.hw-kitchen header{padding:10px;gap:10px}.hw-kitchen .brand{font-size:24px;gap:8px}.hw-kitchen .brand img{width:36px;height:36px}.hw-kitchen .brand span{padding-left:8px}.hw-kitchen .brand small{font-size:10px}.hw-kitchen .stat{min-width:0;flex:1;padding:10px 12px}.hw-kitchen .stat b{font-size:38px}.hw-kitchen .stat span{font-size:18px}.hw-kitchen .order-head{padding:12px}.hw-kitchen .order-body{padding:10px 12px}.hw-kitchen .order-head .muted{font-size:19px}}
 </style>
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
+<link rel="stylesheet" href="./assets/department-activity.css">
+<script src="./assets/department-activity.js"></script>
 </head>
 <body class="hw-ops hw-kitchen">
   <div class="shell">
@@ -218,6 +220,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     catch(error){console.warn("Audit non disponibile:",error)}
   }
 
+  const kitchenActivity=window.hwDepartmentActivity?.({title:"Attività Cucina",canOpen:()=>hwNavKitchenWrites===0});
   let currentProfile = null;
   let currentPermissions = {view_orders:false,acknowledge_orders:false,update_order_status:false};
   let refreshTimer = null;
@@ -275,6 +278,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
   }
 
   function showLogin(message=""){
+    kitchenActivity?.hide();
     $("login").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
     $("logout").classList.add("hidden");
@@ -388,17 +392,19 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
         :"";
       const requested=order.requestedTime?'<span>Richiesto: '+esc(order.requestedTime)+'</span>':"";
       const table=order.tableNumber?'<span>Tavolo: '+esc(order.tableNumber)+'</span>':"";
-      return '<article class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(type)+(order.alias?' · <b>'+esc(order.alias)+'</b>':'')+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+'</div>'+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
+      return '<article id="department-kitchen-'+esc(order.id)+'" tabindex="-1" data-department-order class="order'+(isNew?' is-new':'')+'"><div class="order-head"><div>'+newLabel+'<div class="order-code">'+esc(order.code)+'</div><div class="muted">'+esc(type)+(order.alias?' · <b>'+esc(order.alias)+'</b>':'')+'</div></div><span class="pill">'+esc(statusLabel(order.status))+'</span></div><div class="order-body"><ul class="items">'+itemHtml+'</ul><div class="details"><span>Ricevuto: '+esc(dateTime(order.createdAt))+'</span>'+requested+table+'</div>'+(order.notes?'<div class="notes"><b>Note:</b> '+esc(order.notes)+'</div>':"")+ackAction+statusAction+'</div></article>';
     }).join("");
     updateNewOrderAlert();
   }
 
   async function loadOrders(){
     if(loading || !currentProfile)return;
+    const profile=currentProfile;
     loading=true;
     $("refresh").disabled=true;
     try{
       const {data,error}=await db.rpc("hw53_department_queue",{p_department:"kitchen"});
+      if(currentProfile!==profile)return;
       if(error)throw error;
       if(!Array.isArray(data))throw Error("Coda Kitchen non verificabile");
       const rows=data.map(o=>({...normalizeTableOrder(o),items:Array.isArray(o.items)?o.items:[],revision:o.revision}));
@@ -417,9 +423,15 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       });
 
       renderOrders(rows);
+      kitchenActivity?.update(rows.map(order=>({
+        target:"department-kitchen-"+order.id,status:order.status,createdAt:String(order.createdAt||""),
+        label:(String(order.tableNumber||"").startsWith("B-")?"Banco "+String(order.tableNumber).slice(2,10).toUpperCase():"Tavolo "+(order.tableNumber||"—"))+" · "+order.code+(order.alias?" · "+order.alias:"")
+      })));
       $("last-refresh").textContent="Ultimo aggiornamento: "+new Intl.DateTimeFormat("it-IT",{timeStyle:"medium"}).format(new Date());
       $("global-error").textContent="";
     }catch(error){
+      if(currentProfile!==profile)return;
+      kitchenActivity?.unavailable();
       console.error("Kitchen dashboard:",error);
       $("global-error").textContent="Errore caricamento ordini: "+(error.message||String(error));
       renderOrders([]);
@@ -464,10 +476,11 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
   });
 
   $("logout").addEventListener("click",async()=>{
+    currentProfile=null;
+    kitchenActivity?.hide();
     if(refreshTimer)clearInterval(refreshTimer);
     refreshTimer=null;
     if(realtimeChannel){await db.removeChannel(realtimeChannel);realtimeChannel=null;}
-    currentProfile=null;
     await audit("logout","Disconnessione dalla Kitchen Dashboard");
     await db.auth.signOut();
     showLogin("Sessione terminata.");

@@ -176,6 +176,8 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 </style>
 <link rel="stylesheet" href="./assets/quick-price-keypad.css">
 <script src="./assets/quick-price-keypad.js"></script>
+<link rel="stylesheet" href="./assets/department-activity.css">
+<script src="./assets/department-activity.js"></script>
 </head>
 <body class="hw-ops hw-cash"><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
 <main class="hw-main"><div class="hw-pagehead"><div class="hw-kicker">Postazione operativa</div><h1>BAR E CASSA</h1><p id="status" role="status">Verifica accesso…</p></div>
@@ -222,6 +224,7 @@ const counterKey='hw53-counter-create-v1';
 const isCounter=n=>typeof n==='string'&&n.startsWith('B-');
 const accountLabel=n=>isCounter(n)?'Banco '+n.slice(2,10).toUpperCase():'Tavolo '+n;
 let cashFilter='all',cashRows=[], overviewEpoch=0, overviewStale=false, overviewUnavailable=false, cashOverviewKnown=false, kitchenView=false, barView=false, barWrite=false, barBusy=false, overviewTimer=null;
+const barActivity=window.hwDepartmentActivity?.({title:'Attività Bar',canOpen:()=>!busy&&!pending&&!barBusy&&!counterBusy&&!counterRequest});
 const barPendingStates=new Set(['received','accepted','preparing']);
 function isDueCashAccount(t){
  const state=cashBillState(t.bill);
@@ -375,7 +378,7 @@ async function refreshKitchenView(epoch){
  }catch(e){if(epoch===overviewEpoch){$('cashKitchenCounts').hidden=true;$('cashKitchenStatus').textContent='Stato cucina non disponibile'}}
 }
 async function refreshBarView(epoch){
- if(!barView){$('cashGoBar').disabled=true;$('cashBarActiveCount').textContent='—';$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Bar non autorizzato o non attivo';return}
+ if(!barView){barActivity?.hide();$('cashGoBar').disabled=true;$('cashBarActiveCount').textContent='—';$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Bar non autorizzato o non attivo';return}
  $('cashGoBar').disabled=false;
  if(barBusy)return;
  try{
@@ -389,6 +392,7 @@ async function refreshBarView(epoch){
   $('cashBarStatus').textContent=todo.length?todo.length+' da preparare'+(ready?' · '+ready+' già pronte':''):ready?'Nessuna da preparare · '+ready+' già pronte':'Nessuna comanda da preparare';
   for(const row of todo){
    const card=document.createElement('div');card.className='hw-card';card.style.marginTop='8px';
+   card.id='department-bar-'+row.id;card.tabIndex=-1;card.dataset.departmentOrder='';
    const add=(tag,str)=>{const e=document.createElement(tag);e.textContent=str;card.append(e);return e};
    add('strong',accountLabel(row.table_number)+' · #'+row.order_number+(row.order_alias?' · '+row.order_alias:''));
    for(const item of Array.isArray(row.items)?row.items:[]){
@@ -407,7 +411,8 @@ async function refreshBarView(epoch){
    }
    host.append(card);
   }
- }catch(e){if(epoch===overviewEpoch){$('cashBarActiveCount').textContent='—';$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Coda Bar non disponibile'}}
+  barActivity?.update(todo.map(row=>({target:'department-bar-'+row.id,status:row.status,createdAt:String(row.created_at||''),label:accountLabel(row.table_number)+' · #'+row.order_number+(row.order_alias?' · '+row.order_alias:'')})));
+ }catch(e){if(epoch===overviewEpoch){barActivity?.unavailable();$('cashBarActiveCount').textContent='—';$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Coda Bar non disponibile'}}
 }
 async function refreshCashOverview(){
  if(busy||pending||barBusy||counterBusy||counterRequest||document.hidden)return;
@@ -700,5 +705,6 @@ async function createCounter(){
 }
 $('counterOpen').onclick=openCounter;$('counterBack').onclick=()=>{showCounter(false);if(matchMedia('(max-width:780px)').matches)focusCashControl($('cashTableSearch'))};$('counterCategory').onchange=renderCounterProducts;$('counterSearch').oninput=renderCounterProducts;
 $('counterClear').onclick=()=>{if(counterBusy||counterRequest)return;counterCart=[];renderCounterCart()};$('counterCancelVariant').onclick=()=>{counterConfig=null;$('counterVariants').hidden=true;counterControls()};$('counterAdd').onclick=()=>{if(!counterConfig||counterBusy||counterRequest)return;const {p,options}=counterConfig;const chosen=[...$('counterOptions').querySelectorAll('input:checked')].map(e=>options[Number(e.value)]);try{addCounter(p,chosen);counterConfig=null;$('counterVariants').hidden=true;counterControls()}catch(e){$('counterStatus').textContent=e.message}};$('counterCreate').onclick=createCounter;
+db.auth.onAuthStateChange((_event,session)=>{if(!session){barView=barWrite=false;barActivity?.hide();}});
 try{const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace('./account.html');throw Error('Accesso richiesto')}if(!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'view_orders'}))throw Error('Accesso Cassa non autorizzato');canPay=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'register_payment'});canClose=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'close_cash'});actorId=user.id;try{legacyPending=!!localStorage.getItem('homelywood-cash-pending-v1');pending=JSON.parse(localStorage.getItem(storageKey)||'null');if(pending&&pending.actorId!==actorId)storageOK=false}catch(e){storageOK=false}$('app').hidden=false;try{kitchenView=!!await rpc('staff_has_area_access',{p_area_key:'kitchen'})&&!!await rpc('staff_has_operation_access',{p_area_key:'kitchen',p_operation_key:'view_orders'})}catch{kitchenView=false}try{barView=!!await rpc('staff_has_area_access',{p_area_key:'bar'})&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'view_orders'});barWrite=barView&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'update_order_status'})}catch{barView=barWrite=false}try{counterAllowed=barView&&canPay&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'create_counter_sale'});counterRequest=JSON.parse(localStorage.getItem(counterKey)||'null');if(counterRequest&&counterRequest.actorId!==actorId)counterStorageOK=false}catch{counterStorageOK=false} $('counterAvailability').textContent='Banco non abilitato';$('counterAvailability').hidden=counterAllowed;if(counterRequest){showCounter(true);$('counterStatus').textContent=counterStorageOK?'Conto precedente da verificare.':'Conto di altro operatore: contatta il Gestore.'}else await load();controls();overviewTimer=setInterval(refreshCashOverview,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshCashOverview()});window.addEventListener('pagehide',()=>clearInterval(overviewTimer),{once:true})}catch(e){$('status').textContent=e.message}
 </script></body></html>
