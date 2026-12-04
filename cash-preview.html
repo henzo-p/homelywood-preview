@@ -112,7 +112,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 </style>
 <link rel="stylesheet" href="./assets/quick-price-keypad.css">
 <script src="./assets/quick-price-keypad.js"></script>
-<style>.hw-cash #hw53ManualLines>.hw-card{padding:7px 9px;margin:4px 0;box-shadow:none}.hw-cash #hw53ManualLines>.hw-card p{margin:2px 0;font-size:13px;line-height:1.35}.hw-cash #hw53ManualLines>.hw-card strong{font-size:15px}.hw-cash [hidden]{display:none!important}.hw-cash .cash-dashboard:has(>.cash-side:last-child>#hw54CounterSide[hidden]+#hw54BarSide[hidden]+#hw54KitchenSide[hidden]){grid-template-columns:minmax(180px,1fr) minmax(0,2.4fr)}.hw-cash .cash-dashboard>.cash-side:last-child:has(>#hw54CounterSide[hidden]+#hw54BarSide[hidden]+#hw54KitchenSide[hidden]){display:none}</style></head>
+<style>.hw-cash #hw53ManualLines>.hw-card{padding:7px 9px;margin:4px 0;box-shadow:none}.hw-cash #hw53ManualLines>.hw-card p{margin:2px 0;font-size:13px;line-height:1.35}.hw-cash #hw53ManualLines>.hw-card strong{font-size:15px}.hw-cash [hidden]{display:none!important}.hw-cash .cash-dashboard:has(>.cash-side:last-child>#hw54CounterSide[hidden]+#hw54BarSide[hidden]+#hw54KitchenSide[hidden]){grid-template-columns:minmax(180px,1fr) minmax(0,2.4fr)}.hw-cash .cash-dashboard>.cash-side:last-child:has(>#hw54CounterSide[hidden]+#hw54BarSide[hidden]+#hw54KitchenSide[hidden]){display:none}</style><link rel="stylesheet" href="./assets/hw56-department-notices.css"><script src="./assets/hw56-department-notices.js"></script></head>
 <body class="hw-ops hw-cash"><div role="status" style="position:fixed;bottom:0;left:0;right:0;z-index:2147483647;text-align:center;background:#a33220;color:white;padding:5px;font:700 12px system-ui;pointer-events:none">COLLAUDO V5.4 · SOLO DATI DI TEST · NON INCASSARE DENARO REALE</div><header class="hw-head"><a class="hw-brand" href="./workspace.html"><img src="./assets/logo-header.png" alt=""><span><strong>HOMELYWOOD</strong><small>Staff · Cassa</small></span></a><a class="hw-back" href="./workspace.html">← Aree operative</a></header>
 <main class="hw-main"><div class="hw-pagehead"><div class="hw-kicker">Gestione incassi</div><h1>CASSA</h1><p id="status" role="status">Verifica accesso…</p></div>
 <div id="app" hidden>
@@ -133,7 +133,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 <section class="hw-card vl-history"><h3>Storico incassi</h3><div id="history"></div></section>
 <section class="hw-card vl-close"><h3>Chiusura tavolo</h3><button class="hw-button hw-danger" id="closeTable" disabled hidden>Chiusura manuale · responsabile</button><p id="closeStatus" role="status">Il tavolo si chiude automaticamente dopo il saldo e quando tutte le comande sono pronte. Nessuna emissione su Bacco.</p></section></div></section></div></div>
 <aside class="cash-side"><section class="hw-card" id="hw54CounterSide" hidden><h2>Banco</h2><button class="hw-button" id="cashCounterButton" disabled>Conto veloce</button><p id="counterAvailability" class="hw-warning">Verifica disponibilità…</p></section>
-<section class="hw-card" id="hw54BarSide" hidden><h2>Comande Bar</h2><p id="cashBarStatus" role="status">Verifica accesso…</p><div id="cashBarQueue"></div></section>
+<section class="hw-card" id="hw54BarSide" hidden><h2>Comande Bar</h2><p id="cashBarStatus" role="status">Verifica accesso…</p><section id="hw56CashBarNotices" class="hw56-notices" aria-live="polite" hidden></section><div id="cashBarQueue"></div></section>
 <section class="hw-card" id="hw54KitchenSide" hidden><h2>Cucina</h2><p id="cashKitchenStatus" role="status">Verifica accesso…</p><div id="cashKitchenCounts" hidden><div class="cash-kitchen-row"><span>Ricevute / accettate</span><b id="cashKitchenReceived">—</b></div><div class="cash-kitchen-row"><span>In preparazione</span><b id="cashKitchenPreparing">—</b></div><div class="cash-kitchen-row"><span>Pronte</span><b id="cashKitchenReady">—</b></div></div></section></aside>
 </div></div></main><script type="module">
 const $=id=>document.getElementById(id);
@@ -151,6 +151,7 @@ const counterKey='hw53-counter-create-v1';
 const isCounter=n=>typeof n==='string'&&n.startsWith('B-');
 const accountLabel=n=>isCounter(n)?'Banco '+n.slice(2,10).toUpperCase():'Tavolo '+n;
 let cashRows=[], overviewEpoch=0, overviewStale=false, kitchenView=false, barView=false, barWrite=false, barBusy=false, overviewTimer=null;
+const hw56CashBarNotices=HW56Notices.mount({host:$("hw56CashBarNotices"),db,department:"bar",canAck:()=>barView&&barWrite&&!busy&&!pending&&!barBusy&&!counterBusy&&!counterRequest,onAck:()=>refreshCashOverview()});
 function cashBillState(b){
  if(!b||b.closed_at||!Number.isSafeInteger(Number(b.remaining_cents))||!Number.isSafeInteger(Number(b.paid_cents)))return 'unknown';
  if(b.reconciliation_required||Number(b.overpaid_cents)>0)return 'review';
@@ -198,12 +199,12 @@ async function refreshKitchenView(epoch){
  }catch(e){if(epoch===overviewEpoch){$('cashKitchenCounts').hidden=true;$('cashKitchenStatus').textContent='Stato cucina non disponibile'}}
 }
 async function refreshBarView(epoch){
- if(!barView){$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Bar non autorizzato o non attivo';return}
+ if(!barView){hw56CashBarNotices.clear();$('cashBarQueue').replaceChildren();$('cashBarStatus').textContent='Bar non autorizzato o non attivo';return}
  if(barBusy)return;
  try{
   const rows=await rpc('hw53_department_queue',{p_department:'bar'});
   if(epoch!==overviewEpoch||busy||barBusy)return;
-  if(!Array.isArray(rows))throw Error('Coda non verificabile');
+  if(!Array.isArray(rows))throw Error('Coda non verificabile');await hw56CashBarNotices.refresh();if(epoch!==overviewEpoch||busy||barBusy)return;
   const host=$('cashBarQueue');host.replaceChildren();
   $('cashBarStatus').textContent=rows.length?rows.filter(r=>r.status!=='ready').length+' da preparare · '+rows.filter(r=>r.status==='ready').length+' pronte':'Nessuna comanda Bar';
   const labels={received:'Ricevuta',accepted:'Accettata',preparing:'In preparazione',ready:'Pronta'};
@@ -220,8 +221,8 @@ async function refreshBarView(epoch){
    if(row.notes)add('p','Nota comanda: '+row.notes);
    const next={received:['accepted','Accetta'],accepted:['preparing','Prepara'],preparing:['ready','Segna pronto']}[row.status];
    if(next&&barWrite){
-    const button=add('button',next[1]);button.type='button';button.className='hw-button hw-primary';button.disabled=busy||!!pending||barBusy;
-    button.onclick=async()=>{if(busy||pending||barBusy||counterBusy||counterRequest)return;++overviewEpoch;barBusy=true;controls();host.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const button=add('button',next[1]);button.type='button';button.className='hw-button hw-primary';button.disabled=busy||!!pending||barBusy||hw56CashBarNotices.blocks(row.id);
+    button.onclick=async()=>{if(busy||pending||barBusy||counterBusy||counterRequest||hw56CashBarNotices.blocks(row.id))return;++overviewEpoch;barBusy=true;controls();host.querySelectorAll('button').forEach(b=>b.disabled=true);
      try{await rpc('hw53_department_advance',{p_order:row.id,p_department:'bar',p_revision:row.revision,p_status:next[0]})}
      catch(e){alert('Verifica stato Bar: '+(e.message||'Riprova'))}
      finally{barBusy=false;controls();void refreshCashOverview()}
