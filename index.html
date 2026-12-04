@@ -22,7 +22,7 @@
       <div class="hdr-tag">Pub &amp; Restaurant · Livigno</div>
     </div>
   </a>
-  <div id="hoy" data-lang="it" style="font-size:13px;color:var(--go);font-weight:700">Oggi (mercoledì): 12:00–23:00</div>
+  <div id="hoy" data-lang="it" style="font-size:13px;color:var(--go);font-weight:700">Oggi: 18:30–02:00</div>
   <a class="hdr-account" href="./account.html" aria-label="Homelywood ID">ID</a>
   <div class="lang-dd" role="group" aria-label="Lingua pagina" style="margin-left: auto; position: relative;">
     <button type="button" class="lang-dd-btn" aria-label="Lingua corrente: Italiano" aria-expanded="false">IT ▾</button>
@@ -183,7 +183,7 @@
         </div>
       </div>
       <h2 class="ct">ORARI</h2>
-      <div class="card" id="hrs"><div class="row"><span>Lunedì</span><b>12:00–23:00</b></div><div class="row"><span>Martedì</span><b>12:00–23:00</b></div><div class="row"><span>Mercoledì</span><b>12:00–23:00</b></div><div class="row"><span>Giovedì</span><b>12:00–23:00</b></div><div class="row"><span>Venerdì</span><b>12:00–23:30</b></div><div class="row"><span>Sabato</span><b>12:00–23:30</b></div><div class="row"><span>Domenica</span><b>12:00–22:00</b></div></div>
+      <div class="card" id="hrs"><div class="row"><span>Lunedì</span><b>18:30–02:00</b></div><div class="row"><span>Martedì</span><b>18:30–02:00</b></div><div class="row"><span>Mercoledì</span><b>18:30–02:00</b></div><div class="row"><span>Giovedì</span><b>18:30–02:00</b></div><div class="row"><span>Venerdì</span><b>18:30–02:00</b></div><div class="row"><span>Sabato</span><b>18:30–02:00</b></div><div class="row"><span>Domenica</span><b>18:30–02:00</b></div></div>
       <p class="note">Prototipo: ordini, prenotazioni e pagamenti sono simulati e non sono ancora collegati a Bacco né a un provider di pagamento. Bevi responsabilmente.</p>
     </div>
   </section>
@@ -250,7 +250,6 @@ window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting,uncertain:!!pendin
 // Traduzioni globali per l'app
 const T = {
   it: {
-    hoy: "Oggi (mercoledì): 12:00–23:00",
     heroEyebrow: "OFFICIAL FOOD MENU 2027 · LIVIGNO",
     heroTitle: "BURGER, PASTA, PIZZA & BORSA DELLA BIRRA",
     heroSubtitle: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
@@ -293,7 +292,6 @@ const T = {
     footerInfo: "Info"
   },
   en: {
-    hoy: "Today (Wednesday): 12:00–23:00",
     heroEyebrow: "OFFICIAL FOOD MENU 2027 · LIVIGNO",
     heroTitle: "BURGERS, PASTA, PIZZA & BEER MARKET",
     heroSubtitle: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
@@ -336,7 +334,6 @@ const T = {
     footerInfo: "Info"
   },
   /* de: {
-    hoy: "Heute (Mittwoch): 12:00–23:00",
     heroEyebrow: "OFFIZIELLES FOODMENU 2027 · LIVIGNO",
     heroTitle: "BURGERS, PASTA, PIZZA & BIERBÖRSE",
     heroSubtitle: "100% australisches Black Angus, frisch zubereitetes Nudelteig, Ofenspezialitäten, Grill-Churrasco und Craft-Bier mit Echtzeitpreisen.",
@@ -385,7 +382,7 @@ const applyLang = (lang) => {
   const langData = T[lang] || T.it;
   const modifierStatus=document.querySelector("#menu-modifier-status");if(modifierStatus&&!modifierStatus.hidden&&modifierStatus.dataset.state==="error")modifierStatus.textContent=lang==="en"?"Options could not be loaded. You can still browse the menu, but online ordering is temporarily unavailable. Please try again later or contact our staff.":"Le opzioni non si sono caricate: il menu resta consultabile, ma gli ordini sono temporaneamente disattivati. Riprova tra poco o contatta lo staff.";
   const hoy = document.getElementById('hoy');
-  if (hoy) hoy.textContent = lang === "en" ? ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()] + ": " + H[new Date().getDay()] : "Oggi (" + D[new Date().getDay()].toLowerCase() + "): " + H[new Date().getDay()];
+  if (hoy) hoy.textContent = todayOpeningHours(lang);
   const tiles=document.querySelectorAll(".home-shortcuts .home-tile");
   if(tiles.length>=4){const labels=lang==="en"?[["ORDER","Explore the menu and build your order"],["BOOK","Request a table"],["BEER MARKET","Follow live prices and set alerts"],["HOMELYWOOD ID","Access your personal area. Lucky Wheel coming soon."]]:[["ORDINA","Scopri il menù e componi il tuo ordine"],["PRENOTA","Richiedi il tuo tavolo"],["BORSA DELLA BIRRA","Segui le quotazioni e gli alert"],["HOMELYWOOD ID","Accedi alla tua area personale. Lucky Wheel in arrivo."]];tiles.forEach((tile,i)=>{const h=tile.querySelector("strong"),sp=tile.querySelectorAll("span");if(h)h.textContent=labels[i][0];if(sp[1])sp[1].textContent=labels[i][1]});const soon=tiles[3].querySelector(".tile-soon");if(soon)soon.textContent=lang==="en"?"SIGN IN / REGISTER":"ACCEDI / REGISTRATI";}
   const featureTitle=document.querySelector(".home-feature h2");if(featureTitle)featureTitle.innerHTML=lang==="en"?"WE’RE NOT YOUR USUAL <b>PUB.</b>":"NON SIAMO IL SOLITO <b>PUB.</b>";
@@ -455,7 +452,7 @@ const applyLang = (lang) => {
   
   const infoOrariTitle = document.querySelector('#v-info h2');
   if (infoOrariTitle) infoOrariTitle.textContent = langData.infoOrariTitle;
-  const dayNames=lang==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]:D;
+  const dayNames=openingDays[lang]??openingDays.it;
   const hours=document.querySelectorAll("#hrs .row span");[1,2,3,4,5,6,0].forEach((day,index)=>{if(hours[index])hours[index].textContent=dayNames[day]});
   
   const infoNote = document.querySelector('#v-info .note');
@@ -1137,9 +1134,20 @@ function sec(){
 }
 
 /* PRENOTA / ORDINI */
-const H=["12:00–22:00","12:00–23:00","12:00–23:00","12:00–23:00","12:00–23:00","12:00–23:30","12:00–23:30"],D=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
-$("#hoy").textContent="Oggi ("+D[new Date().getDay()].toLowerCase()+"): "+H[new Date().getDay()];
-$("#hrs").innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="row"><span>${D[i]}</span><b>${H[i]}</b></div>`).join("");
+const openingHours="18:30–02:00";
+const openingDays={
+  it:["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"],
+  en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+  de:["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"]
+};
+function todayOpeningHours(language,date=new Date()){
+  const locale=language==="en"?"en-GB":language==="de"?"de-DE":"it-IT";
+  const weekday=new Intl.DateTimeFormat(locale,{weekday:"long",timeZone:"Europe/Rome"}).format(date);
+  const today=language==="en"?"Today":language==="de"?"Heute":"Oggi";
+  return `${today} (${weekday}): ${openingHours}`;
+}
+$("#hoy").textContent=todayOpeningHours("it");
+$('#hrs .row b').forEach(hours=>{hours.textContent=openingHours});
 const slots=(a,z)=>{let o="";for(let m=a*60;m<=z*60;m+=30){o+=`<option>${String(Math.floor(m/60)).padStart(2,"0")}:${m%60?"30":"00"}</option>`}return o};
 $("#rh").innerHTML=slots(12,21.5);
 $("[name=p]").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i?"persone":"persona"}</option>`).join("");
