@@ -41,6 +41,9 @@
 #editor .fields,#editor .checkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#editor .field{display:grid;gap:5px}#editor input:not([type=checkbox]){width:100%;box-sizing:border-box}#editor .checkgrid label,#editor .hw-global-active{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #39342f;border-radius:6px}#editor input[type=checkbox]{accent-color:#f58a32;width:18px;height:18px}
 .hw-variants-open{white-space:nowrap;color:var(--go)!important}.hw-variants-open span{display:inline-block;background:#382c1c;border-radius:4px;padding:2px 5px}
 @media(max-width:850px){#variantHub .vrow{grid-template-columns:minmax(0,1fr) auto}#variantHub .choice{grid-column:1/-1;justify-content:flex-start}#variantHub .choice button{flex:1;min-height:44px}#variantHub .hubhead{flex-wrap:wrap}#variantHub .scroll{display:none}#variantHub .mobile{display:grid;gap:8px}#variantHub .mobile .card{padding:12px;border:1px solid #39342f;border-radius:8px}#variantHub .mrow{display:flex;justify-content:space-between;align-items:center;gap:6px}#editor .fields,#editor .checkgrid{grid-template-columns:1fr}}
+.mm-command-destination{border:0;margin:.35rem 0 0;padding:0;min-width:0;font-size:.75rem}
+.mm-command-destination label{display:inline-flex;align-items:center;gap:.2rem;white-space:nowrap;margin-right:.35rem;font-size:inherit}
+.mm-command-destination input[type="checkbox"]{width:auto;margin:0}
 </style><style>#bulkDialog{color:#f5f2ee;background:#1b1b1b;border:1px solid #554638;border-radius:12px;width:min(1080px,calc(100% - 24px));max-height:92dvh;padding:0;box-sizing:border-box;font:15px Barlow,system-ui,sans-serif}#bulkDialog::backdrop{background:#000b}#bulkDialog [hidden]{display:none!important}.bulkHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;position:sticky;top:0;background:#1b1b1b;z-index:3;border-bottom:1px solid #39342f}.bulkHead h2{margin:0;color:#f58a32}.bulkBody{padding:18px;display:grid;gap:12px}.bulkBody label{display:grid;gap:6px;margin:10px 0}.bulkBody input,.bulkBody select,#bulkDialog button{font:inherit;background:#151515;color:#fff;border:1px solid #51483d;border-radius:6px;padding:10px;min-height:40px;max-width:100%}#bulkDialog button{cursor:pointer;font-size:13px;font-weight:700}#bulkDialog button.primary{background:#f58a32;color:#171717;border-color:#f58a32}#bulkDialog button:disabled{opacity:.45;cursor:not-allowed}.bulkNote{color:#b4aea5;font-size:13px;line-height:1.5}.bulkControls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.bulkControls label{flex:1;min-width:180px}.bulkControls button{margin-bottom:10px}.bulkScroll{max-height:45vh;overflow:auto}.bulkScroll table{border-collapse:collapse;width:100%;text-align:left}.bulkScroll th,.bulkScroll td{padding:9px;border-bottom:1px solid #39342f;vertical-align:top;overflow-wrap:anywhere;max-width:250px;font-size:13px}.bulkScroll th{position:sticky;top:0;background:#28231e;color:#f58a32}.bulkScroll td:last-child{color:#80c999}#bulkErrors{color:#ff9292;white-space:pre-wrap;max-height:180px;overflow:auto}#bulkSummary{color:#f6bc83;white-space:pre-wrap;margin:10px 0}#bulkConfirmWrap{display:flex!important;align-items:center;gap:8px}#bulkConfirmWrap[hidden]{display:none!important}#bulkConfirm{accent-color:#f58a32;min-height:0;width:18px;height:18px}@media(max-width:600px){.bulkBody{padding:12px}.bulkControls{display:grid}.bulkControls label{min-width:0}.bulkScroll{max-height:40vh}}</style><style>
 .hw-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.hw-add-row{width:100%;margin-top:12px;border-style:dashed!important}.hw-text-note{color:var(--mt,#a9a39c);font-size:12px;line-height:1.55}.hw-error{color:var(--dn,#ff7777);font-size:13px}.hw-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hw-entity-flags{display:flex;gap:14px;flex-wrap:wrap}.hw-entity-flags label{display:flex!important;align-items:center;gap:7px}.hw-entity-flags input{accent-color:var(--go);width:18px;height:18px}.hw-category-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--ln,#39342f)}#catalogEntity,#categoryVariants{background:var(--card,#1b1b1b);color:var(--tx,#f7f4ef);border:1px solid var(--ln,#39342f);border-radius:12px;width:min(760px,calc(100% - 24px));max-height:92dvh;padding:0;box-sizing:border-box;font:14px Barlow,system-ui,sans-serif}#categoryVariants{width:min(980px,calc(100% - 24px))}#catalogEntity::backdrop,#categoryVariants::backdrop{background:#000b}#catalogEntity [hidden],#categoryVariants [hidden]{display:none!important}#catalogEntity .mm-modal-head,#categoryVariants .mm-modal-head{position:sticky;top:0;background:#1b1b1b;padding:15px 18px;z-index:4;border-bottom:1px solid var(--ln,#39342f)}#catalogEntity .mm-modal-actions,#categoryVariants .mm-modal-actions{position:sticky;bottom:0;background:#1b1b1b;padding:14px 18px;z-index:3;border-top:1px solid var(--ln,#39342f);display:flex;gap:8px;justify-content:flex-end}.hw-entity-body{padding:18px;display:grid;gap:12px}.hw-entity-body label{display:grid;gap:5px;font-size:12px;font-weight:600}.hw-entity-body input:not([type=checkbox]),.hw-entity-body select,.hw-entity-body textarea,#descriptionModal input,#descriptionModal textarea{width:100%;box-sizing:border-box;background:#151515;color:var(--tx,#f7f4ef);border:1px solid var(--ln,#39342f);border-radius:6px;padding:10px;font:inherit;min-height:42px}.hw-entity-body input:focus-visible,.hw-entity-body select:focus-visible{outline:2px solid var(--go,#f58a32)}.hw-category-row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln,#39342f)}.hw-category-row small{display:block;color:var(--mt,#aaa);font-size:11px;margin-top:3px}.hw-category-row .hw-rule-choices{display:flex;gap:4px;flex-wrap:wrap}.hw-rule-choices button{padding:8px;min-height:38px}.hw-rule-choices button[aria-pressed=true]{border-color:var(--go);background:#493926;color:#fff}.hw-rule-choices button[data-crule=include][aria-pressed=true]{background:#234c36;color:#fff}.hw-rule-choices button[data-crule=exclude][aria-pressed=true]{background:#512d2e;color:#fff}#variantHub,#editor{--orange:var(--go,#f58a32);--line:var(--ln,#39342f);--muted:var(--mt,#a9a39c);font-family:Barlow,system-ui,sans-serif}#variantHub h2,#editor h2,#catalogEntity h2,#categoryVariants h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.03em}#variantHub button.primary,#editor button.primary{background:var(--go,#f58a32);border-color:var(--go,#f58a32)}#variantHub .choice button[aria-pressed=true]{border-color:var(--go,#f58a32)}@media(max-width:700px){.hw-actions{justify-content:stretch;width:100%}.hw-actions button{flex:1}.hw-form-grid{grid-template-columns:1fr}.hw-category-row{grid-template-columns:minmax(0,1fr) auto}.hw-rule-choices{grid-column:1/-1}.hw-rule-choices button{flex:1;min-height:44px}.hw-entity-body{padding:12px}.hw-category-actions{justify-content:stretch}.hw-category-actions button{flex:1}}
 </style><style>.hw-category-langs{display:flex;flex-direction:column;gap:3px;margin:6px 0;color:var(--mt,#a9a39c);font-size:12px;line-height:1.35}.hw-category-langs span:first-child{color:var(--tx,#f7f4ef)}.hw-category-langs span:last-child{color:var(--go,#f58a32)}</style></head>
@@ -197,7 +200,7 @@
 
 <dialog id="catalogEntity" aria-labelledby="entityTitle"><form id="entityForm"><div class="mm-modal-head"><div><div class="mm-section-kicker">CATALOGO COMMERCIALE</div><h2 id="entityTitle">NUOVO ARTICOLO</h2></div><button class="mm-close" id="entityClose" type="button" aria-label="Chiudi">×</button></div><div class="hw-entity-body">
 <div class="hw-form-grid"><label>Codice Bacco<input id="entityCode" required inputmode="numeric" placeholder="Codice articolo / gruppo"></label><label>Nome originale Bacco<input id="entityOriginal" required maxlength="160"></label></div><p id="entityCollision" role="status" class="hw-text-note"></p>
-<div id="entityProductFields"><div class="hw-form-grid"><label>Categoria / gruppo Bacco<select id="entityCategory"></select></label><label>Prezzo base €<input id="entityPrice" inputmode="decimal" placeholder="0,00"></label></div><p class="hw-text-note" id="entityRouteHint"></p></div>
+<div id="entityProductFields"><div class="hw-form-grid"><label>Categoria / gruppo Bacco<select id="entityCategory"></select></label><label>Prezzo base €<input id="entityPrice" inputmode="decimal" placeholder="0,00"></label></div><p class="hw-text-note" id="entityRouteHint"></p><div id="entityDestinations"></div></div>
 <div id="entityCategoryFields" hidden><p id="categoryLanguageNote" class="hw-text-note"></p><div class="hw-form-grid"><label>Reparto<select id="entityDepartment"><option value="kitchen">Cucina</option><option value="bar">Bar</option></select></label><label>Posizione nel menu<input id="entityOrder" type="number" min="0" max="9999" step="1"></label></div></div>
 <div class="hw-form-grid"><label>Nome IT<input id="entityNameIT" required maxlength="160"></label><label>Nome EN<input id="entityNameEN" required maxlength="160"></label><label>Sottotitolo IT<input id="entitySubtitleIT" maxlength="160"></label><label>Sottotitolo EN<input id="entitySubtitleEN" maxlength="160"></label><label>Descrizione IT<textarea id="entityDescriptionIT" rows="3"></textarea></label><label>Descrizione EN<textarea id="entityDescriptionEN" rows="3"></textarea></label></div>
 <label id="entityAllergensWrap">Allergeni (da verificare)<input id="entityAllergens" placeholder="Es. 1, 3, 7"></label><div class="hw-entity-flags"><label><input id="entityLocal" type="checkbox" checked> Locale</label><label><input id="entityTakeaway" type="checkbox" checked> Asporto</label><label><input id="entityDelivery" type="checkbox"> Delivery</label><label id="entityAfterWrap"><input id="entityAfterparty" type="checkbox"> Afterparty</label></div>
@@ -403,7 +406,7 @@ const addonDeleteFields=["group_id","name","description","price","active","after
 function message(text,error=false){$("mmMessage").textContent=text;$("mmMessage").classList.toggle("error",error);$("mmMessage").hidden=false}
 function hideMessage(){$("mmMessage").hidden=true}
 function toast(text){const el=$("mmToast");el.textContent=text;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
-function currentProduct(p){return drafts.get(p.id)||{id:p.id,display_name:p.display_name,display_description:p.display_description,display_price:p.display_price,available:p.available,dine_in_override:p.dine_in_override,takeaway_override:p.takeaway_override,delivery_override:p.delivery_override,afterparty_eligible:p.afterparty_eligible};}
+function currentProduct(p){return drafts.get(p.id)||{id:p.id,display_name:p.display_name,display_description:p.display_description,display_price:p.display_price,available:p.available,dine_in_override:p.dine_in_override,takeaway_override:p.takeaway_override,delivery_override:p.delivery_override,afterparty_eligible:p.afterparty_eligible,command_destination:p.command_destination};}
 function currentCategory(c){return categoryDrafts.get(c.id)||{id:c.id,active:c.active,dine_in_allowed:c.dine_in_allowed,takeaway_allowed:c.takeaway_allowed,delivery_allowed:c.delivery_allowed};}
 function currentAddon(a){return addonDrafts.get(a.id)||{id:a.id,group_id:a.group_id,name:a.name,description:a.description,price:a.price,active:a.active,afterparty_eligible:a.afterparty_eligible,sort_order:a.sort_order};}
 function productName(p){const d=currentProduct(p);return d.display_name||p.name;}
@@ -444,6 +447,17 @@ function roundedPrice(base){
  else step=Number(base)<Number(settings.rounding_threshold??10)?Number(settings.rounding_step_below)||.5:Number(settings.rounding_step_at_or_above)||1;
  return Math.ceil((raw-1e-9)/step)*step;
 }
+function destinationFlags(destination,id){
+ const attrs=id?' data-command-destination data-id="'+esc(id)+'"':"";
+ return '<fieldset class="mm-command-destination"><legend>Destinazione comanda</legend>'+
+  '<label><input type="checkbox" class="mm-check" value="kitchen"'+attrs+(destination==="kitchen"||destination==="both"?' checked':'')+'> Cucina</label> '+
+  '<label><input type="checkbox" class="mm-check" value="bar"'+attrs+(destination==="bar"||destination==="both"?' checked':'')+'> Bar</label> '+
+  '<label><input type="checkbox" class="mm-check" disabled> Delivery</label></fieldset>';
+}
+function selectedDestination(host){
+ const checked=host.querySelectorAll("input:checked");
+ return checked.length===2?"both":checked[0]?.value??"none";
+}
 function renderProductRows(){
  const q=$("productSearch").value.trim().toLowerCase(),cat=$("categoryFilter").value,pub=$("publishedFilter").value;
  let rows=products.filter(p=>{
@@ -456,7 +470,7 @@ function renderProductRows(){
   const d=currentProduct(p),catInfo=categories.find(c=>c.id===p.category_id),catBlocked=catInfo&&!catInfo.active;
   return '<tr data-product-row="'+p.id+'" class="'+(drafts.has(p.id)?'mm-unsaved':'')+'">'+
    '<td><span class="mm-code"><button type="button" data-copy-code="'+esc(p.bacco_code??"")+'" title="Copia codice Bacco">'+esc(p.bacco_code??"—")+'</button></span></td>'+
-   '<td><input class="mm-product-name" type="text" data-product-field="display_name" data-id="'+p.id+'" value="'+esc(d.display_name??p.name)+'" aria-label="Nome visibile"></td>'+
+   '<td><input class="mm-product-name" type="text" data-product-field="display_name" data-id="'+p.id+'" value="'+esc(d.display_name??p.name)+'" aria-label="Nome visibile">'+destinationFlags(d.command_destination??catInfo?.command_destination,p.id)+'</td>'+
    '<td><span class="mm-cat-name">'+esc(catInfo?.name||"Senza categoria")+'<small class="mm-sub">Gruppo '+esc(p.bacco_group_code??"—")+'</small></span></td>'+
    '<td><input type="number" min="0" step="0.01" data-product-field="display_price" data-id="'+p.id+'" value="'+esc(productPrice(p))+'" aria-label="Prezzo base"></td>'+
    '<td><select data-product-field="dine_in_override" data-id="'+p.id+'" aria-label="Disponibilità locale">'+modeOptions(d.dine_in_override)+'</select></td>'+
@@ -472,7 +486,7 @@ function renderProductRows(){
   return '<article class="mm-product-card '+(drafts.has(p.id)?'mm-unsaved':'')+'" data-product-row="'+p.id+'">'+
    '<div class="mm-product-card-head"><div><div class="mm-card-code">BACCO #'+esc(p.bacco_code??"—")+'</div><h3>'+esc(productName(p))+'</h3><div class="mm-card-cat">'+esc(categoryName(p.category_id))+' · gruppo '+esc(p.bacco_group_code??"—")+'</div></div>'+
    '<input class="mm-card-price" type="number" min="0" step="0.01" data-product-field="display_price" data-id="'+p.id+'" value="'+esc(productPrice(p))+'" aria-label="Prezzo base"></div>'+
-   '<label class="mm-mobile-name">Nome visibile<input type="text" data-product-field="display_name" data-id="'+p.id+'" value="'+esc(d.display_name??p.name)+'"></label>'+
+   '<label class="mm-mobile-name">Nome visibile<input type="text" data-product-field="display_name" data-id="'+p.id+'" value="'+esc(d.display_name??p.name)+'"></label>'+destinationFlags(d.command_destination??categories.find(c=>c.id===p.category_id)?.command_destination,p.id)+
    '<div class="mm-card-grid"><label>LOCALE<select data-product-field="dine_in_override" data-id="'+p.id+'">'+modeOptions(d.dine_in_override)+'</select></label><label>ASPORTO<select data-product-field="takeaway_override" data-id="'+p.id+'">'+modeOptions(d.takeaway_override)+'</select></label><label>DELIVERY<select data-product-field="delivery_override" data-id="'+p.id+'">'+modeOptions(d.delivery_override)+'</select></label><label>TESTO<button class="mm-desc-btn" type="button" data-edit-description="'+p.id+'">MODIFICA NOME / DESCRIZIONE</button><button class="mm-desc-btn" type="button" data-duplicate-product="'+p.id+'">DUPLICA</button></label><label>PERSONALIZZAZIONI<button class="mm-desc-btn hw-variants-open" type="button" data-product-variants="'+p.bacco_code+'">AGGIUNTE <span data-variant-count="'+p.bacco_code+'"></span> ↗</button></label></div>'+
    '<div class="mm-card-flags"><label><input type="checkbox" class="mm-check" data-product-field="available" data-id="'+p.id+'" '+(d.available?'checked':'')+'> Pubblicato</label><label><input type="checkbox" class="mm-check" data-product-field="afterparty_eligible" data-id="'+p.id+'" '+(d.afterparty_eligible?'checked':'')+'> AFTERPARTY</label></div></article>';
  }).join(""):'<div class="mm-empty">Nessun prodotto corrisponde ai filtri.</div>';
@@ -558,7 +572,7 @@ function updateProductDraft(id,field,value){
  else if(field==="display_price")d[field]=value===""?null:Number(value);
  else d[field]=value;
  if(!sameValue(previous,d[field]))reviewedConflicts.delete("product");
- const base={display_name:p.display_name,display_description:p.display_description,display_price:p.display_price,available:p.available,dine_in_override:p.dine_in_override,takeaway_override:p.takeaway_override,delivery_override:p.delivery_override,afterparty_eligible:p.afterparty_eligible};
+ const base={display_name:p.display_name,display_description:p.display_description,display_price:p.display_price,available:p.available,dine_in_override:p.dine_in_override,takeaway_override:p.takeaway_override,delivery_override:p.delivery_override,afterparty_eligible:p.afterparty_eligible,command_destination:p.command_destination};
  const equal=Object.keys(base).every(k=>String(d[k]??"")===String(base[k]??""));
  if(equal)drafts.delete(id);else drafts.set(id,d);
  updateKpis();$("saveProducts").disabled=drafts.size===0;$("saveProductCount").textContent=drafts.size;
@@ -665,9 +679,13 @@ async function runSave(save){
 
 async function saveProducts(){
  if(!drafts.size)return;
+ if([...drafts.values()].some(d=>d.command_destination==="none")){
+  message("Seleziona almeno una destinazione comanda per ogni articolo modificato.",true);
+  return;
+ }
  const payload=[...drafts.values()].map(d=>{
   const o={id:d.id},p=products.find(x=>x.id===d.id);
-  for(const k of ["display_name","display_description","display_price","available","dine_in_override","takeaway_override","delivery_override","afterparty_eligible"]){
+  for(const k of ["display_name","display_description","display_price","available","dine_in_override","takeaway_override","delivery_override","afterparty_eligible","command_destination"]){
    if(String(d[k]??"")!==String((p||{})[k]??""))o[k]=d[k]===undefined?null:d[k];
   }
   if("display_price" in o&&o.display_price!==null)o.display_price=Number(o.display_price);
@@ -884,7 +902,20 @@ function bindEvents(){
  ["newGroupName","newAddonName","newAddonPrice"].forEach(id=>$(id).addEventListener("input",updateKpis));
  $("productsTableBody").addEventListener("input",productFieldEvent);$("productsTableBody").addEventListener("change",productFieldEvent);
  $("productsCards").addEventListener("input",productFieldEvent);$("productsCards").addEventListener("change",productFieldEvent);
- function productFieldEvent(e){const el=e.target.closest("[data-product-field]");if(!el)return;let value=el.type==="checkbox"?el.checked:el.value;updateProductDraft(el.dataset.id,el.dataset.productField,value);if(el.dataset.productField==="display_name"){document.querySelectorAll('[data-product-row="'+el.dataset.id+'"] .mm-product-card h3').forEach(x=>x.textContent=value||products.find(p=>p.id===el.dataset.id)?.name||"");}}
+ function productFieldEvent(e){
+ const destination=e.target.closest("[data-command-destination]");
+ if(destination){
+  if(e.type==="change"){
+   const id=destination.dataset.id;
+   const value=selectedDestination(destination.closest("fieldset"));
+   updateProductDraft(id,"command_destination",value);
+   document.querySelectorAll('[data-command-destination][data-id="'+id+'"]').forEach(input=>{
+    input.checked=value==="both"||input.value===value;
+   });
+  }
+  return;
+ }
+ const el=e.target.closest("[data-product-field]");if(!el)return;let value=el.type==="checkbox"?el.checked:el.value;updateProductDraft(el.dataset.id,el.dataset.productField,value);if(el.dataset.productField==="display_name"){document.querySelectorAll('[data-product-row="'+el.dataset.id+'"] .mm-product-card h3').forEach(x=>x.textContent=value||products.find(p=>p.id===el.dataset.id)?.name||"");}}
  $("productsTableBody").addEventListener("click",productClick);$("productsCards").addEventListener("click",productClick);
  function productClick(e){const additions=e.target.closest("[data-product-variants]");if(additions){window.HWVariantPreview?.openProduct(Number(additions.dataset.productVariants));return;}const copy=e.target.closest("[data-copy-code]");if(copy){navigator.clipboard?.writeText(copy.dataset.copyCode).then(()=>toast("Codice Bacco copiato."));return;}const edit=e.target.closest("[data-edit-description]");if(edit)openDescription(edit.dataset.editDescription);const dup=e.target.closest("[data-duplicate-product]");if(dup)openEntity("product",products.find(x=>x.id===dup.dataset.duplicateProduct));}
  $("categoriesList").addEventListener("click",e=>{const a=e.target.closest("[data-category-variants]"),b=e.target.closest("[data-config-category]");if(a)openCategoryVariants(a.dataset.categoryVariants);if(b)openEntity("category",categories.find(c=>c.id===b.dataset.configCategory));});
@@ -922,9 +953,15 @@ function validateEntityCode(){
  $("entityCollision").className=error?"hw-error":"hw-text-note";return !error;
 }
 function routeFor(c){return c?.hw_department||"kitchen"}
-function entityRoute(){const c=categories.find(x=>x.id===$("entityCategory").value);$("entityRouteHint").textContent=c?"Gruppo Bacco "+c.bacco_code+" · Reparto "+(routeFor(c)==="bar"?"Bar":"Cucina"):"Seleziona categoria";}
+let entityDestinationEdited=false;
+function entityRoute(){
+ const c=categories.find(x=>x.id===$("entityCategory").value);
+ $("entityRouteHint").textContent=c?"Gruppo Bacco "+c.bacco_code:"Seleziona categoria";
+ if(!entityDestinationEdited)$("entityDestinations").innerHTML=destinationFlags(entitySource?.command_destination??c?.command_destination);
+}
+$("entityDestinations").addEventListener("change",()=>{entityDestinationEdited=true});
 function openEntity(kind,source=null){
- entityKind=kind;entitySource=source;categoryEditId=kind==="category"&&source?source.id:null;
+ entityKind=kind;entitySource=source;entityDestinationEdited=false;categoryEditId=kind==="category"&&source?source.id:null;
  const isProduct=kind==="product",meta=source?.hw_text||{};
  $("entityTitle").textContent=isProduct?(source?"DUPLICA ARTICOLO":"NUOVO ARTICOLO"):(source?"CONFIGURA CATEGORIA":"NUOVA CATEGORIA");
  $("entityProductFields").hidden=!isProduct;$("entityCategoryFields").hidden=isProduct;$("categoryLanguageNote").textContent=meta.source==="suggested"?"Traduzione proposta: questa categoria non compare come sezione autonoma nel menu GOLD. Verifica prima di pubblicare.":source?"Nome originale Bacco preservato. I contenuti IT e EN si modificano separatamente.":"Inserisci i nomi nelle due lingue. La nuova categoria nasce non pubblicata.";$("entityAllergensWrap").hidden=!isProduct;$("entityAfterWrap").hidden=!isProduct;
@@ -960,7 +997,9 @@ $("entityForm").addEventListener("submit",async e=>{
  if(entityKind==="product"){
  const cat=categories.find(c=>c.id===$("entityCategory").value),price=priceNumber($("entityPrice").value);
  if(!cat||price===null)throw Error("Categoria e prezzo base non negativo obbligatori.");
- await window.HWTestBackend.mutate("create_product",{code,source_name:original,category_id:cat.id,price,...fields,...flags,allergens:parseAllergens(meta.allergens),afterparty:$("entityAfterparty").checked});
+ const command_destination=selectedDestination($("entityDestinations"));
+ if(command_destination==="none")throw Error("Seleziona almeno una destinazione comanda.");
+ await window.HWTestBackend.mutate("create_product",{command_destination,code,source_name:original,category_id:cat.id,price,...fields,...flags,allergens:parseAllergens(meta.allergens),afterparty:$("entityAfterparty").checked});
  }else{
  const order=Number($("entityOrder").value);if(!Number.isInteger(order)||order<0||order>9999)throw Error("Posizione non valida.");
  const department=$("entityDepartment").value;
