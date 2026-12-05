@@ -718,7 +718,10 @@ const M=[
 ["Controfiletto di Black Angus allo Spiedo*","Asado*","500 gr di controfiletto di Black Angus australiano cucinato allo spiedo","500 gr of tender grilled Australian Black Angus sirloin cooked on a skewer",36,"1",[],""],
 ["Grigliata Mista Churrasco (Consigliato per 2 persone)*","Maxi Churrasco (Recommended for 2 people)*","Selezione abbondante di carne alla griglia: pollo marinato, punta di sottofesa, controfiletto, salsiccia, cucinata allo spiedo","A generous selection of grilled meats (marinated chicken, picanha, Black Angus sirloin, pork sausage) cooked on a skewer",48,"1, 12",[],""]
 ]},
-{t:"BIRRE",en:"BEERS",s:"Disponibili per Mangia qui",sen:"Available for dine-in",nw:0,nb:0,liveDraft:true,i:[]}
+{t:"BIRRE",en:"BEERS",s:"Disponibili per Mangia qui",sen:"Available for dine-in",nw:0,nb:0,liveDraft:true,i:[Object.assign(["Ganesha Double IPA","Ganesha Double IPA","Double IPA luppolata e intensa","Hoppy intense Double IPA",7,"1",[],""],{staffOnly:true}),
+Object.assign(["West Coast IPA 5 Minute Window","West Coast IPA 5 Minute Window","IPA stile West Coast secca e agrumata","Crisp citrusy West Coast IPA",6,"1",[],""],{staffOnly:true}),
+Object.assign(["Leffe Rouge","Leffe Rouge","Abbazia ambrata corposa e maltata","Full-bodied malty amber abbey beer",6,"1",[],""],{staffOnly:true}),
+Object.assign(["Guinness","Guinness","Stout irlandese cremosa alla spina","Creamy Irish draft stout",6.5,"1",[],""],{staffOnly:true})]}
 ];
 
 
@@ -802,7 +805,7 @@ function applyCatalogSnapshot(snapshot){
  }
  const mappedCodes=new Set();
  for(const category of M)for(const item of category.i){
-  restoreCatalogText(item);if(isHiddenMenuItem(item))continue;
+  restoreCatalogText(item);if(item.staffOnly||isHiddenMenuItem(item))continue;
   const menuName=normalizeProductName(item[1]||item[0]),lookupName=MENU_PRODUCT_ALIASES[menuName]||item[1]||item[0],expectedCode=expectedMenuCode(item);
   const p=expectedCode!==null?productByCode.get(expectedCode):productByName.get(normalizeProductName(lookupName));
   if(p){knownMenuCodes.set(item,Number(p.bacco_code));mappedCodes.add(Number(p.bacco_code))}
@@ -816,7 +819,7 @@ function applyCatalogSnapshot(snapshot){
  }
  let mapped=0,customizable=0,unmapped=0,unavailable=0;
  M.forEach(category=>(category.i||[]).forEach(item=>{
-  if(isHiddenMenuItem(item))return;
+  if(item.staffOnly||isHiddenMenuItem(item))return;
   const expectedCode=expectedMenuCode(item),menuName=normalizeProductName(item[1]||item[0]),lookupName=MENU_PRODUCT_ALIASES[menuName]||item[1]||item[0];
   const p=expectedCode!==null?productByCode.get(expectedCode):productByName.get(normalizeProductName(lookupName));
   if(p)knownMenuCodes.set(item,Number(p.bacco_code));
@@ -934,6 +937,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  const commercialEnglishName=["Burger di Pollo","I Tegami dello Chef","Le Specialità"].includes(x[7]),mainName=x.catalogText?(lang==="it"?x[0]:x[1]):commercialEnglishName?x[1]:(lang==="it"?x[0]:x[1]),hasDifferentName=x[0]!==x[1],englishSecondaryName=MENU_EN_SECONDARY_NAMES[x[1]]||"",secName=x.catalogText?(lang==="it"?x.catalogText.subtitle_it:x.catalogText.subtitle_en):!hasDifferentName?"":lang==="it"?x[1]:englishSecondaryName,desc=lang==="it"?x[2]:x[3],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
  const hideGenericAllergenNotice=[1500,1600,1950,2100,2900].some(code=>catalogCategoryMap.get(code)===M[catIdx]);
  const allergenMarkup=hideGenericAllergenNotice&&!alg?"":alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
+ if(x.staffOnly)return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'<small class="ds"><br>'+(lang==="en"?"Order with staff":"Ordina al personale")+'</small></div></div>';
  if(isBeer||(needsDineInFlag(M[catIdx],x)&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return '<div class="row"><div><div class="nm">'+esc(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+esc(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+esc(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
@@ -952,7 +956,7 @@ function rMenu(){
     let count=0;
     M.forEach((c,ci)=>{
       c.i.forEach((x,ji)=>{
-        if(!isVisibleMenuItem(x)||(c.liveDraft&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
+        if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
         const hay=(x[0]+" "+x[1]+" "+x[2]+" "+x[3]+" "+x[7]).toLowerCase();
         if(hay.includes(q)){
           count++;
@@ -966,7 +970,7 @@ function rMenu(){
   const c=M[cat];
   let lastSub="",body="";
   c.i.forEach((x,j)=>{
-    if(!isVisibleMenuItem(x)||(c.liveDraft&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
+    if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
     if(x[7] && x[7]!==lastSub){
       lastSub=x[7];
       const subgroupLabels={"Burger di Pollo":{it:"Burger di Pollo",en:"Chicken Burgers"},"I Tegami dello Chef":{it:"I Tegami dello Chef",en:"Chef\'s Skillet Burgers"},"Le Specialità":{it:"Le Specialità",en:"Our Specialties"},"Salse Extra (€ 0,50)":{it:"Salse Extra (€ 0,50)",en:"Extra Sauces (€0.50)"},"Salse Premium (€ 1,00)":{it:"Salse Premium (€ 1,00)",en:"Premium Sauces (€1.00)"},"Le Specialità al Forno del Pub":{it:"Le Specialità al Forno del Pub",en:"Pub Oven Specials"},"Pasta Fresca con i Sughi del Pub":{it:"Pasta Fresca con i Sughi del Pub",en:"Fresh Pasta with Pub Sauces"},"Angus Burger (175g / 350g)":{it:"Angus Burger (175g / 350g)",en:"Angus Burgers (175g / 350g)"}};body+=`<div class="subh">${esc(subgroupLabels[lastSub]?.[lang]||lastSub)}</div>`;
