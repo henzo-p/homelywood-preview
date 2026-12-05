@@ -718,19 +718,7 @@ const M=[
 ["Controfiletto di Black Angus allo Spiedo*","Asado*","500 gr di controfiletto di Black Angus australiano cucinato allo spiedo","500 gr of tender grilled Australian Black Angus sirloin cooked on a skewer",36,"1",[],""],
 ["Grigliata Mista Churrasco (Consigliato per 2 persone)*","Maxi Churrasco (Recommended for 2 people)*","Selezione abbondante di carne alla griglia: pollo marinato, punta di sottofesa, controfiletto, salsiccia, cucinata allo spiedo","A generous selection of grilled meats (marinated chicken, picanha, Black Angus sirloin, pork sausage) cooked on a skewer",48,"1, 12",[],""]
 ]},
-{t:"Birre alla spina",de:"Bier am Zapfhahn",en:"Draft Beers",s:"Da consumare al locale · Quotazioni live in Borsa della Birra",sen:"Draft beers served at the pub",nw:0,nb:1,i:[
-["Ganesha Double IPA","Ganesha Double IPA","Double IPA luppolata e intensa","Hoppy intense Double IPA",7,"1",[],""],
-["West Coast IPA 5 Minute Window","West Coast IPA 5 Minute Window","IPA stile West Coast secca e agrumata","Crisp citrusy West Coast IPA",6,"1",[],""],
-["Luppoloid IPA","Luppoloid IPA","IPA aromatica bilanciata","Balanced aromatic IPA",6,"1",[],""],
-["Franziskaner Weiss","Franziskaner Weiss","Birra di frumento bavarese non filtrata","Unfiltered Bavarian wheat beer",6,"1",[],""],
-["White Shock White IPA","White Shock White IPA","White IPA fresca con note speziate","Fresh spiced White IPA",6,"1",[],""],
-["Pilsner Urquell","Pilsner Urquell","Lager ceca originale dal gusto luppolato","Original Czech pilsner",6,"1",[],""],
-["Ichnusa Non Filtrata","Ichnusa Non Filtrata","Lager sarda non filtrata","Unfiltered Sardinian lager",5,"1",[],""],
-["Leffe Rouge","Leffe Rouge","Abbazia ambrata corposa e maltata","Full-bodied malty amber abbey beer",6,"1",[],""],
-["Hoegaarden","Hoegaarden","Blanche belga con scorza d'arancia e coriandolo","Belgian witbier with orange peel & coriander",6,"1",[],""],
-["Spaten","Spaten","Helles bavarese morbida e dissetante","Smooth Bavarian Helles",5,"1",[],""],
-["Guinness","Guinness","Stout irlandese cremosa alla spina","Creamy Irish draft stout",6.5,"1",[],""]
-]}
+{t:"Birre alla spina",en:"Draft Beers",s:"Da consumare al locale",sen:"Served at the pub",nw:0,nb:0,liveDraft:true,i:[]}
 ];
 
 
@@ -790,7 +778,7 @@ const VARIATION_EN_LABELS={3401:"Buffalo style",3402:"Mexican style",3405:"+ BBQ
 const catalogEN=new Map();function variationDisplayLabel(v,language){if(language!=="en")return v.label;const translated=String(v.label_en||catalogEN.get(Number(v.code))||VARIATION_EN_LABELS[Number(v.code)]||v.label);const plus=window.hwPlusLimit.isPlus(v);return plus?(window.hwPlusLimit.isPlus({label:translated})?translated:"+ "+translated.trimStart()):translated.replace(/^[\t\n\v\f\r ]*\+\s*/,"")}
 function variantDisplayLabel(label,language){const value=String(label||"");return language==="en"?value.replace(/(\d+)\s*pz\b/gi,"$1 pcs"):value}
 function visibleCustomOptions(item){const mods=item[9]||[];return priceOptions(item).length>1&&DOUBLE_BURGER_PRODUCTS.has(Number(item[8]))?mods.filter(v=>Number(v.code)!==3521):mods}
-const CATEGORY_CODES_BY_INDEX=[9030,2200,9031,null,9032,9033,9034,9035,2300,2500,9036,2800,null];
+const CATEGORY_CODES_BY_INDEX=[9030,2200,9031,null,9032,9033,9034,9035,2300,2500,9036,2800,1600];
 const catalogOriginalCategory=new WeakMap(M.map(c=>[c,{t:c.t,en:c.en,s:c.s,sen:c.sen}]));
 const catalogOriginalItem=new WeakMap(M.flatMap(c=>c.i.map(x=>[x,[...x.slice(0,8)]])));
 const catalogCategoryMap=new Map(CATEGORY_CODES_BY_INDEX.flatMap((code,i)=>code!=null&&M[i]&& !M[i].nb?[[code,M[i]]]:[]));
@@ -810,7 +798,7 @@ function applyCatalogSnapshot(snapshot){
   if(!target)continue;
   const orig=catalogOriginalCategory.get(target);
   if(orig)Object.assign(target,orig);
-  if(c.text){const prefix=orig?.t.match(/^\d+\.\s*/)?.[0]||"";target.t=prefix+c.text.name_it;target.en=prefix+c.text.name_en;target.s=c.text.subtitle_it;target.sen=c.text.subtitle_en;}
+  if(c.text&&!target.liveDraft){const prefix=orig?.t.match(/^\d+\.\s*/)?.[0]||"";target.t=prefix+c.text.name_it;target.en=prefix+c.text.name_en;target.s=c.text.subtitle_it;target.sen=c.text.subtitle_en;}
  }
  const mappedCodes=new Set();
  for(const category of M)for(const item of category.i){
@@ -964,7 +952,7 @@ function rMenu(){
     let count=0;
     M.forEach((c,ci)=>{
       c.i.forEach((x,ji)=>{
-        if(!isVisibleMenuItem(x))return;
+        if(!isVisibleMenuItem(x)||(c.liveDraft&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
         const hay=(x[0]+" "+x[1]+" "+x[2]+" "+x[3]+" "+x[7]).toLowerCase();
         if(hay.includes(q)){
           count++;
@@ -978,7 +966,7 @@ function rMenu(){
   const c=M[cat];
   let lastSub="",body="";
   c.i.forEach((x,j)=>{
-    if(!isVisibleMenuItem(x))return;
+    if(!isVisibleMenuItem(x)||(c.liveDraft&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
     if(x[7] && x[7]!==lastSub){
       lastSub=x[7];
       const subgroupLabels={"Burger di Pollo":{it:"Burger di Pollo",en:"Chicken Burgers"},"I Tegami dello Chef":{it:"I Tegami dello Chef",en:"Chef\'s Skillet Burgers"},"Le Specialità":{it:"Le Specialità",en:"Our Specialties"},"Salse Extra (€ 0,50)":{it:"Salse Extra (€ 0,50)",en:"Extra Sauces (€0.50)"},"Salse Premium (€ 1,00)":{it:"Salse Premium (€ 1,00)",en:"Premium Sauces (€1.00)"},"Le Specialità al Forno del Pub":{it:"Le Specialità al Forno del Pub",en:"Pub Oven Specials"},"Pasta Fresca con i Sughi del Pub":{it:"Pasta Fresca con i Sughi del Pub",en:"Fresh Pasta with Pub Sauces"},"Angus Burger (175g / 350g)":{it:"Angus Burger (175g / 350g)",en:"Angus Burgers (175g / 350g)"}};body+=`<div class="subh">${esc(subgroupLabels[lastSub]?.[lang]||lastSub)}</div>`;
@@ -993,7 +981,7 @@ const HW_OPTIONAL_TONICS=Object.freeze([1520,1533,1534,1542]);
 const HW_GIN_CATEGORY_CODE=2900;
 let optionalGinChoice=null;
 function isOptionalGinCategory(category){return !!category&&catalogCategoryMap.get(HW_GIN_CATEGORY_CODE)===category}
-function needsDineInFlag(category,item){return !!category&&(isOptionalGinCategory(category)||catalogCategoryMap.get(1500)===category||category.catalogNew===true||item?.catalogNew===true)}
+function needsDineInFlag(category,item){return !!category&&(category.liveDraft===true||isOptionalGinCategory(category)||catalogCategoryMap.get(1500)===category||category.catalogNew===true||item?.catalogNew===true)}
 function menuCartReady(k,requireDineIn=false){
  if(typeof k!=="string"||!/^\d+\.\d+\.\d+$/.test(k))return null;
  const [a,b,c]=k.split(".").map(Number),category=M[a],item=category?.i[b];
