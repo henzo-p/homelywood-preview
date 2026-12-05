@@ -115,6 +115,11 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 }
 @media(max-width:350px){.hw-sala .tables{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-sala .product{grid-template-columns:minmax(0,1fr)}.hw-sala .product::before{display:none}.hw-sala .product span,.hw-sala .product strong{grid-column:1}.hw-sala .scanbar .btn{font-size:14px}}
 
+#quickCloseBar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:8px 0}
+#quickCloseBar[hidden]{display:none}
+#quickCloseBar .btn{min-height:44px}
+#quickCloseStatus{margin:0}
+#quickCloseStatus:empty{display:none}
 #salaQuickActions[hidden],#salaSendStatus[hidden],#salaSendStatus button[hidden]{display:none}.sala-quick-actions{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}.sala-quick-actions .btn{min-height:44px;text-align:left}.sala-submit-status{margin:0 0 10px}.sala-submit-status button{margin-top:5px}.sala-submit-status strong{display:block}.sala-submit-status p{margin:.25rem 0}.sala-activity-row:has(.sala-person-approval){flex-wrap:wrap}.sala-person-approval{flex:1 1 100%;gap:5px}.sala-person-approval .btn{min-height:44px}#salaActivityButton{position:relative}
 #salaActivityButton[hidden],#salaActivityBadge[hidden]{display:none!important}
 #salaActivityButton svg{width:20px;height:20px}
@@ -135,10 +140,11 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 <div id="msg" class="notice" role="status">Connessione staging…</div>
 <div id="salaLayout" hidden><section id="salaSendStatus" class="notice sala-submit-status" hidden aria-labelledby="salaSendTitle"><strong id="salaSendTitle" role="status"></strong><p id="salaSendDetail"></p><button class="btn" type="button" id="salaSendVerify" hidden>Verifica esito</button> <button class="btn" type="button" id="salaSendRetry" hidden>Riprova lo stesso invio</button></section><div class="scanbar"><button class="btn primary" id="scan">▦ Scansiona QR tavolo</button><button class="btn" id="manual">Numero tavolo</button><button class="btn" id="refresh">Aggiorna tavoli e menu</button></div>
 <section class="panel" id="hw53InboxPanel" style="margin-bottom:12px" aria-labelledby="hw53InboxTitle"><div class="heading"><h2 id="hw53InboxTitle">Richieste cliente · MANGIA QUI</h2><button class="btn" type="button" id="hw53InboxRefresh">Aggiorna richieste</button></div><p class="muted" id="hw53InboxStatus" role="status" aria-live="polite">Modulo in verifica…</p><div id="hw53InboxRows"></div></section><div class="layout"><section class="panel"><div class="heading"><h2>Tavoli</h2><span class="muted" id="tableCount">—</span></div><div class="tools"><input id="table" placeholder="Numero tavolo" inputmode="numeric" autocomplete="off"><button class="btn" id="selectNumber">Apri / seleziona</button></div><div id="salaQuickActions" class="sala-quick-actions" role="group" aria-label="Azioni da fare sui tavoli" hidden></div><div id="tables" class="tables"></div><p class="foot">Sessioni aperte condivise nello staging e comande attive. L'anagrafica completa Bacco non è ancora collegata.</p><div id="tableReadStatus" class="muted" role="status"></div><div id="transferInbox" aria-live="polite"></div></section>
-<section class="panel"><div class="heading"><h2 id="title">Seleziona un tavolo</h2><span class="pill" id="tableStatus">—</span></div><div id="detail" class="muted">Scansiona il QR oppure inserisci il numero.</div>
+<section class="panel"><div class="heading"><h2 id="title" tabindex="-1">Seleziona un tavolo</h2><span class="pill" id="tableStatus">—</span></div><div id="detail" class="muted">Scansiona il QR oppure inserisci il numero.</div>
+<div id="quickCloseBar" hidden><button class="btn" id="quickClose" type="button" aria-describedby="quickCloseStatus" disabled>Chiudi tavolo</button><p id="quickCloseStatus" class="muted" role="status"></p></div>
 <div id="orderArea" hidden><div class="notice" id="paymentInfo"></div><div id="sentOrders"></div><div class="heading"><h2>Aggiungi al conto</h2><span class="muted">Catalogo reale</span></div><div class="tools"><input id="search" placeholder="Cerca piatto, bevanda…" autocomplete="off"></div><div id="cats" class="chips"></div><div class="chips" id="salaQuickDrinks"></div><div id="products" class="products"></div>
 <div class="people"><div class="heading"><h2>Persone al tavolo</h2><button class="btn" id="addPerson">＋ Aggiungi persona</button></div><div id="peopleList" class="peoplegrid"></div><p class="foot">Coperti condivisi nello staging. Attribuzioni degli articoli ancora limitate alla bozza locale.</p></div>
-<div class="summary"><div class="heading"><h2>Riepilogo</h2><span class="muted" id="itemCount">0 articoli</span></div><div id="cart"></div><textarea class="field" id="notes" placeholder="Note per la cucina"></textarea><div class="line total"><span>Totale bozza</span><span id="total">€ 0,00</span></div><div id="splitSummary"></div><div class="actions"><button class="btn primary" id="send">Invia comanda</button><button class="btn" id="clear">Svuota bozza</button><button class="btn" id="showClose">Riepilogo conto</button><button class="btn" id="quickClose" disabled>Chiudi tavolo</button></div><p id="quickCloseStatus" class="foot" role="status"></p><div class="actions"><button class="btn full" id="transfer" disabled>Richiedi passaggio tavolo</button></div><p class="foot" id="feedback" role="status"></p></div></div></section></div></div><p class="foot">STAGING · Pagamenti in sola lettura. Apertura e coperti condivisi; attribuzioni individuali in bozza locale; invio comande tramite RPC esistente. Nessuna stampa Bacco.</p><div id="variantModal" class="modalback" hidden><section class="modal"><div class="row"><h2 id="variantTitle">Configura prodotto</h2><button class="btn" id="variantClose">Chiudi</button></div><p class="muted" id="variantHint">Seleziona le opzioni Bacco compatibili.</p><div id="variantList"></div><label class="field" id="salaGinMixerField" hidden>Tonica facoltativa <select id="salaGinMixer"><option value="">Solo gin</option></select></label><div class="line total" style="margin-top:12px"><span>Prezzo unitario</span><span id="variantTotal">€ 0,00</span></div><div class="actions"><button class="btn primary" id="variantAdd">Aggiungi al conto</button></div></section></div></main><div id="modalRoot"></div>
+<div class="summary"><div class="heading"><h2>Riepilogo</h2><span class="muted" id="itemCount">0 articoli</span></div><div id="cart"></div><textarea class="field" id="notes" placeholder="Note per la cucina"></textarea><div class="line total"><span>Totale bozza</span><span id="total">€ 0,00</span></div><div id="splitSummary"></div><div class="actions"><button class="btn primary" id="send">Invia comanda</button><button class="btn" id="clear">Svuota bozza</button><button class="btn" id="showClose">Riepilogo conto</button></div><div class="actions"><button class="btn full" id="transfer" disabled>Richiedi passaggio tavolo</button></div><p class="foot" id="feedback" role="status"></p></div></div></section></div></div><p class="foot">STAGING · Pagamenti in sola lettura. Apertura e coperti condivisi; attribuzioni individuali in bozza locale; invio comande tramite RPC esistente. Nessuna stampa Bacco.</p><div id="variantModal" class="modalback" hidden><section class="modal"><div class="row"><h2 id="variantTitle">Configura prodotto</h2><button class="btn" id="variantClose">Chiudi</button></div><p class="muted" id="variantHint">Seleziona le opzioni Bacco compatibili.</p><div id="variantList"></div><label class="field" id="salaGinMixerField" hidden>Tonica facoltativa <select id="salaGinMixer"><option value="">Solo gin</option></select></label><div class="line total" style="margin-top:12px"><span>Prezzo unitario</span><span id="variantTotal">€ 0,00</span></div><div class="actions"><button class="btn primary" id="variantAdd">Aggiungi al conto</button></div></section></div></main><div id="modalRoot"></div>
 <dialog id="salaActivityDialog" aria-labelledby="salaActivityTitle"><div class="heading"><h2 id="salaActivityTitle">Attività Sala</h2><button class="btn" id="closeSalaActivity" type="button" aria-label="Chiudi attività">Chiudi</button></div><p class="muted" id="salaActivityStatus" role="status"></p><div id="salaActivityRows"></div></dialog>
 <script type="module">
 const U='https://osilbdyogneeeaeaudns.supabase.co',K='sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg',$=x=>document.getElementById(x),eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n||0),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let sb,items=[],prods=[],cats=[],cat='Tutti',table='',canCreate=false,authorized=false,sending=false,uncertain=false;let actorId='',actorName='',activePerson=1,stopQrScanner=null,scanEpoch=0,configEpoch=0,tableReadEpoch=0;const drafts=new Map(),openOrders=new Map(),sessions=new Map();let sessionBusy=false,canEdit=false,sessionFresh=false,transferBusy=false,transferFresh=false,transferEpoch=0;let transfers=[];const cents=n=>Math.round(Number(n)*100),lineCents=x=>(cents(x.price)+x.options.reduce((s,o)=>s+cents(o.price),0))*x.qty;
@@ -254,59 +260,86 @@ function quickCloseStatus(message){$('quickCloseStatus').textContent=message}
 let quickCloseBusy=false;
 function quickCloseReady(){
  const v=sessions.get(table);
- return !!(authorized&&table&&v&&sessionFresh&&!drafts.get(table)?.stale&&!sessionBusy&&!sending&&!uncertain&&!transferBusy&&!assignmentBusy&&!hw53InboxBusy&&!quickCloseBusy);
+ return !!(authorized&&table&&v&&sessionFresh&&!drafts.get(table)?.stale&&!sessionBusy&&!sending&&!uncertain
+  &&!transferBusy&&!assignmentBusy&&!hw53InboxBusy&&!activitySaving&&!quickCloseBusy);
 }
 function quickCloseHasDraft(){return !!(items.length||$('notes').value.trim())}
-function updateQuickClose(){const b=$('quickClose');if(b)b.disabled=!quickCloseReady()}
+function updateQuickClose(){
+ $('quickCloseBar').hidden=!sessions.has(table);
+ $('quickClose').disabled=!quickCloseReady();
+}
+function floorCloseError(e){
+ if(e?.code==='42501')return 'Può chiudere il responsabile del tavolo o un gestore abilitato.';
+ if(e?.code==='40001')return 'Il tavolo o i coperti sono cambiati. Aggiorna e riprova.';
+ const messages={
+  'Pending customer requests: resolve in Sala':'Prima approva o rifiuta le richieste QR in attesa.',
+  'Pending responsibility transfer':'Completa o annulla il passaggio del tavolo.',
+  'Orders still in preparation':'Ci sono comande ancora in lavorazione. Verifica Cucina e Bar.',
+  'Pending void notices: acknowledge first':'Il reparto deve confermare gli storni prima della chiusura.',
+  'Checkout reserved: contact cash desk':'Conto riservato. Completa la verifica in Cassa.',
+  'Unsettled or inconsistent bill':'Il conto va saldato o verificato in Cassa.',
+  'Table is not empty':'Il tavolo è cambiato. Aggiorna il conto prima di chiudere.',
+  'Session unavailable':'La sessione non è più disponibile. Aggiorna i tavoli.'
+ };
+ return messages[e?.message]||'Chiusura da verificare. Aggiorna i tavoli prima di riprovare.';
+}
 async function beginQuickClose(){
  if(!quickCloseReady())return;
  if(quickCloseHasDraft()){quickCloseStatus('C’è una bozza non inviata. Inviala o svuotala prima di chiudere.');return;}
  const n=table,v=sessions.get(n);
- quickCloseBusy=true;updateQuickClose();quickCloseStatus('Verifico il conto del tavolo '+n+'…');
+ quickCloseBusy=true;updateQuickClose();quickCloseStatus('Verifico il tavolo '+n+'…');
  let check;
  try{
-  const area='cash';
-  const [view,close,bill]=await Promise.all([
-   sb.rpc('staff_has_operation_access',{p_area_key:area,p_operation_key:'view_orders'}),
-   sb.rpc('staff_has_operation_access',{p_area_key:area,p_operation_key:'close_cash'}),
-   sb.rpc('sala_payment_summary',{p_session:v.id})
-  ]);
+  const {data:b,error}=await sb.rpc('sala_staff_close_options',{p_session:v.id});
   if(table!==n||sessions.get(n)?.id!==v.id)return;
-  if(view.error||close.error||bill.error)throw Error('Controlli non disponibili. Riprova.');
-  if(view.data!==true||close.data!==true)throw Error('Serve il permesso di chiusura Cassa.');
-  const b=bill.data;
-  if(b?.session_id!==v.id||!Number.isSafeInteger(Number(b.session_revision))||b.remaining_cents==null||b.overpaid_cents==null||!Number.isSafeInteger(Number(b.remaining_cents))||!Number.isSafeInteger(Number(b.overpaid_cents))||b.reconciliation_required!==false)throw Error('Conto non verificabile: controlla in Cassa.');
-  if(Number(b.remaining_cents)!==0||Number(b.overpaid_cents)!==0)throw Error('Residuo '+eur(Number(b.remaining_cents)/100)+'. La chiusura ordinaria non annulla il residuo.');
-  check={table:n,id:v.id,revision:Number(b.session_revision)};
- }catch(e){if(table===n)quickCloseStatus(e.message);}
- finally{quickCloseBusy=false;updateQuickClose()}
+  if(error)throw error;
+  if(b?.mode==='closed'){quickCloseStatus('Questo tavolo risulta già chiuso. Aggiorna i tavoli.');return;}
+  if(b?.session_id!==v.id||!Number.isSafeInteger(b.revision)||!Number.isSafeInteger(b.cover_revision)
+    ||!Number.isSafeInteger(b.remaining_cents))throw Error('Esito non verificabile');
+  const status={
+   balance:'Residuo '+eur(b.remaining_cents/100)+'. Salda il conto in Cassa.',
+   review:'Il conto richiede una verifica in Cassa.'
+  };
+  if(status[b.mode]){quickCloseStatus(status[b.mode]);return;}
+  if(!['ready','empty'].includes(b.mode))throw Error('Esito non verificabile');
+  check={table:n,id:v.id,revision:b.revision,coverRevision:b.cover_revision,removeCovers:b.mode==='empty',remaining:b.remaining_cents};
+ }catch(e){if(table===n)quickCloseStatus(floorCloseError(e));}
+ finally{quickCloseBusy=false;updateQuickClose();}
  if(!check||!quickCloseReady()||quickCloseHasDraft())return;
+ const detail=check.removeCovers
+  ?'Il conto contiene solo '+eur(check.remaining/100)+' di coperti. Conferma se il tavolo è rimasto inutilizzato.'
+  :'Il residuo è a zero. Il conto resterà nello storico.';
+ modal('Chiudi tavolo '+check.table,'<p>'+esc(detail)+'</p>',
+  '<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmQuickClose">'+(check.removeCovers?'Rimuovi coperti e chiudi':'Conferma chiusura')+'</button>');
  quickCloseStatus('');
- modal('Chiudi tavolo '+check.table,'<p>Scegli il motivo per confermare. Nessun incasso o comanda viene cancellato.</p>','<button class="btn" id="modalCancel">Indietro</button><button class="btn primary" id="confirmQuickCloseTest">TEST</button>');
  $('modalCancel').onclick=closeScanner;
  $('modalCancel').focus();
- $('confirmQuickCloseTest').onclick=()=>commitQuickClose(check);
+ $('confirmQuickClose').onclick=()=>commitQuickClose(check);
 }
 async function commitQuickClose(c){
  if(!quickCloseReady()||quickCloseHasDraft()||table!==c.table||sessions.get(table)?.id!==c.id||Number(sessions.get(table).revision)!==c.revision){
   closeScanner();quickCloseStatus('Il tavolo è cambiato. Aggiorna e riprova.');return;
  }
- $('confirmQuickCloseTest').disabled=true;$('modalCancel').disabled=true;
+ $('confirmQuickClose').disabled=true;$('modalCancel').disabled=true;
  sessionBusy=true;quickCloseBusy=true;cart();
  let ok=false;
  try{
-  const {data,error}=await sb.rpc('sala_close_table',{p_session:c.id,p_revision:c.revision});
+  const {data,error}=await sb.rpc('sala_staff_close_table',{
+   p_session:c.id,p_revision:c.revision,p_cover_revision:c.coverRevision,p_remove_covers:c.removeCovers
+  });
   if(error)throw error;
   const closed=Array.isArray(data)?data[0]:data;
   if(closed?.id!==c.id||!closed.closed_at)throw Error('Chiusura non confermata dal server.');
   ok=true;closeScanner();
-  sessions.delete(c.table);drafts.delete(c.table);openOrders.delete(c.table);table=null;items=[];
-  $('table').value='';$('orderArea').hidden=true;renderTables();
- }catch(e){
+  sessions.delete(c.table);drafts.delete(c.table);openOrders.delete(c.table);table='';items=[];
+  $('table').value='';$('orderArea').hidden=true;
+  $('tableStatus').textContent='—';$('detail').textContent='Tavolo '+c.table+' chiuso.';
+  $('title').textContent='Seleziona un tavolo';$('title').focus({preventScroll:true});
+  renderTables();
+ } catch(e){
   closeScanner();
-  const messages={'Pending customer requests: resolve in Sala':'Prima approva o rifiuta le richieste QR in attesa.','Pending responsibility transfer':'C’è un passaggio di tavolo in attesa.','Orders still in preparation':'Ci sono comande ancora in preparazione.','Pending void notices: acknowledge first':'Il reparto deve confermare gli storni prima della chiusura.','Checkout reserved: contact cash desk':'Conto riservato: verifica in Cassa.','Session changed':'Il tavolo è cambiato. Aggiorna e riprova.'};
-  quickCloseStatus(messages[e.message]||'Chiusura non confermata: verifica il conto in Cassa.');
- }finally{
+  quickCloseStatus(floorCloseError(e));
+ } finally{
   sessionBusy=false;quickCloseBusy=false;
   await tables().catch(()=>{});
   if(ok)$('tableReadStatus').textContent='Tavolo '+c.table+' chiuso.';
@@ -315,7 +348,7 @@ async function commitQuickClose(c){
 }
 $('quickClose').onclick=beginQuickClose;
 
-function showClose(){const rows=openOrders.get(table)||[];const sent=rows.reduce((s,o)=>s+cents(o.total),0),draft=items.reduce((s,x)=>s+lineCents(x),0);modal('Riepilogo · Tavolo '+table,'<div class="line"><span>Comande attive registrate</span><b>'+eur(sent/100)+'</b></div><div class="line"><span>Bozza non inviata</span><b>'+eur(draft/100)+'</b></div><p>Non è un saldo certificato. Incassi e chiusura conto saranno gestiti dalla Cassa.</p>','<button class="btn" id="modalCancel">Chiudi</button>');$('modalCancel').onclick=closeScanner}
+function showClose(){const rows=openOrders.get(table)||[];const sent=rows.reduce((s,o)=>s+cents(o.total),0),draft=items.reduce((s,x)=>s+lineCents(x),0);modal('Riepilogo · Tavolo '+table,'<div class="line"><span>Comande attive registrate</span><b>'+eur(sent/100)+'</b></div><div class="line"><span>Bozza non inviata</span><b>'+eur(draft/100)+'</b></div><p>Il saldo verificato è nel conto del tavolo. Gli incassi si registrano in Cassa.</p>','<button class="btn" id="modalCancel">Chiudi</button>');$('modalCancel').onclick=closeScanner}
 window.addEventListener('pagehide',closeScanner);
 let salaReceipt=null,salaReceiptLoading=false;
 const salaUuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
