@@ -141,6 +141,7 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 <div id="salaLayout" hidden><section id="salaSendStatus" class="notice sala-submit-status" hidden aria-labelledby="salaSendTitle"><strong id="salaSendTitle" role="status"></strong><p id="salaSendDetail"></p><button class="btn" type="button" id="salaSendVerify" hidden>Verifica esito</button> <button class="btn" type="button" id="salaSendRetry" hidden>Riprova lo stesso invio</button></section><div class="scanbar"><button class="btn primary" id="scan">▦ Scansiona QR tavolo</button><button class="btn" id="manual">Numero tavolo</button><button class="btn" id="refresh">Aggiorna tavoli e menu</button></div>
 <section class="panel" id="hw53InboxPanel" style="margin-bottom:12px" aria-labelledby="hw53InboxTitle"><div class="heading"><h2 id="hw53InboxTitle">Richieste cliente · MANGIA QUI</h2><button class="btn" type="button" id="hw53InboxRefresh">Aggiorna richieste</button></div><p class="muted" id="hw53InboxStatus" role="status" aria-live="polite">Modulo in verifica…</p><div id="hw53InboxRows"></div></section><div class="layout"><section class="panel"><div class="heading"><h2>Tavoli</h2><span class="muted" id="tableCount">—</span></div><div class="tools"><input id="table" placeholder="Numero tavolo" inputmode="numeric" autocomplete="off"><button class="btn" id="selectNumber">Apri / seleziona</button></div><div id="salaQuickActions" class="sala-quick-actions" role="group" aria-label="Azioni da fare sui tavoli" hidden></div><div id="tables" class="tables"></div><p class="foot">Sessioni aperte condivise nello staging e comande attive. L'anagrafica completa Bacco non è ancora collegata.</p><div id="tableReadStatus" class="muted" role="status"></div><div id="transferInbox" aria-live="polite"></div></section>
 <section class="panel"><div class="heading"><h2 id="title" tabindex="-1">Seleziona un tavolo</h2><span class="pill" id="tableStatus">—</span></div><div id="detail" class="muted">Scansiona il QR oppure inserisci il numero.</div>
+<div id="tableRestartBar" class="notice" hidden><span id="tableRestartStatus" role="status"></span> <button class="btn primary" type="button" id="restartSameTable">Riapri tavolo</button></div>
 <div id="quickCloseBar" hidden><button class="btn" id="quickClose" type="button" aria-describedby="quickCloseStatus" disabled>Chiudi tavolo</button><p id="quickCloseStatus" class="muted" role="status"></p></div>
 <div id="orderArea" hidden><div class="notice" id="paymentInfo"></div><div id="sentOrders"></div><div class="heading"><h2>Aggiungi al conto</h2><span class="muted">Catalogo reale</span></div><div class="tools"><input id="search" placeholder="Cerca piatto, bevanda…" autocomplete="off"></div><div id="cats" class="chips"></div><div class="chips" id="salaQuickDrinks"></div><div id="products" class="products"></div>
 <div class="people"><div class="heading"><h2>Persone al tavolo</h2><button class="btn" id="addPerson">＋ Aggiungi persona</button></div><div id="peopleList" class="peoplegrid"></div><p class="foot">Coperti condivisi nello staging. Attribuzioni degli articoli ancora limitate alla bozza locale.</p></div>
@@ -180,7 +181,7 @@ function acceptSession(v){tableReadEpoch++;sessions.set(String(v.table_number),v
 function canIncrease(){const v=sessions.get(table);return !!(authorized&&canEdit&&sessionFresh&&v&&!sessionBusy&&!sending&&!uncertain&&Number(v.covers)<60)}
 function localTable(id,covers=0){return {id,people:Array.from({length:covers},(_,i)=>({id:i+1,name:'Persona '+(i+1)})),items:[],notes:'',openedLocally:covers>0,ownerId:covers>0?actorId:null,ownerName:covers>0?actorName:null}}
 function parseTableCode(raw){const s=String(raw||'').trim();const m=s.match(/^(?:(?:TABLE|TAVOLO)[\/:=_-]?)?(\d{1,4})$/i)||s.match(/[?&]table=(\d{1,4})(?:[&#]|$)/i);const n=Number(m?.[1]);return Number.isSafeInteger(n)&&n>=1&&n<=9999?String(n):null}
-function selectTable(id){if(sending||uncertain||sessionBusy||!authorized)return false;configEpoch++;$('variantModal').hidden=true;if(!drafts.has(id))drafts.set(id,localTable(id));table=id;const d=drafts.get(id),v=sessions.get(id);syncDraft(id);items=d.items;quickCloseStatus('');activePerson=d.people[0]?.id||0;$('table').value=id;$('notes').value=d.notes;$('orderArea').hidden=false;$('title').textContent='Tavolo '+id+(v?.table_alias?' · '+v.table_alias:'');renderTables();renderDetail();products();cart();return true}
+function selectTable(id){if(sending||uncertain||sessionBusy||!authorized)return false;configEpoch++;$('variantModal').hidden=true;if(!drafts.has(id))drafts.set(id,localTable(id));table=id;const d=drafts.get(id),v=sessions.get(id);syncDraft(id);items=d.items;quickCloseStatus('');activePerson=d.people[0]?.id||0;clearRestartTable();$('table').value=id;$('notes').value=d.notes;$('orderArea').hidden=false;$('title').textContent='Tavolo '+id+(v?.table_alias?' · '+v.table_alias:'');renderTables();renderDetail();products();cart();return true}
 function closeScanner(){scanEpoch++;stopQrScanner?.();stopQrScanner=null;$('modalRoot').innerHTML=''}
 function modal(title,body,actions){closeScanner();$('modalRoot').innerHTML='<div class="modalback"><section class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3>'+body+'<div class="actions">'+actions+'</div></section></div>'}
 async function openTableFromQR(raw){if(!authorized||sending||uncertain||sessionBusy)return;
@@ -257,7 +258,9 @@ async function loadTransfers(){const epoch=++transferEpoch;const {data,error}=aw
 async function requestTransfer(){const v=sessions.get(table);if($('transfer').disabled||!v)return;const id=v.id;transferBusy=true;renderTransferInbox();try{const {data,error}=await sb.rpc('sala_transfer_targets');if(error)throw error;const list=data||[];if(!list.length){modal('Passaggio tavolo','<p>Nessun altro operatore autorizzato disponibile. Crea o abilita un secondo account Sala.</p>','<button class="btn" id="modalCancel">Chiudi</button>');$('modalCancel').onclick=closeScanner;return}modal('Passaggio · Tavolo '+v.table_number,'<p>Il responsabile non cambia fino all’accettazione.</p><label for="transferTarget">Nuovo responsabile</label><select class="field" id="transferTarget">'+list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.display_name)+'</option>').join('')+'</select><p id="transferError" role="status"></p>','<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmTransfer">Invia richiesta</button>');$('modalCancel').onclick=closeScanner;$('confirmTransfer').onclick=async()=>{if(transferBusy||sending||sessionBusy||uncertain)return;transferBusy=true;$('confirmTransfer').disabled=true;$('modalCancel').disabled=true;try{const {data,error}=await sb.rpc('sala_request_transfer',{p_session_id:id,p_to_id:$('transferTarget').value});if(error)throw error;if(!(Array.isArray(data)?data[0]:data)?.id)throw Error('Richiesta non confermata');closeScanner();$('feedback').textContent='Richiesta di passaggio registrata.';await loadTransfers()}catch(e){if($('transferError'))$('transferError').textContent=e.message;else $('feedback').textContent='Verifica lo stato della richiesta: '+e.message;await loadTransfers().catch(()=>{})}finally{transferBusy=false;if($('confirmTransfer'))$('confirmTransfer').disabled=false;if($('modalCancel'))$('modalCancel').disabled=false;renderTransferInbox()}}}catch(e){$('feedback').textContent='Passaggio non disponibile: '+e.message}finally{transferBusy=false;renderTransferInbox()}}
 async function resolveTransfer(id,action){if(!canEdit||transferBusy||sending||sessionBusy||uncertain||!transferFresh)return;transferBusy=true;renderTransferInbox();try{const {data,error}=await sb.rpc('sala_resolve_transfer',{p_request_id:id,p_action:action});if(error)throw error;if(!(Array.isArray(data)?data[0]:data)?.id)throw Error('Risposta non confermata');$('tableReadStatus').textContent='Richiesta '+({accepted:'accettata',rejected:'rifiutata',cancelled:'annullata'}[action]);await Promise.all([tables(),loadTransfers()])}catch(e){$('tableReadStatus').textContent='Verifica richiesta: '+e.message;await Promise.allSettled([tables(),loadTransfers()])}finally{transferBusy=false;renderTransferInbox()}}
 function quickCloseStatus(message){$('quickCloseStatus').textContent=message}
-let quickCloseBusy=false;
+let quickCloseBusy=false,restartTableNumber=null;
+function clearRestartTable(){restartTableNumber=null;$('tableRestartBar').hidden=true;}
+$('restartSameTable').onclick=()=>{if(restartTableNumber)void openTableFromQR(restartTableNumber);};
 function quickCloseReady(){
  const v=sessions.get(table);
  return !!(authorized&&table&&v&&sessionFresh&&!drafts.get(table)?.stale&&!sessionBusy&&!sending&&!uncertain
@@ -285,7 +288,7 @@ function floorCloseError(e){
 }
 async function beginQuickClose(){
  if(!quickCloseReady())return;
- if(quickCloseHasDraft()){quickCloseStatus('C’è una bozza non inviata. Inviala o svuotala prima di chiudere.');return;}
+ const draftAtClose=JSON.stringify([items,$('notes').value]);
  const n=table,v=sessions.get(n);
  quickCloseBusy=true;updateQuickClose();quickCloseStatus('Verifico il tavolo '+n+'…');
  let check;
@@ -302,22 +305,23 @@ async function beginQuickClose(){
   };
   if(status[b.mode]){quickCloseStatus(status[b.mode]);return;}
   if(!['ready','empty'].includes(b.mode))throw Error('Esito non verificabile');
-  check={table:n,id:v.id,revision:b.revision,coverRevision:b.cover_revision,removeCovers:b.mode==='empty',remaining:b.remaining_cents};
+  check={table:n,id:v.id,revision:b.revision,coverRevision:b.cover_revision,removeCovers:b.mode==='empty',remaining:b.remaining_cents,draftAtClose};
  }catch(e){if(table===n)quickCloseStatus(floorCloseError(e));}
  finally{quickCloseBusy=false;updateQuickClose();}
- if(!check||!quickCloseReady()||quickCloseHasDraft())return;
+ if(!check||!quickCloseReady()||check.draftAtClose!==JSON.stringify([items,$('notes').value]))return;
  const detail=check.removeCovers
   ?'Il conto contiene solo '+eur(check.remaining/100)+' di coperti. Conferma se il tavolo è rimasto inutilizzato.'
   :'Il residuo è a zero. Il conto resterà nello storico.';
- modal('Chiudi tavolo '+check.table,'<p>'+esc(detail)+'</p>',
-  '<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmQuickClose">'+(check.removeCovers?'Rimuovi coperti e chiudi':'Conferma chiusura')+'</button>');
+ const draftNote=quickCloseHasDraft()?' La bozza non inviata verrà scartata.':'';
+ modal('Chiudi tavolo '+check.table,'<p>'+esc(detail+draftNote)+'</p>',
+  '<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmQuickClose">'+(check.removeCovers?'Svuota e chiudi':'Chiudi tavolo')+'</button>');
  quickCloseStatus('');
  $('modalCancel').onclick=closeScanner;
  $('modalCancel').focus();
  $('confirmQuickClose').onclick=()=>commitQuickClose(check);
 }
 async function commitQuickClose(c){
- if(!quickCloseReady()||quickCloseHasDraft()||table!==c.table||sessions.get(table)?.id!==c.id||Number(sessions.get(table).revision)!==c.revision){
+ if(!quickCloseReady()||c.draftAtClose!==JSON.stringify([items,$('notes').value])||table!==c.table||sessions.get(table)?.id!==c.id||Number(sessions.get(table).revision)!==c.revision){
   closeScanner();quickCloseStatus('Il tavolo è cambiato. Aggiorna e riprova.');return;
  }
  $('confirmQuickClose').disabled=true;$('modalCancel').disabled=true;
@@ -342,7 +346,12 @@ async function commitQuickClose(c){
  } finally{
   sessionBusy=false;quickCloseBusy=false;
   await tables().catch(()=>{});
-  if(ok)$('tableReadStatus').textContent='Tavolo '+c.table+' chiuso.';
+  if(ok&&!table){
+   restartTableNumber=c.table;
+   $('tableRestartStatus').textContent='Tavolo '+c.table+' libero.';
+   $('tableRestartBar').hidden=false;
+   $('restartSameTable').hidden=!canCreate;
+  }
   cart();
  }
 }
