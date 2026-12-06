@@ -334,6 +334,18 @@ function historicalReceipt(row){
   if(!wrap.open||loaded||loading)return;
   loading=true;body.textContent='Carico le battute registrate…';
   try{
+   const test=row.closed_at?await rpc('hw_sala_test_close_history',{p_session:row.id}):null;
+   if(test){
+    const safe=n=>typeof n==='number'&&Number.isSafeInteger(n);
+    if(!Array.isArray(test.lines)||!safe(test.original_total_cents)||test.lines.some(i=>typeof i.name!=='string'||!safe(i.qty)||i.qty<=0||!safe(i.amount_cents)))throw Error('Riepilogo TEST non verificato.');
+    const content=document.createElement('div'), title=document.createElement('strong'), note=document.createElement('p');
+    title.textContent='Prova annullata · '+accountLabel(row.table_number);
+    note.className='muted';note.textContent='Riepilogo interno TEST · Nessun incasso registrato.';
+    content.append(title,note);
+    for(const i of test.lines)line(content,i.qty+' × '+i.name,i.amount_cents);
+    line(content,'Totale prima dell’annullamento',test.original_total_cents);
+    body.replaceChildren(content);loaded=true;return;
+   }
    const detail=await rpc('hw53_cash_detail',{p_session:row.id}), b=detail?.bill;
    const safe=n=>typeof n==='number'&&Number.isSafeInteger(n);
    if(b?.session_id!==row.id||!Array.isArray(detail?.lines)||!detail.lines_match
