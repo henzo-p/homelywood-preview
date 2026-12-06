@@ -101,10 +101,10 @@
   </section>
 
   <section class="v" id="v-menu">
-<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Scansiona il QR del tuo tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><section id="hw-people-table-status" class="card" hidden></section><div id="hw53Recent" aria-live="polite"></div></div></div>
+<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Per ordinare, scansiona il QR sul tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><section id="hw-people-table-status" class="card" hidden></section><div id="hw53Recent" aria-live="polite"></div></div></div>
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
-      <div class="note">Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
+      <div class="note">Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
       <div id="menu-modifier-status" class="note" role="status" hidden></div>
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
@@ -263,7 +263,7 @@ const T = {
     heroTitle: "BURGER, PASTA, PIZZA & BORSA DELLA BIRRA",
     heroSubtitle: "100% Australian Black Angus, pasta fresca fatta in casa, specialità al forno, griglia Churrasco e birre alla spina con prezzi in tempo reale.",
     menuTitle: "IL MENÙ 2027",
-    menuNote: "Aggiungi i piatti al carrello e scegli se mangiare qui, ritirare o ricevere a domicilio. Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
+    menuNote: "Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.",
     searchPlaceholder: "Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BORSA DELLA BIRRA",
     borsaNote: "Prezzi live delle birre alla spina. ★ = i tuoi preferiti (max 3): quando uno crolla ti avvisiamo con timer. Modalità demo: i prezzi si muovono da soli ogni pochi secondi.",
@@ -305,7 +305,7 @@ const T = {
     heroTitle: "BURGERS, PASTA, PIZZA & BEER MARKET",
     heroSubtitle: "100% Australian Black Angus, homemade pasta, oven specialties, grilled Churrasco and craft beers with real-time prices.",
     menuTitle: "THE 2027 MENU",
-    menuNote: "Add dishes to your cart and choose dine in, takeaway or delivery. All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
+    menuNote: "All burgers served with Fry'n'Dip fries. For allergies or intolerances, check the numbers on each dish and inform the staff.",
     searchPlaceholder: "Search dish or ingredient (e.g. Angus, Carbonara, Guinness, Falafel...)",
     borsaTitle: "BEER MARKET",
     borsaNote: "Live beer prices. ★ = your favorites (max 3): when one crashes, we notify you with a timer. Demo mode: prices move randomly every few seconds.",
@@ -1323,7 +1323,7 @@ const hw53HasTableLink=new URL(location.href).searchParams.has("qr");
 function hw53RenderTable(){
  const title=$("#hw53TableTitle"),status=$("#hw53TableStatus"),cartStatus=$("#hw53CartTable");
  title.textContent=hw53Session?hw53Tr("Tavolo ","Table ")+String(hw53Session.table_number).padStart(2,"0")+hw53Tr(" · Mangia qui"," · Dine in"):hw53Tr("MANGIA QUI","DINE IN");
- const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Invia la richiesta: il cameriere confermerà il tuo ordine. Coperto gestito nel conto tavolo.","Send your request: staff will confirm your order. Cover charge is managed on the table bill."):hw53QR?hw53Tr("Sessione non disponibile. Chiedi al cameriere o riprova.","Table session unavailable. Ask staff or retry."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Scansiona il QR del tavolo per ordinare. Il menu rimane consultabile.","Scan your table QR to order. You can still browse the menu.");
+ const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Scegli dal menù e invia la richiesta. Attendi la conferma del cameriere.","Choose from the menu and send your request. Wait for staff to confirm."):hw53QR?hw53Tr("Il tavolo non è disponibile. Chiedi al cameriere di verificare che sia aperto, poi riprova.","Table unavailable. Ask staff to check that it’s open, then try again."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Per ordinare, scansiona il QR sul tavolo. Puoi già consultare il menù.","Scan the QR code on your table to order. You can browse the menu now.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
  const nameNotice=$("#hw-people-name-notice");nameNotice.hidden=!hw53Session||hwPeopleMode!=="available";
  nameNotice.textContent=hw53Tr("Il nome o soprannome che inserisci qui sarà visibile ai partecipanti approvati di questo tavolo. Puoi usare un soprannome.","The name or nickname entered here will be visible to approved participants at this table. You can use a nickname.");
@@ -1335,7 +1335,7 @@ function hw53RenderTable(){
  $("#hw53JoinRetry").textContent=hw53Tr("Riprova","Retry");
  $("#hw53Recovery").hidden=!pendingOrderDraft;
  $("#hw53RecoveryText").textContent=hw53Tr("Un invio precedente è da verificare. Non inviare una seconda richiesta.","An earlier submission needs verification. Do not send a second request.");
- $("#hw53RetrySend").textContent=hw53Tr("Verifica / ripeti lo stesso invio","Verify / retry the same request");
+ $("#hw53RetrySend").textContent=hw53Tr("Verifica invio","Check submission");
  $("#hw53RetrySend").disabled=orderSubmitting||!hw53StorageOK;
 }
 async function hw53Join(){
@@ -1479,7 +1479,7 @@ $("#ordf").onsubmit=async e=>{
   const summary=entries.map(([,item])=>({quantity:item.q,it:item.nameIt||item.n,en:item.nameEn||item.n,total:priceInCents(item.p)*item.q/100}));const draft={id:crypto.randomUUID(),access:session.access,session_id:session.session_id,table_number:session.table_number,device:hw53Device,order,items,summary,...(hasNameNotice?{name_notice:true}:{})};
   localStorage.setItem(hw53PendingKey,JSON.stringify(draft));pendingOrderDraft=draft;
   await hw53SendPersisted(draft);
-  $("#ordok").textContent=hw53Tr("Richiesta inviata. Attendi la conferma del cameriere. Nessun pagamento effettuato.","Request sent. Wait for staff confirmation. No payment has been made.");
+  $("#ordok").textContent=hw53Tr("Richiesta inviata a Sala. Attendi la conferma. Nessun addebito.","Request sent to staff. Wait for confirmation. You haven’t been charged.");
   cart={};form.reset();rCart();
  }catch(err){
   // Only definite server validation failures can clear a pending request; unknown outcomes keep the original ID.
