@@ -197,6 +197,7 @@ body.hw-kitchen{background:#111;padding:0}
     <p id="global-error" class="error" role="alert"></p>
   </div>
 
+<script src="./assets/staff-order-language.js"></script>
 <script>
 (() => {
   const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
@@ -349,12 +350,12 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     let options=[];
     if(Array.isArray(selectedOptions)){
       options=selectedOptions.map(option=>{
-        if(typeof option==="string")return option;
-        return option?.display_label||option?.label||option?.name||option?.description||"";
+        const raw=typeof option==="string"?option:option?.display_label||option?.label||option?.name||option?.description||"";
+        return window.hwStaffOrderLanguage?.option(typeof option==="object"&&option?{...option,label:raw}:raw,"it")||raw;
       }).filter(Boolean);
     }
     if(!options.length && variantLabel){
-      options=String(variantLabel).split(/\s*[·•]\s*|\r?\n/).map(value=>value.trim()).filter(Boolean);
+      options=String(variantLabel).split(/\s*[·•]\s*|\r?\n/).map(value=>{const raw=value.trim();return window.hwStaffOrderLanguage?.option(raw,"it")||raw;}).filter(Boolean);
     }
     return options;
   }
@@ -378,7 +379,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
         const options=optionLabels(item.selected_options,item.variant_label);
         const optionsHtml=options.length?'<div class="variant-list">'+options.map(option=>'<div class="variant-row">'+esc(option)+'</div>').join("")+'</div>':"";
         const noteHtml=item.notes?'<div class="muted" style="font-size:12px;margin-top:4px">Nota: '+esc(item.notes)+'</div>':"";
-        return '<li><span class="qty">×'+esc(item.quantity)+'</span><span class="item-name"><b>'+esc(item.product_name)+'</b>'+optionsHtml+noteHtml+'</span></li>';
+        return '<li><span class="qty">×'+esc(item.quantity)+'</span><span class="item-name"><b>'+esc(window.hwStaffOrderLanguage?.name(item.product_name,"it",item.bacco_product_code)||item.product_name)+'</b>'+optionsHtml+noteHtml+'</span></li>';
       }).join(""):'<li class="muted">Dettaglio articoli non disponibile</li>';
 
       const nextAction=order.source==="customer"
