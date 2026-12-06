@@ -126,7 +126,7 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 .sala-activity-badge{position:absolute;top:-3px;right:-3px;background:var(--go,#ffb400);color:#171717;border-radius:20px;min-width:16px;padding:1px 4px;font:700 11px/1.35 system-ui}
 #salaActivityDialog{box-sizing:border-box;width:min(92vw,420px);max-height:80vh;overflow:auto;border:1px solid var(--line,#444);border-radius:14px;background:var(--bg,#161616);color:var(--text,#eee);padding:16px}
 #salaActivityDialog::backdrop{background:#0009}
-#salaActivityTitle{margin:0;font-size:1.2rem}
+#salaActivityTitle{margin:0;font-size:1.2rem}.sala-activity-qr-group{margin:.5rem 0}.sala-activity-qr-group h3{margin:.3rem 0;font-size:1rem}
 #salaOrders{margin:0 0 12px}#salaOrders summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700}#salaOrdersRows .line{gap:10px;align-items:center}#salaOrdersRows small{display:block;color:var(--muted,#aaa)}#salaOrdersRows button{min-height:44px;white-space:nowrap}#salaOrdersRows .line>span{min-width:0;overflow-wrap:anywhere}
 #salaActivityStatus:empty{display:none}
 .sala-activity-row{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line,#444);padding:6px 0}
@@ -595,7 +595,7 @@ function approvalChoices(r){
 }
 function peopleApprovalButton(r,mode,label,notification=false){
  const b=document.createElement('button');b.type='button';b.className='btn'+(mode==='unassigned'?'':' primary');b.dataset.hw53Action='approved';b.textContent=label;
- b.onclick=()=>hw53ResolveRequest(r,'approved',mode,{direct:notification||mode==='auto'});return b;
+ b.onclick=()=>hw53ResolveRequest(r,'approved',mode,{direct:notification||mode==='auto',notification});return b;
 }
 function hw53SetActions(){
  $('hw53InboxRows').querySelectorAll('button[data-hw53-action]').forEach(b=>{b.disabled=hw53InboxBusy||!hw53InboxFresh||!authorized||!canCreate||sending||uncertain||sessionBusy||(b.dataset.requirePerson==='yes'&&!b.closest('section')?.querySelector('select')?.value)});
@@ -661,10 +661,14 @@ async function hw53LoadInbox(){
   hw53SetActions();
  }finally{if(epoch===hw53InboxEpoch){hw53InboxLoading=false;renderActivity()}}
 }
-async function hw53ResolveRequest(r,action,person,{direct=false}={}){
+function setQrActionStatus(message,notification){
+ $('hw53InboxStatus').textContent=message;
+ if(notification){activityError=message;renderActivity();}
+}
+async function hw53ResolveRequest(r,action,person,{direct=false,notification=false}={}){
  if(hw53InboxBusy||!hw53InboxFresh||!authorized||!canCreate||sending||uncertain||sessionBusy)return;
  const v=sessions.get(String(r.table_number));
- if(!v||v.id!==r.session_id){$('hw53InboxStatus').textContent='Sessione non aggiornata. Aggiorna tavoli e richieste.';return}
+ if(!v||v.id!==r.session_id){setQrActionStatus('Sessione non aggiornata. Aggiorna tavoli e richieste.',notification);return}
  const auto=action==='approved'&&(person==='auto'||person==='add');
  const p=person==='unassigned'?0:Number(person);
  if(auto){if(!peopleMode(r)||(person==='add')!==r.capacity_full)return;if(person==='add'&&(r.can_add_cover!==true||peopleCoverNumber(r)!==Number(v.covers)||peopleCoverNumber(r)<0||peopleCoverNumber(r)>=60)){$('hw53InboxStatus').textContent='Coperti cambiati: aggiorna tavoli e richieste.';await tables().catch(()=>{});await hw53LoadInbox();return;}}
@@ -675,7 +679,7 @@ async function hw53ResolveRequest(r,action,person,{direct=false}={}){
  }else{
   reason=prompt('Motivo del rifiuto (visibile al cliente):');
   if(reason===null)return;reason=reason.trim();
-  if(!reason||reason.length>500){$('hw53InboxStatus').textContent='Indica un motivo valido (massimo 500 caratteri).';return}
+  if(!reason||reason.length>500){setQrActionStatus('Indica un motivo valido (massimo 500 caratteri).',notification);return}
  }
  hw53InboxBusy=true;hw53InboxEpoch++;hw53InboxLoading=false;hw53SetActions();$('hw53InboxRefresh').disabled=true;renderActivity();
  try{
@@ -683,9 +687,9 @@ async function hw53ResolveRequest(r,action,person,{direct=false}={}){
   const {data,error}=auto?await sb.rpc('hw_people_approve',{p_request:r.id,p_revision:v.revision,p_expected_covers:person==='add'?peopleCoverNumber(r):null}):await sb.rpc('hw53_resolve',{p_request:r.id,p_revision:v.revision,p_action:action,p_person:action==='approved'?p:null,p_reason:reason});
   if(error)throw error;
   if(data?.status!==action||action==='approved'&&!data.order_id)throw Error('Esito non confermato');
-  $('hw53InboxStatus').textContent=action==='approved'?'Comanda approvata.':'Richiesta rifiutata.';
+  setQrActionStatus(action==='approved'?'Comanda approvata.':'Richiesta rifiutata. Motivo inviato al cliente.',notification);
   await tables().catch(()=>{});
- }catch(e){$('hw53InboxStatus').textContent='Esito da verificare: '+(e.message||'Riprova dopo aggiornamento.');hw53InboxFresh=false}
+ }catch(e){hw53InboxFresh=false;setQrActionStatus('Esito da verificare: '+(e.message||'Riprova dopo aggiornamento.'),notification);}
  finally{hw53InboxBusy=false;$('hw53InboxRefresh').disabled=false;hw53SetActions();await hw53LoadInbox()}
 }
 $('hw53InboxRefresh').onclick=hw53LoadInbox;
@@ -732,7 +736,7 @@ function renderSalaQuickActions(rows){
  host.dataset.signature=signature;host.hidden=!quick.length;host.replaceChildren();
  for(const row of quick){const button=document.createElement('button');button.type='button';button.className='btn';button.disabled=blocked;
  const isBar=row.title==='Servi · Bar';button.textContent=(isBar?'Comanda Bar pronta':'Ordine da approvare')+' · '+row.detail;
- button.onclick=()=>{if(activityBlocked())return;if(isBar||peopleMode(row.peopleRequest||{})){if(!activityDialog.open)activityDialog.showModal();renderActivity();const links=[...$('salaActivityRows').querySelectorAll('button.sala-activity-link')];const current=activityRows().findIndex(r=>JSON.stringify(r.key)===JSON.stringify(row.key));links[current]?.focus();}else row.open();};host.append(button);}
+ button.onclick=()=>{if(activityBlocked())return;if(isBar||row.peopleRequest){if(!activityDialog.open)activityDialog.showModal();renderActivity();const links=[...$('salaActivityRows').querySelectorAll('button.sala-activity-link')];links.find(link=>link.dataset.activityKey===JSON.stringify(row.key))?.focus();}else row.open();};host.append(button);}
 }
 function renderActivity(){
  if(!authorized)return;
@@ -752,19 +756,39 @@ function renderActivity(){
  host.dataset.signature=signature;
  host.replaceChildren();
  if(!rows.length&&!stale){host.textContent='Nessuna attività aperta.';return}
+ const qrGroups=new Map();
+ for(const r of rows)if(r.peopleRequest){const key=String(r.peopleRequest.table_number);qrGroups.set(key,(qrGroups.get(key)||0)+1);}
+ const qrSections=new Map();
  for(const row of rows){
+  let target=host;
+  if(row.peopleRequest){
+   const key=String(row.peopleRequest.table_number);
+   if(!qrSections.has(key)){
+    const group=document.createElement('section'), heading=document.createElement('h3');
+    const count=qrGroups.get(key);group.className='sala-activity-qr-group';heading.textContent='Tavolo '+key+' · '+count+(count===1?' richiesta':' richieste');
+    group.setAttribute('aria-label',heading.textContent);group.append(heading);host.append(group);qrSections.set(key,group);
+   }
+   target=qrSections.get(key);
+  }
   const line=document.createElement('div');line.className='sala-activity-row';
-  const link=document.createElement('button');link.type='button';link.className='sala-activity-link';
+  const link=document.createElement('button');link.type='button';link.className='sala-activity-link';link.dataset.activityKey=JSON.stringify(row.key);
   link.disabled=activityBlocked();
   const title=document.createElement('strong');title.textContent=row.title;
   const detail=document.createElement('small');detail.textContent=[row.detail,activityAge(row.date)].filter(Boolean).join(' · ');
   link.append(title,detail);link.onclick=row.open;line.append(link);
-  if(row.peopleRequest&&peopleMode(row.peopleRequest)){const choices=document.createElement('div');choices.className='actions sala-person-approval';for(const [mode,caption] of approvalChoices(row.peopleRequest)){const b=peopleApprovalButton(row.peopleRequest,mode,caption,true);b.disabled=activityBlocked()||!canCreate||!hw53InboxFresh;choices.append(b);}line.append(choices);}
+  if(row.peopleRequest){
+   const r=row.peopleRequest, choices=document.createElement('div');choices.className='actions sala-person-approval';
+   const disabled=activityBlocked()||!navigator.onLine||!canCreate||!hw53InboxFresh;
+   const modes=peopleMode(r)?approvalChoices(r):[['unassigned','Approva senza assegnare']];
+   for(const [mode,caption] of modes){const b=peopleApprovalButton(r,mode,caption,true);b.disabled=disabled;choices.append(b);}
+   const reject=document.createElement('button');reject.type='button';reject.className='btn';reject.textContent='Rifiuta';reject.disabled=disabled;
+   reject.onclick=()=>hw53ResolveRequest(r,'rejected','',{notification:true});choices.append(reject);line.append(choices);
+  }
   if(row.confirm){
    const done=document.createElement('button');done.type='button';done.className='btn';
    done.textContent='Servita';done.disabled=activityBlocked();done.onclick=row.confirm;line.append(done);
   }
-  host.append(line);
+  target.append(line);
  }
 }
 async function loadReadyActivity(){
