@@ -1270,7 +1270,7 @@ $("#resf").onsubmit=async e=>{
 const hw53DeviceKey="hw53.device.v1",hw53PendingKey="hw53.pending.v1",hw53RecentKey="hw53.recent.v1";
 const hw53UUID=s=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const hw53Tr=(it,en)=>lang==="en"?en:it;
-let hw53StorageOK=true,hw53Device=null,hw53Session=null,hw53QR=null,hw53Joining=false,hw53PollBusy=false;
+let hw53StorageOK=true,hw53Device=null,hw53Session=null,hw53QR=null,hw53Joining=false,hw53PollBusy=false,hw53QrOutcome='checking';
 let pendingOrderDraft=null,hw53Recent=[],stopCustomerQrScanner=null;
 let hwPeopleState=null,hwPeopleMode="idle",hwPeopleRead=null;
 function hw53CloseCamera(){
@@ -1323,7 +1323,7 @@ const hw53HasTableLink=new URL(location.href).searchParams.has("qr");
 function hw53RenderTable(){
  const title=$("#hw53TableTitle"),status=$("#hw53TableStatus"),cartStatus=$("#hw53CartTable");
  title.textContent=hw53Session?hw53Tr("Tavolo ","Table ")+String(hw53Session.table_number).padStart(2,"0")+hw53Tr(" · Mangia qui"," · Dine in"):hw53Tr("MANGIA QUI","DINE IN");
- const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Scegli dal menù e invia la richiesta. Attendi la conferma del cameriere.","Choose from the menu and send your request. Wait for staff to confirm."):hw53QR?hw53Tr("Chiedi al cameriere se il tuo tavolo è disponibile.","Ask a member of staff if your table is available."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Per ordinare, scansiona il QR sul tavolo. Puoi già consultare il menù.","Scan the QR code on your table to order. You can browse the menu now.");
+ const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Scegli dal menù e invia la richiesta. Attendi la conferma del cameriere.","Choose from the menu and send your request. Wait for staff to confirm."):hw53QR&&hw53QrOutcome==="network"?hw53Tr("Non riesco a verificare il tavolo. Riprova.","Couldn’t check your table. Try again."):hw53QR&&hw53QrOutcome==="invalid"?hw53Tr("Questo QR tavolo non è valido. Scansiona di nuovo il QR sul tavolo.","This table QR is invalid. Scan the QR on your table again."):hw53QR?hw53Tr("Chiedi al cameriere se il tuo tavolo è disponibile.","Ask a member of staff if your table is available."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Per ordinare, scansiona il QR sul tavolo. Puoi già consultare il menù.","Scan the QR code on your table to order. You can browse the menu now.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
  const nameNotice=$("#hw-people-name-notice");nameNotice.hidden=!hw53Session||hwPeopleMode!=="available";
  nameNotice.textContent=hw53Tr("Il nome o soprannome che inserisci qui sarà visibile ai partecipanti approvati di questo tavolo. Puoi usare un soprannome.","The name or nickname entered here will be visible to approved participants at this table. You can use a nickname.");
@@ -1331,7 +1331,7 @@ function hw53RenderTable(){
  $("#hw53ScanQr").hidden=!!hw53Session;
  $("#hw53ScanQr").disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
  $("#hw53CameraClose").textContent=hw53Tr("Chiudi fotocamera","Close camera");
- $("#hw53JoinRetry").hidden=!hw53QR||hw53Joining||!!hw53Session||!hw53StorageOK;
+ $("#hw53JoinRetry").hidden=!hw53QR||hw53QrOutcome!=="network"||hw53Joining||!!hw53Session||!hw53StorageOK;
  $("#hw53JoinRetry").textContent=hw53Tr("Riprova","Retry");
  $("#hw53Recovery").hidden=!pendingOrderDraft;
  $("#hw53RecoveryText").textContent=hw53Tr("Un invio precedente è da verificare. Non inviare una seconda richiesta.","An earlier submission needs verification. Do not send a second request.");
@@ -1340,9 +1340,9 @@ function hw53RenderTable(){
 }
 async function hw53Join(){
  if(!hw53QR||!hw53StorageOK||hw53Joining||pendingOrderDraft)return;
- hw53Joining=true;hw53Session=null;hwPeopleState=null;hwPeopleMode="checking";hw53RenderTable();hw53RenderRecent();
+ hw53Joining=true;hw53QrOutcome='checking';hw53Session=null;hwPeopleState=null;hwPeopleMode="checking";hw53RenderTable();hw53RenderRecent();
  try{const {data,error}=await supabaseClient.rpc("hw53_join_table",{p_qr:hw53QR});if(error||!hw53UUID(data?.access)||!hw53UUID(data?.session_id)||!/^\d{1,4}$/.test(data?.table_number||""))throw error||Error("Invalid table session");hw53Session=data}
- catch(e){console.warn("Table join unavailable",e?.code)}
+ catch(e){if(e?.code!=="22023")hw53QrOutcome="network";console.warn("Table join unavailable",e?.code)}
  finally{hw53Joining=false;if(!hw53Session)hwPeopleMode="idle";renderModeValidation();if(hw53Session)void hwPeopleRefresh();else void refreshGuestOpen(true)}
 }
 function hw53Remember(d,result){
@@ -1457,13 +1457,14 @@ async function refreshGuestOpen(force=false){
  try{
   const {data,error}=await supabaseClient.rpc('hw_guest_open_status',{p_qr:qr,p_device:hw53Device});
   if(qr!==hw53QR||hw53Session)return;
-  if(error||!data?.state){if(error?.code==='PGRST202'){guestOpeningSupported=false;panel.hidden=true;}return;}
+  if(error||!data?.state){hw53QrOutcome='network';panel.hidden=true;hw53RenderTable();if(error?.code==='PGRST202')guestOpeningSupported=false;return;}
+  hw53QrOutcome=data.state;hw53RenderTable();
   if(data.state==='open'){panel.hidden=true;await hw53Join();return;}
   const wasWaiting=guestOpeningAwaiting;guestOpeningAwaiting=data.state==='waiting';
   panel.hidden=!['closed','waiting'].includes(data.state);ask.disabled=guestOpeningBusy||guestOpeningAwaiting;
   ask.textContent=hw53Tr('Chiedi di aprire il tavolo','Ask staff to open the table');
   msg.textContent=guestOpeningAwaiting?hw53Tr('Richiesta inviata in sala. Attendi che il cameriere apra il tavolo.','Request sent to staff. Wait for them to open your table.'):guestOpeningError?hw53Tr('Richiesta da verificare. Riprova.','Request not confirmed. Try again.'):wasWaiting?hw53Tr('La richiesta è scaduta. Riprova o chiedi al cameriere.','The request expired. Try again or ask staff.'):'';
- }catch{}finally{guestOpeningRead=false;}
+ }catch{if(qr===hw53QR&&!hw53Session){hw53QrOutcome='network';panel.hidden=true;hw53RenderTable();}}finally{guestOpeningRead=false;}
 }
 $("#guestOpenAsk").onclick=async()=>{
  if(guestOpeningBusy||hw53Session||!hw53QR||!hw53StorageOK||!navigator.onLine)return;
@@ -1477,6 +1478,7 @@ $("#guestOpenAsk").onclick=async()=>{
 };
 setInterval(()=>void refreshGuestOpen(),650);
 window.addEventListener('online',()=>void refreshGuestOpen(true));
+window.addEventListener('offline',()=>{if(hw53QR&&!hw53Session){hw53QrOutcome='network';$("#guestOpenPanel").hidden=true;hw53RenderTable();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshGuestOpen(true);});
 $("#hw53JoinRetry").onclick=hw53Join;
 $("#hw53RetrySend").onclick=async()=>{
