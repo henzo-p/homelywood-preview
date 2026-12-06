@@ -52,6 +52,14 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 @media(max-width:600px){.mgr-area-grid{grid-template-columns:repeat(2,minmax(100px,1fr));min-width:220px}.mgr-log{grid-template-columns:1fr;gap:3px}}
 @media(max-width:800px){.mgr-stats{grid-template-columns:repeat(2,1fr)}.mgr-grid{grid-template-columns:1fr}}
 @media(max-width:440px){.mgr-main{width:calc(100% - 24px);margin-top:22px}.mgr-stats{gap:8px}.mgr-stat{padding:13px}.mgr-card{padding:14px}}
+
+.mgr-log-filters{margin:0;padding:12px;border:1px solid var(--ln);border-radius:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.mgr-log-filters legend,.mgr-log-filters label{font-size:14px;color:var(--hw-text,var(--tx));font-weight:600}
+.mgr-log-filters label{min-width:0;display:grid;gap:4px}
+.mgr-log-filters input,.mgr-log-filters select{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:8px;font:inherit;color-scheme:dark}
+.mgr-log-filters input[aria-invalid=true]{border-color:#ff9e84}
+.mgr-log-filters button{justify-self:start;grid-column:1/-1}
+@media(max-width:600px){.mgr-log-filters label:has(select){grid-column:1/-1}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet"><link rel="stylesheet" href="./assets/operations-design.css">
 <style>
 
@@ -323,23 +331,85 @@ $("staffBody").addEventListener("change",async e=>{
   showMessage(areaInput?(desired?"Accesso area concesso.":"Accesso area revocato."):(desired?"Permesso Manager assegnato.":"Permesso Manager revocato."));
  }catch(err){console.error(err);input.checked=!desired;showMessage("Operazione non riuscita. Verifica i permessi e riprova.",true);input.disabled=false}finally{hwNavManagerWrites--}
 });
+const STAFF_LOG_LIMIT=200;
+const staffLogDay=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"});
+const staffLogTime=new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",dateStyle:"short",timeStyle:"medium"});
+const staffLogSort=new Intl.Collator("it");
+let staffDetailEpoch=0;
+function staffLogArea(key){
+ if(key==="waiter")return "sala";
+ return String(key||"other");
+}
+function staffLogAreaLabel(key){
+ const labels={sala:"Sala",cash:"Cassa",kitchen:"Cucina",bar:"Bar",management:"Gestione",delivery:"Consegne",community:"Community",comande:"Comande",other:"Non indicata"};
+ return Object.hasOwn(labels,key)?labels[key]:key;
+}
+function staffLogControls(rows){
+ const host=$("staffActivityRows");
+ if(!rows.length){host.textContent="Nessuna attività registrata finora.";return}
+ host.className="";
+ host.innerHTML=`<fieldset class="mgr-log-filters"><legend>Filtra attività</legend>
+ <label>Dal<input id="staffLogFrom" type="date"></label><label>Al<input id="staffLogTo" type="date"></label>
+ <label>Area<select id="staffLogArea"><option value="">Tutte le aree</option></select></label>
+ <label>Operazione<select id="staffLogAction"><option value="">Tutte le operazioni</option></select></label>
+ <button type="button" class="mgr-logout" id="staffLogReset">Azzera filtri</button></fieldset>
+ <p class="mgr-footnote" id="staffLogCount" role="status" aria-live="polite"></p><div id="staffLogList"></div>`;
+ const filters=["staffLogFrom","staffLogTo","staffLogArea","staffLogAction"].map($);
+ const [from,to,area,action]=filters;
+ const source=rows.map(row=>{
+  const date=new Date(row.created_at||"");
+  const valid=Number.isFinite(date.getTime());
+  return {row,date,day:valid?staffLogDay.format(date):"",area:staffLogArea(row.area_key),action:String(row.action||"Operazione non indicata")};
+ });
+ function options(select,values,label){
+  for(const key of [...new Set(values)].sort((a,b)=>staffLogSort.compare(label(a),label(b)))){
+   const option=document.createElement("option");option.value=key;option.textContent=label(key);select.append(option);
+  }
+ }
+ options(area,source.map(r=>r.area),staffLogAreaLabel);options(action,source.map(r=>r.action),s=>s);
+ const count=$("staffLogCount"),list=$("staffLogList");
+ function render(){
+  const invalid=!!(from.value&&to.value&&from.value>to.value);
+  for(const input of [from,to])input.setAttribute("aria-invalid",String(invalid));
+  if(invalid){count.textContent="La data iniziale deve precedere o coincidere con quella finale.";list.replaceChildren();return}
+  const picked=source.filter(x=>(!from.value||(x.day&&x.day>=from.value))&&(!to.value||(x.day&&x.day<=to.value))
+   &&(!area.value||x.area===area.value)&&(!action.value||x.action===action.value));
+  count.textContent=`${picked.length} di ${rows.length} attività caricate. Filtri sulle ultime ${STAFF_LOG_LIMIT} per operatore · ora italiana.`;
+  list.innerHTML=picked.length?picked.map(x=>{
+   const row=x.row,d=row.device_info||{};
+   const device=[d.device,d.browser,d.os].filter(Boolean).join(" · ")||"Dispositivo non rilevato";
+   return '<div class="mgr-log"><div><b>'+safe(x.day?staffLogTime.format(x.date):"Data non disponibile")+'</b></div><div><b>'+safe(x.action)+'</b><small>'+safe(row.description||"")+' · Area: '+safe(staffLogAreaLabel(x.area))+'</small></div><div>'+safe(device)+'<small>Attore: '+safe(row.actor_id||"Sistema")+'</small></div></div>';
+  }).join(""):'<p class="mgr-empty">Nessuna attività corrisponde ai filtri.</p>';
+ }
+ for(const input of filters) input.addEventListener("change",render);
+ $("staffLogReset").addEventListener("click",()=>{for(const input of filters)input.value="";render()});
+ render();
+}
 async function openStaffDetail(id){
  const person=staff.find(x=>x.user_id===id);if(!person)return;
+ const epoch=++staffDetailEpoch;
  $("staffDetailTitle").textContent=person.full_name||person.email||"Operatore";
  $("staffDetailContent").innerHTML='<p class="mgr-intro">'+safe(person.email)+' · '+safe(person.operational_role)+' · '+(person.account_active?"Account attivo":"Account disattivato")+'</p><h3>Privilegi aree</h3><div class="mgr-area-grid">'+Object.entries(AREA_LABELS).map(([key,label])=>'<span class="mgr-area-chip">'+label+': <b>'+(person.area_permissions?.[key]===true?"ABILITATA":"NON ABILITATA")+'</b></span>').join("")+'</div><h3 style="margin-top:22px">Registro attività</h3><div id="staffActivityRows" class="mgr-empty">Caricamento registro…</div>';
  $("staffDetailModal").classList.remove("mgr-hidden");
- const {data,error}=await sb.rpc("admin_get_staff_activity",{target_user_id:id,result_limit:200});
- if(error){$("staffActivityRows").textContent="Impossibile caricare il registro attività.";console.error(error);return}
- const rows=data||[];
- $("staffActivityRows").className=rows.length?"":"mgr-empty";
- $("staffActivityRows").innerHTML=rows.length?rows.map(row=>{
-  const d=row.device_info||{},device=[d.device,d.browser,d.os].filter(Boolean).join(" · ")||"Dispositivo non rilevato";
-  return '<div class="mgr-log"><div><b>'+new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"medium"})+'</b></div><div><b>'+safe(row.action)+'</b><small>'+safe(row.description||"")+' · Area: '+safe(row.area_key||"—")+'</small></div><div>'+safe(device)+'<small>Attore: '+safe(row.actor_id||"Sistema")+'</small></div></div>';
- }).join(""):'Nessuna attività registrata finora.';
+ try{
+  const {data,error}=await sb.rpc("admin_get_staff_activity",{target_user_id:id,result_limit:STAFF_LOG_LIMIT});
+  if(epoch!==staffDetailEpoch)return;
+  if(error)throw error;
+  staffLogControls(Array.isArray(data)?data:[]);
+ }catch(error){
+  if(epoch!==staffDetailEpoch)return;
+  $("staffActivityRows").textContent="Impossibile caricare il registro attività. Chiudi e riprova.";
+  console.error(error);
+ }
 }
 $("staffBody").addEventListener("click",e=>{const b=e.target.closest("[data-staff-detail]");if(b)openStaffDetail(b.dataset.staffDetail)});
-$("closeStaffDetail").onclick=()=> $("staffDetailModal").classList.add("mgr-hidden");
-$("staffDetailModal").addEventListener("click",e=>{if(e.target===$("staffDetailModal"))$("staffDetailModal").classList.add("mgr-hidden")});
+function closeStaffDetail(){
+ ++staffDetailEpoch;
+ $("staffDetailModal").classList.add("mgr-hidden");
+ $("staffDetailContent").replaceChildren();
+}
+$("closeStaffDetail").onclick=closeStaffDetail;
+$("staffDetailModal").addEventListener("click",e=>{if(e.target===$("staffDetailModal"))closeStaffDetail()});
 (async()=>{
  try{
   await initSupabase();
