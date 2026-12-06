@@ -78,6 +78,12 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 @media(min-width:1000px){.hw-cash .vl-payment{position:static;top:auto}.hw-cash .hw-billgrid{grid-template-areas:"balance payment" "covers payment" "history history"}}
 @media(max-width:780px){.hw-cash .hw-billgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"balance" "payment" "covers" "history"}.hw-cash .hw-main{padding:18px 12px}.hw-cash .hw-billgrid>.hw-card{padding:14px}.hw-cash .hw-pagehead h1{font-size:48px}}
 @media(max-width:420px){.hw-cash .hw-head{gap:8px;padding:10px 12px}.hw-cash .hw-brand{gap:8px}.hw-cash .hw-brand img{width:34px;height:34px}.hw-cash .hw-brand>span{padding-left:8px}.hw-cash .hw-brand strong{font-size:24px}.hw-cash .hw-brand small{font-size:10px}.hw-cash .hw-back{font-size:12px;padding:7px 8px}.hw-cash .hw-tablebar{padding:12px;gap:8px}.hw-cash #refresh{padding-inline:10px}.hw-cash #summary .line{padding:10px}.hw-cash #summary .line b{font-size:28px}.hw-cash #summary .line.cash-balance-due b{font-size:42px}.hw-cash .hw-paymentbuttons .hw-button{font-size:21px}.hw-cash #people .line{flex-direction:column;align-items:stretch}.hw-cash #people .line>span:last-child{text-align:left}}
+
+#hwRecoverDialog{color:inherit;background:var(--hw-surface,#202020);border:1px solid var(--hw-muted,#816f60);border-radius:12px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:18px}
+#hwRecoverDialog::backdrop{background:#000a}
+#hwRecoverDialog h2{margin-top:0}
+#hwRecoverDialog input{display:block;width:100%;min-height:44px;box-sizing:border-box;font-size:16px;margin:.45rem 0}
+#hwRecoverDialog .cash-payment-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style><link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 <style>
 /* V5.3 approved cash overview: same operational modules, responsive composition. */
@@ -796,26 +802,39 @@ async function cancelReservation(){
  catch(e){$('paymentStatus').textContent='Annullamento da verificare. Non effettuare altri incassi. '+(e.message||'');try{await readBill()}catch{}}
  finally{busy=false;controls()}
 }
-async function recoverReceived(){
+let recoverTarget=null;
+function recoverReceived(){
  if($('hwCashRecoverReceived').disabled)return;
- const r=reservation,sid=current?.session_id;
- if(!sid||!r?.request_id||!['cash','pos'].includes(r.method)||!Number.isSafeInteger(r.amount_cents)||r.amount_cents<=0)return;
- const ref=prompt('Dopo aver verificato l’incasso, inserisci il riferimento univoco della ricevuta (postazione/data/numero). Non inserire dati della carta.');
- if(ref===null)return;
- const reference=ref.trim().toUpperCase();
- if(!/^[A-Z0-9][A-Z0-9 /_.:-]{4,79}$/.test(reference)){$('paymentStatus').textContent='Inserisci un riferimento valido (da 5 a 80 caratteri).';return}
- if(!confirm('Confermi che '+eur(r.amount_cents)+' sono GIÀ stati ricevuti? Questa azione aggiorna solo Homelywood. NON ripetere l’incasso.'))return;
- busy=true;controls();
+ const r=reservation,sid=current?.session_id, dialog=$('hwRecoverDialog');
+ if(!sid||!r?.request_id||!r.can_recover||!['cash','pos'].includes(r.method)||!Number.isSafeInteger(r.amount_cents)||r.amount_cents<=0||dialog.open)return;
+ recoverTarget={sid,request:r.request_id,amount:r.amount_cents,method:r.method};
+ $('hwRecoverReference').value='';
+ $('hwRecoverError').textContent='';
+ $('hwRecoverAmount').textContent='Importo già ricevuto: '+eur(r.amount_cents)+'.';
+ dialog.showModal();
+}
+$('hwRecoverCancel').onclick=()=>{recoverTarget=null;$('hwRecoverDialog').close()};
+$('hwRecoverDialog').addEventListener('cancel',()=>{recoverTarget=null});
+$('hwRecoverForm').onsubmit=async event=>{
+ event.preventDefault();
+ const target=recoverTarget,r=reservation;
+ if(!target||busy)return;
+ if($('hwCashRecoverReceived').disabled||!r?.can_recover||current?.session_id!==target.sid||r.request_id!==target.request||r.amount_cents!==target.amount||r.method!==target.method){
+  $('hwRecoverError').textContent='Il conto è cambiato. Annulla e verifica l’incasso prima di riprovare.';return;
+ }
+ const reference=$('hwRecoverReference').value.trim().toUpperCase();
+ if(!/^[A-Z0-9][A-Z0-9 /_.:-]{4,79}$/.test(reference)){$('hwRecoverError').textContent='Inserisci un riferimento valido (da 5 a 80 caratteri).';return}
+ busy=true;recoverTarget=null;$('hwRecoverDialog').close();controls();
  try{
-  const result=await rpc('hw_cash_recover_received',{p_session:sid,p_request:r.request_id,p_amount:r.amount_cents,p_method:r.method,p_reference:reference});
-  if(result?.state!=='recorded'||result.request_id!==r.request_id||!result.payment_id)throw Error('Esito non confermato');
+  const result=await rpc('hw_cash_recover_received',{p_session:target.sid,p_request:target.request,p_amount:target.amount,p_method:target.method,p_reference:reference});
+  if(result?.state!=='recorded'||result.request_id!==target.request||!result.payment_id)throw Error('Esito non confermato');
   await readBill();
   $('paymentStatus').textContent='Incasso già ricevuto registrato in Homelywood. Non è stato eseguito un nuovo pagamento.';
  }catch(e){
   try{await readBill()}catch{}
   $('paymentStatus').textContent='Verifica lo storico e l’incasso originale. NON ripetere l’incasso fisico.';
  }finally{busy=false;controls()}
-}
+};
 $('hwCashRecoverReceived').onclick=recoverReceived;
 $('hw53RetryReservation').onclick=retryReservation;
 $('hw53ConfirmPayment').onclick=confirmPayment;
@@ -931,4 +950,17 @@ $('counterOpen').onclick=openCounter;$('counterBack').onclick=()=>{showCounter(f
 $('counterClear').onclick=()=>{if(counterBusy||counterRequest)return;counterCart=[];renderCounterCart()};$('counterCancelVariant').onclick=()=>{counterConfig=null;$('counterVariants').hidden=true;counterControls()};$('counterAdd').onclick=()=>{if(!counterConfig||counterBusy||counterRequest)return;const {p,options}=counterConfig;const chosen=[...$('counterOptions').querySelectorAll('input:checked')].map(e=>options[Number(e.value)]);try{const mixer=selectedCounterMixer(p);if(isCounterGin(p)&&$('counterGinMixer').value&&!mixer)throw Error('Questa tonica non è più disponibile. Scegline un’altra o solo gin.');addCounter(p,chosen,mixer);counterConfig=null;$('counterVariants').hidden=true;counterControls()}catch(e){$('counterStatus').textContent=e.message}};$('counterCreate').onclick=createCounter;
 db.auth.onAuthStateChange((_event,session)=>{if(!session){barView=barWrite=false;barActivity?.hide();}});
 try{const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace('./account.html');throw Error('Accesso richiesto')}if(!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'view_orders'}))throw Error('Accesso Cassa non autorizzato');canPay=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'register_payment'});canClose=!!await rpc('staff_has_operation_access',{p_area_key:'cash',p_operation_key:'close_cash'});actorId=user.id;try{legacyPending=!!localStorage.getItem('homelywood-cash-pending-v1');pending=JSON.parse(localStorage.getItem(storageKey)||'null');if(pending&&pending.actorId!==actorId)storageOK=false}catch(e){storageOK=false}$('app').hidden=false;try{kitchenView=!!await rpc('staff_has_area_access',{p_area_key:'kitchen'})&&!!await rpc('staff_has_operation_access',{p_area_key:'kitchen',p_operation_key:'view_orders'})}catch{kitchenView=false}try{barView=!!await rpc('staff_has_area_access',{p_area_key:'bar'})&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'view_orders'});barWrite=barView&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'update_order_status'})}catch{barView=barWrite=false}try{counterAllowed=barView&&canPay&&!!await rpc('staff_has_operation_access',{p_area_key:'bar',p_operation_key:'create_counter_sale'});counterRequest=JSON.parse(localStorage.getItem(counterKey)||'null');if(counterRequest&&counterRequest.actorId!==actorId)counterStorageOK=false}catch{counterStorageOK=false} $('counterAvailability').textContent='Banco non abilitato';$('counterAvailability').hidden=counterAllowed;if(counterRequest){showCounter(true);$('counterStatus').textContent=counterStorageOK?'Conto precedente da verificare.':'Conto di altro operatore: contatta il Gestore.'}else await load();controls();overviewTimer=setInterval(refreshCashOverview,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshCashOverview()});window.addEventListener('pagehide',()=>clearInterval(overviewTimer),{once:true})}catch(e){$('status').textContent=e.message}
-</script></body></html>
+</script>
+<dialog id="hwRecoverDialog" aria-labelledby="hwRecoverTitle" aria-describedby="hwRecoverAmount hwRecoverExplanation">
+<form id="hwRecoverForm" novalidate>
+<h2 id="hwRecoverTitle">Registra incasso già ricevuto</h2>
+<p id="hwRecoverAmount"></p>
+<p id="hwRecoverExplanation">Usa questa funzione solo dopo aver verificato la ricevuta originale. Aggiorna Homelywood, senza addebitare di nuovo il cliente.</p>
+<label class="hw-field" for="hwRecoverReference">Riferimento ricevuta (postazione/data/numero)</label>
+<input id="hwRecoverReference" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="Es. POS1/0612/99" aria-describedby="hwRecoverHelp hwRecoverError">
+<p id="hwRecoverHelp">Non inserire dati della carta.</p>
+<p id="hwRecoverError" role="status"></p>
+<div class="cash-payment-actions"><button type="button" class="hw-button" id="hwRecoverCancel">Annulla</button><button type="submit" class="hw-button primary" id="hwRecoverConfirm">Conferma registrazione</button></div>
+</form>
+</dialog>
+</body></html>
