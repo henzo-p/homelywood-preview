@@ -101,7 +101,7 @@
   </section>
 
   <section class="v" id="v-menu">
-<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Per ordinare, scansiona il QR sul tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><section id="hw-people-table-status" class="card" hidden></section><div id="hw53Recent" aria-live="polite"></div></div></div>
+<div class="w"><div class="card" id="hw53TablePanel"><b id="hw53TableTitle">MANGIA QUI</b><p id="hw53TableStatus" role="status" aria-live="polite">Per ordinare, scansiona il QR sul tavolo.</p><div class="hw53-table-actions"><button class="btn" id="hw53ScanQr" type="button" aria-controls="hw53Camera">SCAN QR CODE</button><button class="btn l" id="hw53JoinRetry" type="button" hidden>Riprova</button></div><div id="guestOpenPanel" hidden><button type="button" class="btn" id="guestOpenAsk">Chiedi di aprire il tavolo</button><p id="guestOpenMsg" role="status"></p></div><div id="hw53Camera" hidden><video id="hw53CameraVideo" autoplay playsinline muted style="width:100%;max-width:360px;margin:12px 0;border-radius:12px"></video><p id="hw53CameraStatus" role="status"></p><button class="btn l" id="hw53CameraClose" type="button">Chiudi fotocamera</button></div><div id="hw53Recovery" hidden><p id="hw53RecoveryText"></p><button class="btn" type="button" id="hw53RetrySend">Verifica invio</button></div><section id="hw-people-table-status" class="card" hidden></section><div id="hw53Recent" aria-live="polite"></div></div></div>
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
       <div class="note">Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
@@ -1343,7 +1343,7 @@ async function hw53Join(){
  hw53Joining=true;hw53Session=null;hwPeopleState=null;hwPeopleMode="checking";hw53RenderTable();hw53RenderRecent();
  try{const {data,error}=await supabaseClient.rpc("hw53_join_table",{p_qr:hw53QR});if(error||!hw53UUID(data?.access)||!hw53UUID(data?.session_id)||!/^\d{1,4}$/.test(data?.table_number||""))throw error||Error("Invalid table session");hw53Session=data}
  catch(e){console.warn("Table join unavailable",e?.code)}
- finally{hw53Joining=false;if(!hw53Session)hwPeopleMode="idle";renderModeValidation();if(hw53Session)void hwPeopleRefresh()}
+ finally{hw53Joining=false;if(!hw53Session)hwPeopleMode="idle";renderModeValidation();if(hw53Session)void hwPeopleRefresh();else void refreshGuestOpen(true)}
 }
 function hw53Remember(d,result){
  if(result?.id!==d.id||!["pending","approved","rejected"].includes(result.status))throw Error("Unexpected request response");
@@ -1447,6 +1447,37 @@ async function hw53Poll(){
   localStorage.setItem(hw53RecentKey,JSON.stringify(hw53Recent));hw53RenderRecent();
  }catch(e){console.warn("Request status unavailable")}finally{hw53PollBusy=false}
 }
+let guestOpeningRead=false,guestOpeningBusy=false,guestOpeningError=false,guestOpeningSupported=true,guestOpeningQR=null,guestOpeningAwaiting=false,guestOpeningLast=0;
+async function refreshGuestOpen(force=false){
+ const panel=$("#guestOpenPanel"),ask=$("#guestOpenAsk"),msg=$("#guestOpenMsg");
+ if(!hw53QR||!hw53Device||!hw53StorageOK||hw53Session){panel.hidden=true;return;}
+ if(guestOpeningQR!==hw53QR){guestOpeningQR=hw53QR;guestOpeningAwaiting=false;guestOpeningError=false;guestOpeningLast=0;}
+ if(!guestOpeningSupported||hw53Joining||guestOpeningRead||document.hidden||!navigator.onLine||(!force&&Date.now()-guestOpeningLast<(guestOpeningAwaiting?1800:8000)))return;
+ const qr=hw53QR;guestOpeningLast=Date.now();guestOpeningRead=true;
+ try{
+  const {data,error}=await supabaseClient.rpc('hw_guest_open_status',{p_qr:qr,p_device:hw53Device});
+  if(qr!==hw53QR||hw53Session)return;
+  if(error||!data?.state){if(error?.code==='PGRST202'){guestOpeningSupported=false;panel.hidden=true;}return;}
+  if(data.state==='open'){panel.hidden=true;await hw53Join();return;}
+  const wasWaiting=guestOpeningAwaiting;guestOpeningAwaiting=data.state==='waiting';
+  panel.hidden=!['closed','waiting'].includes(data.state);ask.disabled=guestOpeningBusy||guestOpeningAwaiting;
+  ask.textContent=hw53Tr('Chiedi di aprire il tavolo','Ask staff to open the table');
+  msg.textContent=guestOpeningAwaiting?hw53Tr('Richiesta inviata in sala. Attendi che il cameriere apra il tavolo.','Request sent to staff. Wait for them to open your table.'):guestOpeningError?hw53Tr('Richiesta da verificare. Riprova.','Request not confirmed. Try again.'):wasWaiting?hw53Tr('La richiesta è scaduta. Riprova o chiedi al cameriere.','The request expired. Try again or ask staff.'):'';
+ }catch{}finally{guestOpeningRead=false;}
+}
+$("#guestOpenAsk").onclick=async()=>{
+ if(guestOpeningBusy||hw53Session||!hw53QR||!hw53StorageOK||!navigator.onLine)return;
+ guestOpeningBusy=true;guestOpeningError=false;$("#guestOpenAsk").disabled=true;
+ try{
+  const lines=Object.values(cart).map(item=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
+  const {data,error}=await supabaseClient.rpc('hw_guest_request_open',{p_qr:hw53QR,p_device:hw53Device,p_cart:lines});
+  guestOpeningError=Boolean(error);guestOpeningAwaiting=data?.state==='waiting';
+ }catch{guestOpeningError=true;}
+ finally{guestOpeningBusy=false;$("#guestOpenAsk").disabled=guestOpeningAwaiting;await refreshGuestOpen(true);}
+};
+setInterval(()=>void refreshGuestOpen(),650);
+window.addEventListener('online',()=>void refreshGuestOpen(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshGuestOpen(true);});
 $("#hw53JoinRetry").onclick=hw53Join;
 $("#hw53RetrySend").onclick=async()=>{
  if(!pendingOrderDraft||orderSubmitting||!hw53StorageOK)return;
