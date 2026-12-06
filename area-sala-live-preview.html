@@ -324,6 +324,7 @@ function floorCloseError(e){
  const messages={
   'Pending customer requests: resolve in Sala':'Prima approva o rifiuta le richieste QR in attesa.',
   'Pending responsibility transfer':'Completa o annulla il passaggio del tavolo.',
+  'Test close requires review':'Non posso annullare la prova: verifica incassi e operazioni in corso.',
   'Orders still in preparation':'Ci sono comande ancora in lavorazione. Verifica Cucina e Bar.',
   'Pending void notices: acknowledge first':'Il reparto deve confermare gli storni prima della chiusura.',
   'Checkout reserved: contact cash desk':'Conto riservato. Completa la verifica in Cassa.',
@@ -350,18 +351,24 @@ async function beginQuickClose(){
    balance:'Residuo '+eur(b.remaining_cents/100)+'. Salda il conto in Cassa.',
    review:'Il conto richiede una verifica in Cassa.'
   };
-  if(status[b.mode]){quickCloseStatus(status[b.mode]);return;}
-  if(!['ready','empty'].includes(b.mode))throw Error('Esito non verificabile');
-  check={table:n,id:v.id,revision:b.revision,coverRevision:b.cover_revision,removeCovers:b.mode==='empty',remaining:b.remaining_cents,draftAtClose};
+  let testReset=false;
+  if(b.mode==='balance'&&b.remaining_cents>0){
+   const role=await sb.rpc('is_homelywood_manager');
+   if(table!==n||sessions.get(n)?.id!==v.id)return;
+   testReset=role?.data===true&&!role.error;
+  }
+  if(!testReset&&status[b.mode]){quickCloseStatus(b.mode==='balance'?'Residuo '+eur(b.remaining_cents/100)+'. Verifica il conto in Cassa.':status[b.mode]);return;}
+  if(!testReset&&!['ready','empty'].includes(b.mode))throw Error('Esito non verificabile');
+  check={table:n,id:v.id,revision:b.revision,coverRevision:b.cover_revision,removeCovers:b.mode==='empty',remaining:b.remaining_cents,draftAtClose,testReset};
  }catch(e){if(table===n)quickCloseStatus(floorCloseError(e));}
  finally{quickCloseBusy=false;updateQuickClose();}
  if(!check||!quickCloseReady()||check.draftAtClose!==JSON.stringify([items,$('notes').value]))return;
- const detail=check.removeCovers
+ const detail=check.testReset?'Residuo '+eur(check.remaining/100)+'. Usa questa conferma solo se tutte le comande del tavolo sono prove. Verranno annullate nello storico, senza incasso.':check.removeCovers
   ?'Il conto contiene solo '+eur(check.remaining/100)+' di coperti. Conferma se il tavolo è rimasto inutilizzato.'
   :'Il residuo è a zero. Il conto resterà nello storico.';
  const draftNote=quickCloseHasDraft()?' La bozza non inviata verrà scartata.':'';
  modal('Chiudi tavolo '+check.table,'<p>'+esc(detail+draftNote)+'</p>',
-  '<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmQuickClose">'+(check.removeCovers?'Svuota e chiudi':'Chiudi tavolo')+'</button>');
+  '<button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="confirmQuickClose">'+(check.testReset?'Annulla prova e libera tavolo':check.removeCovers?'Svuota e chiudi':'Chiudi tavolo')+'</button>');
  quickCloseStatus('');
  $('modalCancel').onclick=closeScanner;
  $('modalCancel').focus();
@@ -375,9 +382,8 @@ async function commitQuickClose(c){
  sessionBusy=true;quickCloseBusy=true;cart();
  let ok=false;
  try{
-  const {data,error}=await sb.rpc('sala_staff_close_table',{
-   p_session:c.id,p_revision:c.revision,p_cover_revision:c.coverRevision,p_remove_covers:c.removeCovers
-  });
+  const args={p_session:c.id,p_revision:c.revision,p_cover_revision:c.coverRevision};
+  const {data,error}=await (c.testReset?sb.rpc('hw_sala_close_mock_service',{...args,p_remaining:c.remaining,p_confirmation:'TEST'}):sb.rpc('sala_staff_close_table',{...args,p_remove_covers:c.removeCovers}));
   if(error)throw error;
   const closed=Array.isArray(data)?data[0]:data;
   if(closed?.id!==c.id||!closed.closed_at)throw Error('Chiusura non confermata dal server.');
