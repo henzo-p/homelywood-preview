@@ -2,6 +2,7 @@
 <html lang="it"><head><script src="./assets/plus-additions-limit.js"></script>
 <link rel="stylesheet" href="./assets/navigation.css">
 <script src="./assets/navigation.js" data-page="cash"></script>
+<script src="./assets/staff-order-language.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><title>Homelywood · Cassa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css"><link rel="stylesheet" href="./assets/operations-design.css"><style>
@@ -126,6 +127,8 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 .hw-cash #cashBarQueue .hw-button{min-height:44px;margin-top:8px}
 .hw-cash .cash-work-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .hw-cash .cash-work-actions .hw-button,.hw-cash .cash-payment-actions button{min-height:44px}
+.hw-cash .cash-order-language{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:4px;color:var(--hw-muted);font-size:.875rem}
+.hw-cash .cash-order-language select{width:auto;min-width:4rem;min-height:44px;margin:0}
 .hw-cash #counterAvailability{margin:0 0 8px}
 .hw-cash #counterAvailability[hidden],.hw-cash #personBalance[hidden],.hw-cash .cash-detail[hidden]{display:none!important}
 .hw-cash .vl-balance h2,.hw-cash .vl-payment h2{margin:0 0 10px;font-size:clamp(24px,3vw,30px)}
@@ -200,7 +203,7 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 <div class="cash-metric"><small>Da chiudere</small><strong id="cashSettled">—</strong></div>
 </section>
 <div class="cash-dashboard"><aside class="cash-side"><section class="hw-card"><h2 id="cashDueHeading" tabindex="-1">Tavoli e conti Banco</h2><label class="hw-field">Cerca tavolo o Banco <input type="search" id="cashTableSearch" autocomplete="off" placeholder="Numero, codice o alias"></label><div class="cash-filters" id="cashFilters" role="group" aria-label="Filtra conti"><button class="hw-button" type="button" data-cash-filter="all" aria-pressed="true">Tutti</button><button class="hw-button" type="button" data-cash-filter="due" aria-pressed="false">Con residuo</button><button class="hw-button" type="button" data-cash-filter="settled" aria-pressed="false">Da chiudere</button><button class="hw-button" type="button" data-cash-filter="review" aria-pressed="false">Da verificare</button></div><p id="cashOverviewStatus" role="status">Caricamento…</p><div id="cashTableCards"></div></section><details class="hw-card cash-detail" id="cashClosedHistory"><summary>Storico conti</summary><p role="status" id="cashClosedStatus"></p><div id="cashClosedRows"></div><button class="hw-button" type="button" id="cashClosedMore" hidden>Mostra altri</button></details></aside>
-<div class="cash-center"><div class="cash-work-actions"><button class="hw-button" id="counterBack">Conti attivi</button><button class="hw-button" id="counterOpen" disabled>Banco veloce</button></div><p id="counterAvailability" class="hw-warning" role="status" hidden></p>
+<div class="cash-center"><div class="cash-work-actions"><button class="hw-button" id="counterBack">Conti attivi</button><button class="hw-button" id="counterOpen" disabled>Banco veloce</button><label class="cash-order-language">Lingua articoli <select id="cashOrderLanguage" aria-label="Lingua di articoli e varianti"><option value="it">IT</option><option value="en">EN</option></select></label></div><p id="counterAvailability" class="hw-warning" role="status" hidden></p>
 <section class="hw-card" id="counterPanel" hidden><h2>Nuovo conto · Banco veloce</h2><p id="counterStatus" role="status"></p><div class="hw-actions" id="counterQuickDrinks" aria-label="Bevande rapide"></div><small>Prezzi modificabili · solo staff · inserimento Bacco manuale</small><label class="hw-field">Categoria <select id="counterCategory"></select></label><label class="hw-field">Cerca <input id="counterSearch" type="search" placeholder="Cerca prodotto"></label><div id="counterProducts" class="counter-products"></div><section id="counterVariants" hidden><h3 id="counterVariantName"></h3><p id="counterPlusHint" class="muted" role="status">Aggiunte (+): 0/3</p><div id="counterOptions"></div><label class="hw-field" id="counterGinMixerField" hidden>Tonica facoltativa <select id="counterGinMixer"><option value="">Solo gin</option></select></label><p id="counterGinTotal" hidden></p><button class="hw-button" id="counterAdd">Aggiungi</button><button class="hw-button" id="counterCancelVariant">Indietro</button></section><h3>Conto veloce</h3><div id="counterCart"></div><p>Coperto €0,00 · Totale <strong id="counterTotal">€0,00</strong></p><div class="hw-actions"><button class="hw-button" id="counterClear">Svuota</button><button class="hw-button hw-primary" id="counterCreate" disabled>Crea conto e incassa</button></div></section>
 <div id="cashAccountView"><section class="hw-card hw-tablebar"><label class="hw-field">Tavolo <select id="table"></select></label><button class="hw-button" id="refresh">Aggiorna</button></section>
 <section id="bill" hidden><p id="cashStale" class="hw-warning" role="status" hidden></p><div class="hw-billgrid"><section class="hw-card vl-balance"><div class="cash-bill-heading"><h2 id="cashSelectedHeading" tabindex="-1">Conto tavolo</h2><button class="hw-button" id="cashReturnToList" type="button">Tavoli</button></div><div id="summary"></div><section id="cashClosePanel" aria-label="Chiusura tavolo" hidden><p id="closeStatus" role="status"></p><button class="hw-button" id="cashClearEmptyCovers" type="button" hidden>Rimuovi coperti</button><button class="hw-button hw-danger" id="closeTable" type="button" aria-describedby="closeStatus" disabled>Chiudi tavolo</button></section><p id="anomaly" class="hw-warning"></p><details id="hw53ManualDetail"><summary>Articoli e codici Bacco</summary><p class="hw-warning">Conto complessivo, non elenco di articoli ancora da pagare. Verifica gli incassi già registrati prima di utilizzare Bacco. I codici provengono dal catalogo attuale.</p><div id="hw53ManualLines"></div><p id="hw53ManualTotals"></p></details></section>
@@ -214,6 +217,34 @@ body.hw-cash{padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));background
 <section class="hw-card"><h2>Kitchen</h2><p id="cashKitchenStatus" role="status">Verifica accesso…</p><div id="cashKitchenCounts" hidden><div class="cash-kitchen-row"><span>Ricevute / accettate</span><b id="cashKitchenReceived">—</b></div><div class="cash-kitchen-row"><span>In preparazione</span><b id="cashKitchenPreparing">—</b></div><div class="cash-kitchen-row"><span>Pronte</span><b id="cashKitchenReady">—</b></div></div></section></aside>
 </div></div></main><script type="module">
 const $=id=>document.getElementById(id);
+const cashOrderLanguageKey='homelywood-cash-order-language-v1';
+const cashLanguageBindings=new WeakMap();
+let cashOrderLanguage='it';
+try{if(localStorage.getItem(cashOrderLanguageKey)==='en')cashOrderLanguage='en'}catch{}
+function cashOrderName(text,code){
+ const raw=String(text??'');
+ return window.hwStaffOrderLanguage?.name?.(raw,cashOrderLanguage,code)||raw;
+}
+function cashOrderOption(raw,fallback='Variante'){
+ return window.hwStaffOrderLanguage?.option?.(raw,cashOrderLanguage)||fallback;
+}
+function cashBindOrderLanguage(node,format){
+ node.setAttribute('data-cash-item-language','');
+ cashLanguageBindings.set(node,format);
+ node.textContent=format();
+ return node;
+}
+function setCashOrderLanguage(value){
+ cashOrderLanguage=value==='en'?'en':'it';
+ $('cashOrderLanguage').value=cashOrderLanguage;
+ try{localStorage.setItem(cashOrderLanguageKey,cashOrderLanguage)}catch{}
+ for(const node of document.querySelectorAll('[data-cash-item-language]')){
+  const format=cashLanguageBindings.get(node);
+  if(format)node.textContent=format();
+ }
+}
+$('cashOrderLanguage').value=cashOrderLanguage;
+$('cashOrderLanguage').onchange=e=>setCashOrderLanguage(e.target.value);
 const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const db=createClient('https://osilbdyogneeeaeaudns.supabase.co','sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg');
 window.hwNavBind?.(db,()=>({block:busy||!!pending||barBusy||counterBusy||!!counterRequest||window.HWQuickPrice?.isOpen(),dirty:counterCart.length>0}));
@@ -327,7 +358,7 @@ function historicalReceipt(row){
  let loaded=false,loading=false;
  const line=(parent,label,amount)=>{
   const div=document.createElement('div');div.className='line';
-  const l=document.createElement('span'),r=document.createElement('b');l.textContent=label;r.textContent=eur(amount);
+  const l=document.createElement('span'),r=document.createElement('b');if(typeof label==='function')cashBindOrderLanguage(l,label);else l.textContent=label;r.textContent=eur(amount);
   div.append(l,r);parent.append(div);
  };
  wrap.addEventListener('toggle',async()=>{
@@ -342,7 +373,7 @@ function historicalReceipt(row){
     title.textContent='Prova annullata · '+accountLabel(row.table_number);
     note.className='muted';note.textContent='Riepilogo interno TEST · Nessun incasso registrato.';
     content.append(title,note);
-    for(const i of test.lines)line(content,i.qty+' × '+i.name,i.amount_cents);
+    for(const i of test.lines)line(content,()=>i.qty+' × '+cashOrderName(i.name,i.bacco_code),i.amount_cents);
     line(content,'Totale prima dell’annullamento',test.original_total_cents);
     body.replaceChildren(content);loaded=true;return;
    }
@@ -358,9 +389,9 @@ function historicalReceipt(row){
    if(!items.length){const empty=document.createElement('p');empty.textContent='Nessuna battuta addebitata.';content.append(empty);}
    for(const item of items){
     if(!safe(item.quantity)||!safe(item.line_cents)||!safe(item.base_cents)||typeof item.product_name!=='string')throw Error('Battuta non verificata.');
-    line(content,item.quantity+' × '+item.product_name+' · '+eur(item.base_cents)+' / pz',item.line_cents);
+    line(content,()=>item.quantity+' × '+cashOrderName(item.product_name,item.bacco_code)+' · '+eur(item.base_cents)+' / pz',item.line_cents);
     for(const option of Array.isArray(item.options)?item.options:[]){
-     const x=document.createElement('small');x.style.display='block';x.textContent=option.display_label||option.label||'Aggiunta';content.append(x);
+     const x=document.createElement('small');x.style.display='block';cashBindOrderLanguage(x,()=>cashOrderOption(option,option.display_label||option.label||'Aggiunta'));content.append(x);
     }
    }
    line(content,'Consumazioni',b.consumption_cents);
@@ -595,12 +626,20 @@ function renderConsumedItems(items,people=null){
  if(!items.length){host.textContent='Nessun articolo nel conto.';return}
  for(const item of items){
   const row=document.createElement('div');row.className='cash-consumed-line';
-  const description=document.createElement('span');description.textContent=item.quantity+' × '+item.product_name;
-  const options=(item.options||[]).map(option=>option.label||'Variante');
-  if(item.order_alias)options.unshift('#'+item.order_number+' · '+item.order_alias);
-  if(people)options.unshift(cashItemOwners(item,people));
-  if(item.notes)options.push('Nota: '+item.notes);
-  if(options.length){const detail=document.createElement('small');detail.textContent=options.join(' · ');description.append(detail)}
+  const description=document.createElement('span');
+  description.append(cashBindOrderLanguage(document.createElement('span'),()=>item.quantity+' × '+cashOrderName(item.product_name,item.bacco_code)));
+  const itemOptions=Array.isArray(item.options)?item.options:[];
+  if(itemOptions.length||item.order_alias||people||item.notes){
+   const detail=document.createElement('small');
+   cashBindOrderLanguage(detail,()=>{
+    const options=itemOptions.map(option=>cashOrderOption(option,option?.label||'Variante'));
+    if(item.order_alias)options.unshift('#'+item.order_number+' · '+item.order_alias);
+    if(people)options.unshift(cashItemOwners(item,people));
+    if(item.notes)options.push('Nota: '+item.notes);
+    return options.join(' · ');
+   });
+   description.append(detail);
+  }
   const amount=document.createElement('b');amount.textContent=eur(item.line_cents);
   row.append(description,amount);host.append(row);
  }
@@ -804,7 +843,7 @@ const quickDrinks=[{kind:'shot',name:'Shot',cents:350},{kind:'drink',name:'Drink
 function counterQuickAllowed(){return counterAllowed&&!busy&&!barBusy&&!pending&&!legacyPending&&storageOK&&counterStorageOK&&!counterBusy&&!counterRequest&&!counterConfig}
 function renderCounterQuick(){
  const host=$('counterQuickDrinks');host.replaceChildren();
- for(const d of quickDrinks){const b=document.createElement('button');b.type='button';b.className='hw-button hw-primary';b.textContent=d.name+' · '+eur(d.cents);b.onclick=async()=>{if(!counterQuickAllowed())return;const draft=counterCart;const unit=await window.HWQuickPrice.open(d.name,d.cents);if(unit===null||!counterQuickAllowed()||draft!==counterCart||$('counterPanel').hidden)return;if(counterCart.length>=50){alert('Limite articoli');return}counterCart.push({key:crypto.randomUUID(),quick_kind:d.kind,name:d.name,unit,qty:1,options:[]});renderCounterCart()};host.append(b)}
+ for(const d of quickDrinks){const b=document.createElement('button');b.type='button';b.className='hw-button hw-primary';cashBindOrderLanguage(b,()=>cashOrderName(d.name)+' · '+eur(d.cents));b.onclick=async()=>{if(!counterQuickAllowed())return;const draft=counterCart;const unit=await window.HWQuickPrice.open(d.name,d.cents);if(unit===null||!counterQuickAllowed()||draft!==counterCart||$('counterPanel').hidden)return;if(counterCart.length>=50){alert('Limite articoli');return}counterCart.push({key:crypto.randomUUID(),quick_kind:d.kind,name:d.name,unit,qty:1,options:[]});renderCounterCart()};host.append(b)}
 }
 renderCounterQuick();
 function counterControls(){
@@ -822,13 +861,13 @@ function renderCounterProducts(){
  const host=$('counterProducts');host.replaceChildren();
  const cat=$('counterCategory').value,search=$('counterSearch').value.toLowerCase().trim();
  for(const p of counterProducts.filter(p=>(!cat||p.category_id===cat)&&p.name.toLowerCase().includes(search))){
-  const b=document.createElement('button');b.type='button';b.className='hw-button';b.textContent=p.name+' · '+eur(p.cents);b.onclick=()=>configureCounter(p);host.append(b);
+  const b=document.createElement('button');b.type='button';b.className='hw-button';cashBindOrderLanguage(b,()=>cashOrderName(p.name,p.bacco_code)+' · '+eur(p.cents));b.onclick=()=>configureCounter(p);host.append(b);
  }
  counterControls();
 }
 function renderCounterCart(){
  const host=$('counterCart');host.replaceChildren();
- counterCart.forEach((x,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');label.textContent=x.qty+' × '+x.name+(x.options.length?' · '+x.options.map(o=>o.label).join(', '):'')+' · '+eur(x.qty*x.unit);row.append(label);
+ counterCart.forEach((x,i)=>{const row=document.createElement('div');row.className='line';const label=document.createElement('span');cashBindOrderLanguage(label,()=>x.qty+' × '+cashOrderName(x.name,x.code)+(x.options.length?' · '+x.options.map(o=>cashOrderOption(o,o.label)).join(', '):'')+' · '+eur(x.qty*x.unit));row.append(label);
  if(x.quick_kind){const edit=document.createElement('button');edit.type='button';edit.className='hw-button';edit.textContent='Prezzo';edit.onclick=async()=>{if(!counterQuickAllowed())return;const value=await window.HWQuickPrice.open(x.name,x.unit,quickDrinks.find(d=>d.kind===x.quick_kind)?.cents??x.unit);if(value!==null&&counterQuickAllowed()&&counterCart.includes(x)&&!$('counterPanel').hidden){x.unit=value;renderCounterCart()}};row.append(edit)}
  for(const [t,delta] of [['−',-1],['+',1]]){const b=document.createElement('button');b.type='button';b.className='hw-button';b.textContent=t;b.onclick=()=>{if(counterBusy||counterRequest||busy||barBusy||pending)return;x.qty=Math.min(99,x.qty+delta);if(x.qty<=0)counterCart.splice(i,1);renderCounterCart()};row.append(b)}host.append(row)});
  $('counterTotal').textContent=eur(counterTotal());counterControls();
@@ -842,7 +881,7 @@ function updateCounterPlus(){if(!counterConfig)return;const inputs=[...$('counte
 function addCounter(p,options,mixer=null){const target=mixer?counterCart.map(x=>({...x})):counterCart;const put=(product,opts)=>{if(!window.hwPlusLimit.valid(opts))throw Error('Massimo 3 aggiunte (+) per articolo.');const unit=product.cents+opts.reduce((s,o)=>s+o.cents,0);if(unit<0||!Number.isSafeInteger(unit))throw Error('Prezzo non valido');const key=product.id+':'+opts.map(o=>o.bacco_code).sort((a,b)=>a-b).join(',');const row=target.find(x=>x.key===key);if(row){if(mixer&&row.qty>=99)throw Error('Limite quantità raggiunto: nessun articolo è stato aggiunto.');row.qty=Math.min(99,row.qty+1)}else{if(target.length>=50)throw Error('Limite articoli');target.push({key,name:product.name,code:product.bacco_code,unit,qty:1,options:opts})}};put(p,options);if(mixer){put(mixer,[]);counterCart=target}renderCounterCart()}
 async function configureCounter(p){if(counterBusy||counterRequest||busy||pending||barBusy)return;counterBusy=true;counterConfig=null;$('counterVariants').hidden=true;counterControls();try{
  const opts=await rpc('get_staff_product_variations',{p_product_id:p.id});if(!Array.isArray(opts))throw Error('Varianti non verificate');const options=opts.map(o=>({bacco_code:Number(o.bacco_code),label:String(o.label),cents:Math.round(Number(o.price)*100)}));if(options.some(o=>!Number.isSafeInteger(o.bacco_code)||!Number.isSafeInteger(o.cents)))throw Error('Varianti non valide');
- if(!options.length&&!isCounterGin(p)){addCounter(p,[]);return}counterConfig={p,options};configureCounterMixer(p);$('counterVariantName').textContent=p.name;const host=$('counterOptions');host.replaceChildren();options.forEach((o,i)=>{const l=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=String(i);input.onchange=updateCounterPlus;l.append(input,document.createTextNode(' '+o.label+' · '+eur(o.cents)));host.append(l)});updateCounterPlus();$('counterVariants').hidden=false;
+ if(!options.length&&!isCounterGin(p)){addCounter(p,[]);return}counterConfig={p,options};configureCounterMixer(p);cashBindOrderLanguage($('counterVariantName'),()=>cashOrderName(p.name,p.bacco_code));const host=$('counterOptions');host.replaceChildren();options.forEach((o,i)=>{const l=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=String(i);input.onchange=updateCounterPlus;l.append(input,cashBindOrderLanguage(document.createElement('span'),()=>' '+cashOrderOption(o,o.label)+' · '+eur(o.cents)));host.append(l)});updateCounterPlus();$('counterVariants').hidden=false;
  }catch(e){$('counterStatus').textContent=e.message||'Varianti non disponibili'}finally{counterBusy=false;counterControls()}}
 async function openCounter(){
  if(busy||barBusy||pending||counterBusy||(!counterAllowed&&!counterRequest))return;showCounter(true);if(counterRequest){$('counterStatus').textContent='Creazione precedente da verificare. Non incassare prima della conferma.';counterControls();return}
