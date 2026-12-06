@@ -1,0 +1,8 @@
+.void-notice-panel{border:2px solid #ca7a1e;border-radius:12px;padding:12px;margin:12px 0}
+.void-notice-panel[hidden]{display:none}
+.void-notice-panel h3{margin:0 0 8px}
+.void-notice-panel p{margin:8px 0}
+.void-notice-panel p:empty{display:none}
+.void-notice-panel>div>div+div{border-top:1px solid #ca7a1e;margin-top:12px;padding-top:8px}
+.hw-void-ack{min-height:44px;padding:8px 12px;color:#1c1710;background:#ffb75e;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.hw-void-ack:disabled{opacity:.55}

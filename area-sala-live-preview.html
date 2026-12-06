@@ -138,7 +138,7 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 <link rel="stylesheet" href="./assets/quick-price-keypad.css">
 <script src="./assets/quick-price-keypad.js"></script>
 <script src="./assets/staff-order-language.js"></script>
-</head><body class="hw-ops hw-sala"><main class="app">
+<style>.rapid-void-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.rapid-void-actions button{min-height:44px}.rapid-void-actions+small{grid-column:1/-1}</style></head><body class="hw-ops hw-sala"><main class="app">
 <header class="top"><div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · AREA SALA</small></span></div><div class="actions"><a class="btn" href="./workspace.html">Workspace</a><a class="btn" href="./account.html">Account</a><span id="who" class="pill"></span><button type="button" class="hwn-icon" id="salaActivityButton" aria-label="Attività Sala" aria-haspopup="dialog" aria-controls="salaActivityDialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="sala-activity-badge" id="salaActivityBadge" aria-hidden="true" hidden></span></button><button class="btn" id="logout" hidden>Esci</button></div></header>
 <div id="msg" class="notice" role="status">Connessione staging…</div>
 <div id="salaLayout" hidden><section id="salaSendStatus" class="notice sala-submit-status" hidden aria-labelledby="salaSendTitle"><strong id="salaSendTitle" role="status"></strong><p id="salaSendDetail"></p><button class="btn" type="button" id="salaSendVerify" hidden>Verifica esito</button> <button class="btn" type="button" id="salaSendRetry" hidden>Riprova lo stesso invio</button></section><div class="scanbar"><button class="btn primary" id="scan">▦ Scansiona QR tavolo</button><button class="btn" id="manual">Numero tavolo</button><button class="btn" id="refresh">Aggiorna tavoli e menu</button></div>
@@ -147,7 +147,7 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 <section class="panel"><div class="heading"><h2 id="title" tabindex="-1">Seleziona un tavolo</h2><span class="pill" id="tableStatus">—</span></div><div id="detail" class="muted">Scansiona il QR oppure inserisci il numero.</div>
 <div id="tableRestartBar" class="notice" hidden><span id="tableRestartStatus" role="status"></span> <button class="btn primary" type="button" id="restartSameTable">Riapri tavolo</button></div>
 <div id="quickCloseBar" hidden><button class="btn" id="quickClose" type="button" aria-describedby="quickCloseStatus" disabled>Chiudi tavolo</button><p id="quickCloseStatus" class="muted" role="status"></p></div>
-<div id="orderArea" hidden><section id="tableConsumption" class="notice table-consumption" aria-labelledby="tableConsumptionTitle"><div class="heading"><h2 id="tableConsumptionTitle" tabindex="-1">Consumazioni</h2><button class="btn" type="button" id="goTableCatalog">Aggiungi al conto</button></div><p id="tableConsumptionStatus" class="muted" role="status"></p><ul id="tableConsumptionRows"></ul></section><div class="notice" id="paymentInfo"></div><div id="sentOrders"></div><div class="heading"><h2 id="tableCatalogTitle" tabindex="-1">Aggiungi al conto</h2><span class="muted">Catalogo reale</span></div><div class="tools"><input id="search" placeholder="Cerca piatto, bevanda…" autocomplete="off"></div><div id="cats" class="chips"></div><div class="chips" id="salaQuickDrinks"></div><div id="products" class="products"></div>
+<div id="orderArea" hidden><section id="tableConsumption" class="notice table-consumption" aria-labelledby="tableConsumptionTitle"><div class="heading"><h2 id="tableConsumptionTitle" tabindex="-1">Consumazioni</h2><button class="btn" type="button" id="goTableCatalog">Aggiungi al conto</button></div><p id="tableConsumptionStatus" class="muted" role="status"></p><p id="rapidVoidStatus" role="status"></p><button class="btn" id="rapidVoidVerify" type="button" hidden>Verifica storno</button><ul id="tableConsumptionRows" ></ul></section><div class="notice" id="paymentInfo"></div><div id="sentOrders"></div><div class="heading"><h2 id="tableCatalogTitle" tabindex="-1">Aggiungi al conto</h2><span class="muted">Catalogo reale</span></div><div class="tools"><input id="search" placeholder="Cerca piatto, bevanda…" autocomplete="off"></div><div id="cats" class="chips"></div><div class="chips" id="salaQuickDrinks"></div><div id="products" class="products"></div>
 <div class="people"><div class="heading"><h2>Persone al tavolo</h2><button class="btn" id="addPerson">＋ Aggiungi persona</button></div><div id="peopleList" class="peoplegrid"></div><p class="foot">Coperti condivisi nello staging. Attribuzioni degli articoli ancora limitate alla bozza locale.</p></div>
 <div class="summary"><div class="heading"><h2>Riepilogo</h2><span class="muted" id="itemCount">0 articoli</span></div><div id="cart"></div><textarea class="field" id="notes" placeholder="Note per la cucina"></textarea><div class="line total"><span>Totale bozza</span><span id="total">€ 0,00</span></div><div id="splitSummary"></div><div class="actions"><button class="btn primary" id="send">Invia comanda</button><button class="btn" id="clear">Svuota bozza</button><button class="btn" id="showClose">Riepilogo conto</button></div><div class="actions"><button class="btn full" id="transfer" disabled>Richiedi passaggio tavolo</button></div><p class="foot" id="feedback" role="status"></p></div></div></section></div></div><p class="foot">STAGING · Pagamenti in sola lettura. Apertura e coperti condivisi; attribuzioni individuali in bozza locale; invio comande tramite RPC esistente. Nessuna stampa Bacco.</p><div id="variantModal" class="modalback" hidden><section class="modal"><div class="row"><h2 id="variantTitle">Configura prodotto</h2><button class="btn" id="variantClose">Chiudi</button></div><p class="muted" id="variantHint">Seleziona le opzioni Bacco compatibili.</p><div id="variantList"></div><label class="field" id="salaGinMixerField" hidden>Tonica facoltativa <select id="salaGinMixer"><option value="">Solo gin</option></select></label><div class="line total" style="margin-top:12px"><span>Prezzo unitario</span><span id="variantTotal">€ 0,00</span></div><div class="actions"><button class="btn primary" id="variantAdd">Aggiungi al conto</button></div></section></div></main><div id="modalRoot"></div>
 <dialog id="salaActivityDialog" aria-labelledby="salaActivityTitle"><div class="heading"><h2 id="salaActivityTitle">Attività Sala</h2><button class="btn" id="closeSalaActivity" type="button" aria-label="Chiudi attività">Chiudi</button></div><p class="muted" id="salaActivityStatus" role="status"></p><section id="guestOpenInbox" aria-label="Richieste di apertura"></section><div id="salaActivityRows"></div></dialog>
@@ -259,6 +259,74 @@ async function renderDepartmentStatus(v,rows){
 }
 function renderDetail(){renderTransferButton();if(!table)return;const d=drafts.get(table),rows=openOrders.get(table)||[];const v=sessions.get(table);$('tableStatus').textContent=v?'Aperto · staging':rows.length?'Comande senza sessione':'Bozza';$('detail').textContent=v?Number(v.covers)+' coperti · Responsabile: '+(v.responsible_id===actorId?'Tu ('+actorName+')':'Altro operatore · '+String(v.responsible_id).slice(0,8)):'Responsabile non ancora registrato';if(d?.stale)$('detail').textContent+=' · Bozza di una sessione precedente: invio bloccato.';renderBill(v);$('sentOrders').innerHTML=rows.length?'<h3>Comande già inviate</h3>'+rows.map(o=>'<div class="line"><span>#'+esc(o.order_number)+(o.order_alias?' · '+esc(o.order_alias):'')+' · '+esc(o.status)+'<small> · '+'Verifica conto tavolo'+'</small></span><b>'+eur(Number(o.total))+'</b></div>').join(''):'';if(v&&rows.length)void renderDepartmentStatus(v,rows)}
 let consumptionEpoch=0,consumptionSid=null,consumptionInFlight=null,consumptionLast=0,consumptionRendered='',consumptionSourceKey='';
+let rapidVoidBusy=false;
+const rapidVoidKey=()=> 'hw.sala.void.v1.'+actorId;
+function rapidVoidPending(){try{return JSON.parse(localStorage.getItem(rapidVoidKey())||'null')}catch{return null}}
+function rapidVoidPaint(){
+ const b=$('rapidVoidVerify');b.hidden=!rapidVoidPending();b.disabled=rapidVoidBusy||!canEdit;
+}
+function rapidVoidError(e){
+ if(e?.code==='40001')return 'Quantità o reparto cambiati. Aggiorna le consumazioni e riprova.';
+ if(/^Payment recorded|^Checkout reserved|^Active Roman plan/i.test(e?.message||''))return 'Conto con incasso, riserva o divisione attiva: lo storno rapido non è disponibile.';
+ if(/^Ready item/.test(e?.message||''))return 'Articolo già pronto: serve un responsabile e una nota.';
+ if(/^Department already served/.test(e?.message||''))return 'Articolo già servito: serve una verifica del responsabile.';
+ return 'Storno non confermato. Verifica le consumazioni.';
+}
+async function rapidVoidRefresh(){
+ consumptionEpoch++;consumptionInFlight=null;consumptionLast=0;consumptionSourceKey='';await tables().catch(()=>{});void refreshTableConsumption();
+}
+async function rapidVoidCommit(){
+ const args=rapidVoidPending();if(!args||rapidVoidBusy||!authorized||!canEdit)return;
+ rapidVoidBusy=true;rapidVoidPaint();
+ try{
+  const {data,error}=await sb.rpc('hw_sala_void_line',args);
+  if(error)throw error;
+  if(data?.request_id!==args.p_request||!Number.isSafeInteger(data.void_cents)||!Number.isSafeInteger(data.bill_total_cents))throw Error('Esito non verificabile');
+  localStorage.removeItem(rapidVoidKey());closeScanner();
+  $('rapidVoidStatus').textContent='Storno registrato: '+eur(data.void_cents/100)+'. Totale tavolo: '+eur(data.bill_total_cents/100)+'. Attendi la presa visione del reparto.';
+  await rapidVoidRefresh();
+ }catch(e){
+  closeScanner();
+  if(e?.code==='40001'||e?.code==='22023'){
+   try{localStorage.removeItem(rapidVoidKey())}catch{}
+   $('rapidVoidStatus').textContent=rapidVoidError(e);await rapidVoidRefresh();
+  }else $('rapidVoidStatus').textContent='Esito da verificare. Usa «Verifica storno», senza crearne un altro.';
+ }finally{rapidVoidBusy=false;rapidVoidPaint();}
+}
+$('rapidVoidVerify').onclick=rapidVoidCommit;
+function openRapidVoid(item,snapshot,requestedQty){
+ if(!authorized||!canEdit||sending||uncertain||sessionBusy||rapidVoidBusy||sessions.get(table)?.id!==snapshot.id||!snapshot.rapid_void_allowed)return;
+ if(rapidVoidPending()){rapidVoidPaint();$('rapidVoidStatus').textContent='Verifica lo storno precedente prima di crearne un altro.';return;}
+ const title=salaSoldLabel(item), qty=Number(item.quantity), n=requestedQty==='all'?qty:1;
+ if(!Number.isSafeInteger(n)||n<1||n>qty)return;
+ modal('Storna '+(requestedQty==='all'?'riga':'1 pezzo'),'<p>'+esc(n+' × '+title)+'</p><label>Motivo <select class="field" id="rapidVoidReason"><option value="">Scegli un motivo</option><option value="order_error">Errore in comanda</option><option value="customer_changed_mind">Ripensamento cliente</option><option value="unavailable">Articolo terminato</option><option value="preparation_error">Errore di preparazione</option><option value="other">Altro</option></select></label><label>Nota <input id="rapidVoidNote" class="field" maxlength="500" placeholder="'+(item.rapidVoidReady?'Obbligatoria: articolo già pronto':'Obbligatoria per il motivo Altro')+'"></label><p id="rapidVoidQuote" role="status"></p>','<button class="btn" id="modalCancel">Chiudi</button><button class="btn primary" id="rapidVoidNext">Verifica storno</button>');
+ $('modalCancel').onclick=closeScanner;
+ const next=$('rapidVoidNext'),reason=$('rapidVoidReason'),note=$('rapidVoidNote'),status=$('rapidVoidQuote');
+ let args=null;
+ const reset=()=>{args=null;next.textContent='Verifica storno';status.textContent=''};
+ reason.onchange=note.oninput=reset;
+ next.onclick=async()=>{
+  if(rapidVoidBusy||sessions.get(table)?.id!==snapshot.id)return;
+  if(args){
+   try{localStorage.setItem(rapidVoidKey(),JSON.stringify({...args,p_request:crypto.randomUUID()}))}catch{status.textContent='Memoria non disponibile. Lo storno non è stato inviato.';return}
+   next.disabled=true;void rapidVoidCommit();return;
+  }
+  if(!reason.value||((reason.value==='other'||item.rapidVoidReady)&&!note.value.trim())){status.textContent='Indica il motivo e la nota, se richiesta.';return;}
+  next.disabled=reason.disabled=note.disabled=true;
+  const req={p_session:snapshot.id,p_item:item.id,p_revision:Number(snapshot.revision),p_expected_remaining:qty,p_qty:n,p_reason:reason.value,p_note:note.value.trim()||null};
+  try{
+   const {data,error}=await sb.rpc('hw_sala_void_line',req);
+   if(error)throw error;
+   if(data?.item_id!==item.id||!Array.isArray(data.routes)||!Number.isSafeInteger(data.void_cents)||!Number.isSafeInteger(data.bill_total_cents))throw Error('Anteprima non confermata');
+   if(!next.isConnected||sessions.get(table)?.id!==snapshot.id)return;
+   args={...req,p_routes:data.routes};
+   status.textContent=eur(data.void_cents/100)+' da stornare. Nuovo totale '+eur((data.bill_total_cents-data.void_cents)/100)+'. Avviso a '+data.routes.map(x=>x[0]==='bar'?'Bar':'Cucina').join(' e ')+'.';
+   next.textContent='Conferma storno';
+  }catch(e){if(next.isConnected)status.textContent=rapidVoidError(e);}
+  finally{next.disabled=reason.disabled=note.disabled=false}
+ };
+}
+
 function focusTableSection(id){
  const target=$(id);requestAnimationFrame(()=>{
   if(!target||target.closest('[hidden]'))return;
@@ -268,6 +336,7 @@ function focusTableSection(id){
 $('goTableCatalog').onclick=()=>focusTableSection('tableCatalogTitle');
 function selectConsumptionTable(number,session,scroll){
  $('tableConsumptionTitle').textContent='Consumazioni · Tavolo '+number;
+ rapidVoidPaint();
  if(consumptionSid!==session?.id){
   consumptionEpoch++;consumptionSid=session?.id??null;consumptionInFlight=null;consumptionLast=0;consumptionRendered='';consumptionSourceKey='';
   $('tableConsumptionRows').replaceChildren();$('tableConsumptionStatus').textContent=session?'Carico le consumazioni…':'Nessuna sessione aperta.';
@@ -289,23 +358,33 @@ async function refreshTableConsumption(){
   const {data,error}=await sb.rpc('hw56_sala_snapshot');
   if(epoch!==consumptionEpoch||table!==selected||sessions.get(selected)?.id!==id)return;
   if(error||!Array.isArray(data?.assignments)||!Array.isArray(data?.sessions)||!data.sessions.some(s=>s.id===id))throw Error('Missing items');
+  const snapshot=data.sessions.find(s=>s.id===id);
   const unique=new Map();
   for(const a of data.assignments){
    const item=a.order_items;
    if(a.session_id!==id||!item?.id||typeof item.product_name!=='string'||!Number.isSafeInteger(Number(item.quantity))||Number(item.quantity)<0||['rejected','cancelled'].includes(item.orders?.status))continue;
-   if(!unique.has(item.id))unique.set(item.id,item);
+   if(!unique.has(item.id))unique.set(item.id,{...item,rapidVoidAllowed:a.rapid_void_allowed===true,rapidVoidReady:a.rapid_void_ready===true});
   }
   const lines=[...unique.values()].filter(i=>Number(i.quantity)>0);
   const knownOrders=new Set([...unique.values()].map(i=>i.order_id));
   const missing=(openOrders.get(selected)||[]).some(o=>!knownOrders.has(o.id)&&!['rejected','cancelled'].includes(o.status));
-  const serial=JSON.stringify(lines.map(i=>[i.id,i.quantity,salaSoldLabel(i),cookingOptions(i)]));
+  const serial=JSON.stringify(lines.map(i=>[i.id,i.quantity,salaSoldLabel(i),cookingOptions(i),snapshot.revision,snapshot.rapid_void_allowed,i.rapidVoidAllowed,i.rapidVoidReady]));
   const host=$('tableConsumptionRows');
   if(serial!==consumptionRendered){
    const nodes=lines.map(i=>{
     const row=document.createElement('li'),qty=document.createElement('b'),label=document.createElement('span');
     qty.textContent=i.quantity+' ×';label.textContent=salaSoldLabel(i);
     const options=cookingOptions(i);if(options){const small=document.createElement('small');small.textContent=options;label.append(small);}
-    row.append(qty,label);return row;
+    row.append(qty,label);
+    if(canEdit&&snapshot.rapid_void_allowed&&i.rapidVoidAllowed){
+     const actions=document.createElement('span');actions.className='rapid-void-actions';
+     for(const [text,kind] of Number(i.quantity)===1?[['Storna riga','all']]:[['Storna 1','one'],['Storna riga','all']]){
+      const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=text;
+      button.setAttribute('aria-label',text+' · '+salaSoldLabel(i));button.onclick=()=>openRapidVoid(i,snapshot,kind);actions.append(button);
+     }
+     row.append(actions);
+    }
+    return row;
    });
    host.replaceChildren(...nodes);consumptionRendered=serial;
   }
@@ -386,6 +465,7 @@ function floorCloseError(e){
   'Pending customer requests: resolve in Sala':'Prima approva o rifiuta le richieste QR in attesa.',
   'Pending responsibility transfer':'Completa o annulla il passaggio del tavolo.',
   'Test close requires review':'Non posso annullare la prova: verifica incassi e operazioni in corso.',
+  'Orders ready to serve: confirm in Sala':'Prima segna Servito per le comande pronte dalla campanella di Sala.',
   'Orders still in preparation':'Ci sono comande ancora in lavorazione. Verifica Cucina e Bar.',
   'Pending void notices: acknowledge first':'Il reparto deve confermare gli storni prima della chiusura.',
   'Checkout reserved: contact cash desk':'Conto riservato. Completa la verifica in Cassa.',
@@ -410,7 +490,8 @@ async function beginQuickClose(){
     ||!Number.isSafeInteger(b.remaining_cents))throw Error('Esito non verificabile');
   const status={
    balance:'Residuo '+eur(b.remaining_cents/100)+'. Salda il conto in Cassa.',
-   review:'Il conto richiede una verifica in Cassa.'
+   review:'Il conto richiede una verifica in Cassa.',
+   unserved:'Conto saldato. Prima segna Servito per le comande pronte dalla campanella di Sala.'
   };
   let testReset=false;
   if(b.mode==='balance'&&b.remaining_cents>0){

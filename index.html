@@ -1481,6 +1481,15 @@ window.addEventListener('online',()=>void refreshGuestOpen(true));
 window.addEventListener('offline',()=>{if(hw53QR&&!hw53Session){hw53QrOutcome='network';$("#guestOpenPanel").hidden=true;hw53RenderTable();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshGuestOpen(true);});
 $("#hw53JoinRetry").onclick=hw53Join;
+function hw53OrderHold(e){
+ if(e?.code!=="22023")return "";
+ const reason=e?.message||"";
+ if(/^Checkout reserved:/i.test(reason))return hw53Tr("Incasso in verifica. Attendi prima di inviare l’ordine.","Payment is being checked. Wait before submitting your order.");
+ if(/^Active Roman plan:/i.test(reason))return hw53Tr("Divisione del conto in corso. Chiedi al cameriere.","A bill split is in progress. Ask a member of staff.");
+ if(/^Table already settled:/i.test(reason))return hw53Tr("Il conto del tavolo è già saldato. Chiedi al cameriere.","The table bill has already been settled. Ask a member of staff.");
+ if(/^Bill requires reconciliation:/i.test(reason))return hw53Tr("Il conto è da verificare. Chiedi al cameriere.","The bill needs checking. Ask a member of staff.");
+ return "";
+}
 $("#hw53RetrySend").onclick=async()=>{
  if(!pendingOrderDraft||orderSubmitting||!hw53StorageOK)return;
  const d=pendingOrderDraft;orderSubmitting=true;renderModeValidation();
@@ -1490,7 +1499,7 @@ $("#hw53RetrySend").onclick=async()=>{
    try{localStorage.removeItem(hw53PendingKey);pendingOrderDraft=null}catch{}
    $("#ordok").textContent=hw53Tr("Richiesta non inviata. Inserisci un nome o un alias prima di inviarla.","Request not sent. Enter a name or nickname before submitting.");
    if(!pendingOrderDraft&&!hw53Session)void hw53Join();
-  }else $("#ordok").textContent=hw53Tr("Esito ancora da verificare. Chiedi al cameriere.","Outcome still uncertain. Ask staff.");
+  }else $("#ordok").textContent=hw53OrderHold(e)||hw53Tr("Esito ancora da verificare. Chiedi al cameriere.","Outcome still uncertain. Ask staff.");
  }
  finally{orderSubmitting=false;renderModeValidation()}
 };
@@ -1516,9 +1525,10 @@ $("#ordf").onsubmit=async e=>{
   cart={};form.reset();rCart();
  }catch(err){
   // Only definite server validation failures can clear a pending request; unknown outcomes keep the original ID.
-  const definitive=err?.code==="22023"&&/^(order_alias_required|order_alias_invalid|order_item_price_changed|order_total_changed|product_not_published_or_found|product_not_available_for_selected_mode|variation_not_available_for_product|maximum_three_plus_additions|Session closed|Payment already registered|Too many pending requests)/i.test(err.message||"");
+  const hold=hw53OrderHold(err);
+  const definitive=!!hold||err?.code==="22023"&&/^(order_alias_required|order_alias_invalid|order_item_price_changed|order_total_changed|product_not_published_or_found|product_not_available_for_selected_mode|variation_not_available_for_product|maximum_three_plus_additions|Session closed|Payment already registered|Too many pending requests)/i.test(err.message||"");
   if(definitive&&pendingOrderDraft){try{localStorage.removeItem(hw53PendingKey);pendingOrderDraft=null}catch(e){}}
-  $("#ordok").textContent=pendingOrderDraft?hw53Tr("Esito da verificare. Usa Verifica invio nel menu; non ripetere l’ordine.","Outcome uncertain. Use Verify submission in the menu; do not place a second order."):hw53Tr("Richiesta non accettata. Carrello conservato; verifica con il cameriere.","Request not accepted. Cart retained; check with staff.");
+  $("#ordok").textContent=pendingOrderDraft?hw53Tr("Esito da verificare. Usa Verifica invio nel menu; non ripetere l’ordine.","Outcome uncertain. Use Verify submission in the menu; do not place a second order."):(hold?hold+" "+hw53Tr("Carrello conservato.","Cart retained."):hw53Tr("Richiesta non accettata. Carrello conservato; verifica con il cameriere.","Request not accepted. Cart retained; check with staff."));
  }finally{orderSubmitting=false;renderModeValidation()}
 };
 

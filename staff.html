@@ -198,6 +198,7 @@ body.hw-kitchen{background:#111;padding:0}
   </div>
 
 <script src="./assets/staff-order-language.js"></script>
+<link rel="stylesheet" href="./assets/hw-void-notices.css"><script src="./assets/hw-void-notices.js"></script>
 <script>
 (() => {
   const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
@@ -398,13 +399,17 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
     updateNewOrderAlert();
   }
 
+  let kitchenVoidPanel=null;
   async function loadOrders(){
     if(loading || !currentProfile)return;
     const profile=currentProfile;
     loading=true;
     $("refresh").disabled=true;
     try{
-      const {data,error}=await db.rpc("hw53_department_queue",{p_department:"kitchen"});
+      kitchenVoidPanel??=window.hwVoidNotices?.({host:$("orders"),department:"kitchen",
+       rpc:async(name,args)=>{const {data,error}=await db.rpc(name,args);if(error)throw error;return data},
+       canAck:()=>!!currentProfile&&currentPermissions.update_order_status===true,refresh:loadOrders});
+      const [{data,error},voids]=await Promise.all([db.rpc("hw53_department_queue",{p_department:"kitchen"}),kitchenVoidPanel?.read()]);
       if(currentProfile!==profile)return;
       if(error)throw error;
       if(!Array.isArray(data))throw Error("Coda Kitchen non verificabile");
@@ -424,6 +429,9 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       });
 
       renderOrders(rows);
+      kitchenVoidPanel?.render(voids??null);
+      if(voids===null)for(const button of $("orders").querySelectorAll("[data-order-status]"))button.disabled=true;
+      else for(const n of voids||[])document.getElementById("department-kitchen-"+n.order_id)?.querySelectorAll("[data-order-status]").forEach(b=>b.disabled=true);
       kitchenActivity?.update(rows.map(order=>({
         target:"department-kitchen-"+order.id,status:order.status,createdAt:String(order.createdAt||""),
         label:(String(order.tableNumber||"").startsWith("B-")?"Banco "+String(order.tableNumber).slice(2,10).toUpperCase():"Tavolo "+(order.tableNumber||"—"))+" · "+order.code+(order.alias?" · "+order.alias:"")
@@ -436,6 +444,7 @@ window.hwNavBind?.(db,()=>({block:hwNavKitchenWrites>0||document.getElementById(
       console.error("Kitchen dashboard:",error);
       $("global-error").textContent="Errore caricamento ordini: "+(error.message||String(error));
       renderOrders([]);
+      kitchenVoidPanel?.hide();
     }finally{
       loading=false;
       $("refresh").disabled=false;
