@@ -13,6 +13,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/homelywood-design-v4.css">
 <style>#dr [hidden]{display:none!important}#hw53CartRecentList .card p{margin:6px 0}#hw53CartRecent{margin-top:16px}.hw53-table-actions{display:flex;flex-wrap:wrap;gap:12px}.hw53-table-actions [hidden]{display:none!important}#hw53TablePanel #guestOpenPanel:not([hidden]){margin-top:16px}#hw53TablePanel #guestOpenMsg{margin:8px 0 0}#hw53TablePanel #guestOpenMsg:empty{display:none}@media(max-width:600px){#hw53TablePanel .hw53-table-actions{gap:12px}#hw53TablePanel .hw53-table-actions>.btn{flex:1 1 0;justify-content:center;min-height:44px;text-align:center}#hw53TablePanel #guestOpenAsk{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center}}#hw-optional-gin{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:#181614;color:#fff;border:1px solid #ff8a30;border-radius:14px;padding:20px}#hw-optional-gin::backdrop{background:#000a}#hw-optional-gin-options{display:grid;gap:8px}#hw-optional-gin-options .btn{text-align:left;justify-content:flex-start;min-height:44px}#v-menu #chips button.chip{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400}.hw-frozen-mark{color:#8edcff;font-weight:700}</style>
+<style id="hw-menu-essential-css">
+@layer hw-essentials {
+  [hidden] { display:none !important }
+  body { margin:0; font:16px/1.5 system-ui,sans-serif; overflow-wrap:anywhere }
+  img { max-inline-size:100%; block-size:auto }
+  .hdr-brand img,.hwn-brand img { inline-size:34px; block-size:34px; object-fit:contain }
+  header,.w,nav { box-sizing:border-box; padding:8px 12px }
+  .hwn-ready>.hwn-legacy { display:none }
+  .hwn-bar,.hwn-left,.hwn-right,.hwn-brand { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+  .hwn-brand-copy { display:grid }
+  nav svg { inline-size:24px; block-size:24px }
+  .v:not(.on) { display:none }
+}
+</style>
 </head>
 <body>
 <header class="hdr">
@@ -105,7 +119,7 @@
     <div class="w">
       <h1 class="ct">IL <b>MENÙ 2027</b></h1>
       <div class="note">Tutti i burger sono serviti con patatine Fry'n'Dip. Per allergie o intolleranze consulta i numeri riportati su ogni piatto e avvisa lo staff.</div>
-      <div id="menu-modifier-status" class="note" role="status" hidden></div>
+      <div id="menu-modifier-status" class="note" role="status" hidden></div><p id="hw-offline-menu" class="note" role="status" hidden></p>
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
               </div>
@@ -252,7 +266,15 @@
 // Connessione Supabase pubblica: usare esclusivamente la publishable key.
 const SUPABASE_URL = "https://osilbdyogneeeaeaudns.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_i5gE_OXFEhtzLRRjgs5eIA_LCHaOoYg";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase?.createClient?.(SUPABASE_URL, SUPABASE_ANON_KEY) ?? null;
+async function readOnlyPublicCatalog(){
+ const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/hw_catalog_v1_public_catalog",{
+  method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},
+  body:"{}",signal:AbortSignal.timeout(8000)
+ });
+ if(!response.ok)throw Error("Public catalog unavailable");
+ return response.json();
+}
 window.hwNavBind?.(supabaseClient,()=>({block:orderSubmitting,uncertain:!!pendingOrderDraft,dirty:Object.keys(cart).length>0}));
 
 
@@ -860,10 +882,10 @@ function applyCatalogSnapshot(snapshot){
 async function readMenuModifiers(){
  const status=$("#menu-modifier-status");
  try{
- const {data,error}=await supabaseClient.rpc("hw_catalog_v1_public_catalog");
+ const {data,error}=supabaseClient?await supabaseClient.rpc("hw_catalog_v1_public_catalog"):{data:await readOnlyPublicCatalog()};
  if(error)throw error;
  const counts=applyCatalogSnapshot(data);
- publicationLoaded=true;menuModifiersReady=true;
+ publicationLoaded=true;menuModifiersReady=!!supabaseClient;
  if(status){status.hidden=true;status.dataset.state="ready";status.dataset.unmapped=String(!!counts.unmapped);status.textContent="";status.classList.remove("error")}
  rMenu();syncCartPrices();rCart();
  if(activeCustomization){const [a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];if(!item||!isVisibleMenuItem(item))closeCustomizer();else{customizerSelected=new Set([...customizerSelected].filter(code=>(item[9]||[]).some(v=>v.code===code)));activeVariantIndex=Math.min(activeVariantIndex,priceOptions(item).length-1);renderCustomizer()}}
@@ -953,7 +975,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
  const hideGenericAllergenNotice=[1500,1600,1950,2100,2900].some(code=>catalogCategoryMap.get(code)===M[catIdx]);
  const allergenMarkup=hideGenericAllergenNotice&&!alg?"":alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(x.staffOnly)return '<div class="row"><div><div class="nm">'+frozenLabel(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'<small class="ds"><br>'+(lang==="en"?"Order with staff":"Ordina al personale")+'</small></div></div>';
- if(isBeer||(needsDineInFlag(M[catIdx],x)&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return '<div class="row"><div><div class="nm">'+frozenLabel(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
+ if(!supabaseClient||isBeer||(needsDineInFlag(M[catIdx],x)&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return '<div class="row"><div><div class="nm">'+frozenLabel(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
  const variants=priceOptions(x);
  return '<div class="row"><div><div class="nm">'+frozenLabel(mainName)+tagHtml(tags)+(secName?'<span class="nm-sec">'+frozenLabel(secName)+'</span>':"")+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+variants.map((v,index)=>{
   const action=(isOptionalGinCategory(M[catIdx])?'data-optional-gin':mods.length?'data-customize':'data-add')+'="'+catIdx+'.'+itemIdx+'.'+index+'"';
@@ -972,7 +994,7 @@ function rMenu(){
     let count=0;
     M.forEach((c,ci)=>{
       c.i.forEach((x,ji)=>{
-        if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
+        if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!(supabaseClient?menuModifiersReady:publicationLoaded)||x.orderModes?.dine_in!==true)))return;
         const hay=(x[0]+" "+x[1]+" "+x[2]+" "+x[3]+" "+x[7]).toLowerCase();
         if(hay.includes(q)){
           count++;
@@ -986,7 +1008,7 @@ function rMenu(){
   const c=M[cat];
   let lastSub="",body="";
   c.i.forEach((x,j)=>{
-    if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return;
+    if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!(supabaseClient?menuModifiersReady:publicationLoaded)||x.orderModes?.dine_in!==true)))return;
     if(x[7] && x[7]!==lastSub){
       lastSub=x[7];
       const subgroupLabels={"Burger di Pollo":{it:"Burger di Pollo",en:"Chicken Burgers"},"I Tegami dello Chef":{it:"I Tegami dello Chef",en:"Chef\'s Skillet Burgers"},"Le Specialità":{it:"Le Specialità",en:"Our Specialties"},"Salse Extra (€ 0,50)":{it:"Salse Extra (€ 0,50)",en:"Extra Sauces (€0.50)"},"Salse Premium (€ 1,00)":{it:"Salse Premium (€ 1,00)",en:"Premium Sauces (€1.00)"},"Le Specialità al Forno del Pub":{it:"Le Specialità al Forno del Pub",en:"Pub Oven Specials"},"Pasta Fresca con i Sughi del Pub":{it:"Pasta Fresca con i Sughi del Pub",en:"Fresh Pasta with Pub Sauces"},"Angus Burger (175g / 350g)":{it:"Angus Burger (175g / 350g)",en:"Angus Burgers (175g / 350g)"}};body+=`<div class="subh">${esc(subgroupLabels[lastSub]?.[lang]||lastSub)}</div>`;
@@ -1245,6 +1267,7 @@ $("[name=d]").min=new Date().toISOString().slice(0,10);
 const code=p=>p+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 $("#resf").onsubmit=async e=>{
   e.preventDefault();
+  if(!supabaseClient){$("#resok").textContent=lang==="en"?"Online reservations unavailable. Please contact our staff.":"Prenotazioni online non disponibili. Contatta il personale.";return;}
   const form=e.target, f=Object.fromEntries(new FormData(form));
   const submit=form.querySelector('button[type="submit"]');
   submit.disabled=true; submit.textContent=lang==="en"?"SENDING…":"INVIO IN CORSO…";
@@ -1339,23 +1362,26 @@ const hw53HasTableLink=new URL(location.href).searchParams.has("qr");
 function hw53RenderTable(){
  const title=$("#hw53TableTitle"),status=$("#hw53TableStatus"),cartStatus=$("#hw53CartTable");
  title.textContent=hw53Session?hw53Tr("Tavolo ","Table ")+String(hw53Session.table_number).padStart(2,"0")+hw53Tr(" · Mangia qui"," · Dine in"):hw53Tr("MANGIA QUI","DINE IN");
- const message=!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Scegli dal menù e invia la richiesta. Attendi la conferma del cameriere.","Choose from the menu and send your request. Wait for staff to confirm."):hw53QR&&hw53QrOutcome==="network"?hw53Tr("Non riesco a verificare il tavolo. Riprova.","Couldn’t check your table. Try again."):hw53QR&&hw53QrOutcome==="invalid"?hw53Tr("Questo QR tavolo non è valido. Scansiona di nuovo il QR sul tavolo.","This table QR is invalid. Scan the QR on your table again."):hw53QR?hw53Tr("Chiedi al cameriere se il tuo tavolo è disponibile.","Ask a member of staff if your table is available."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Per ordinare, scansiona il QR sul tavolo. Puoi già consultare il menù.","Scan the QR code on your table to order. You can browse the menu now.");
+ const offline=$("#hw-offline-menu");
+ offline.hidden=!!supabaseClient;
+ offline.textContent=supabaseClient?"":hw53Tr("Puoi consultare il menù. Per ordinare, chiedi al cameriere.","You can browse the menu. Please order with a member of staff.");
+ const message=!supabaseClient?hw53Tr("Ordini online non disponibili. Chiedi al cameriere.","Online ordering unavailable. Please ask a member of staff."):!hw53StorageOK?hw53Tr("Memoria del dispositivo non disponibile. Ordina al cameriere.","Device storage unavailable. Please order with staff."):hw53Joining?hw53Tr("Verifica tavolo…","Checking table…"):hw53Session?hw53Tr("Scegli dal menù e invia la richiesta. Attendi la conferma del cameriere.","Choose from the menu and send your request. Wait for staff to confirm."):hw53QR&&hw53QrOutcome==="network"?hw53Tr("Non riesco a verificare il tavolo. Riprova.","Couldn’t check your table. Try again."):hw53QR&&hw53QrOutcome==="invalid"?hw53Tr("Questo QR tavolo non è valido. Scansiona di nuovo il QR sul tavolo.","This table QR is invalid. Scan the QR on your table again."):hw53QR?hw53Tr("Chiedi al cameriere se il tuo tavolo è disponibile.","Ask a member of staff if your table is available."):hw53HasTableLink?hw53Tr("Questo QR tavolo non è valido. Puoi scansionare di nuovo il QR o chiedere allo staff.","This table QR is invalid. You can scan the QR again or ask our staff."):hw53Tr("Per ordinare, scansiona il QR sul tavolo. Puoi già consultare il menù.","Scan the QR code on your table to order. You can browse the menu now.");
  status.textContent=message;cartStatus.textContent=hw53Session?title.textContent+" · "+message:message;
  const nameNotice=$("#hw-people-name-notice");nameNotice.hidden=!hw53Session||hwPeopleMode!=="available";
  nameNotice.textContent=hw53Tr("Il nome o soprannome che inserisci qui sarà visibile ai partecipanti approvati di questo tavolo. Puoi usare un soprannome.","The name or nickname entered here will be visible to approved participants at this table. You can use a nickname.");
  const aliasInput=$("#hw53NameLabel input");if(nameNotice.hidden)aliasInput.removeAttribute("aria-describedby");else aliasInput.setAttribute("aria-describedby",nameNotice.id);
  $("#hw53ScanQr").hidden=!!hw53Session;
- $("#hw53ScanQr").disabled=orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
+ $("#hw53ScanQr").disabled=!supabaseClient||orderSubmitting||!!pendingOrderDraft||hw53Joining||!hw53StorageOK;
  $("#hw53CameraClose").textContent=hw53Tr("Chiudi fotocamera","Close camera");
  $("#hw53JoinRetry").hidden=!hw53QR||hw53QrOutcome!=="network"||hw53Joining||!!hw53Session||!hw53StorageOK;
  $("#hw53JoinRetry").textContent=hw53Tr("Riprova","Retry");
  $("#hw53Recovery").hidden=!pendingOrderDraft;
  $("#hw53RecoveryText").textContent=hw53Tr("Un invio precedente è da verificare. Non inviare una seconda richiesta.","An earlier submission needs verification. Do not send a second request.");
  $("#hw53RetrySend").textContent=hw53Tr("Verifica invio","Check submission");
- $("#hw53RetrySend").disabled=orderSubmitting||!hw53StorageOK;
+ $("#hw53RetrySend").disabled=!supabaseClient||orderSubmitting||!hw53StorageOK;
 }
 async function hw53Join(){
- if(!hw53QR||!hw53StorageOK||hw53Joining||pendingOrderDraft)return;
+ if(!supabaseClient||!hw53QR||!hw53StorageOK||hw53Joining||pendingOrderDraft)return;
  hw53Joining=true;hw53QrOutcome='checking';hw53Session=null;hwPeopleState=null;hwPeopleMode="checking";hw53RenderTable();hw53RenderRecent();
  try{const {data,error}=await supabaseClient.rpc("hw53_join_table",{p_qr:hw53QR});if(error||!hw53UUID(data?.access)||!hw53UUID(data?.session_id)||!/^\d{1,4}$/.test(data?.table_number||""))throw error||Error("Invalid table session");hw53Session=data}
  catch(e){if(e?.code!=="22023")hw53QrOutcome="network";console.warn("Table join unavailable",e?.code)}
@@ -1451,7 +1477,7 @@ function hw53RenderRecent(){
  }
 }
 async function hw53Poll(){
- if(hw53PollBusy||document.hidden||!hw53StorageOK)return;
+ if(!supabaseClient||hw53PollBusy||document.hidden||!hw53StorageOK)return;
  hw53PollBusy=true;
  try{
   void hwPeopleRefresh();
@@ -1466,7 +1492,7 @@ async function hw53Poll(){
 let guestOpeningRead=false,guestOpeningBusy=false,guestOpeningError=false,guestOpeningSupported=true,guestOpeningQR=null,guestOpeningAwaiting=false,guestOpeningLast=0;
 async function refreshGuestOpen(force=false){
  const panel=$("#guestOpenPanel"),ask=$("#guestOpenAsk"),msg=$("#guestOpenMsg");
- if(!hw53QR||!hw53Device||!hw53StorageOK||hw53Session){panel.hidden=true;return;}
+ if(!supabaseClient||!hw53QR||!hw53Device||!hw53StorageOK||hw53Session){panel.hidden=true;return;}
  if(guestOpeningQR!==hw53QR){guestOpeningQR=hw53QR;guestOpeningAwaiting=false;guestOpeningError=false;guestOpeningLast=0;}
  if(!guestOpeningSupported||hw53Joining||guestOpeningRead||document.hidden||!navigator.onLine||(!force&&Date.now()-guestOpeningLast<(guestOpeningAwaiting?1800:8000)))return;
  const qr=hw53QR;guestOpeningLast=Date.now();guestOpeningRead=true;
@@ -1483,7 +1509,7 @@ async function refreshGuestOpen(force=false){
  }catch{if(qr===hw53QR&&!hw53Session){hw53QrOutcome='network';panel.hidden=true;hw53RenderTable();}}finally{guestOpeningRead=false;}
 }
 $("#guestOpenAsk").onclick=async()=>{
- if(guestOpeningBusy||hw53Session||!hw53QR||!hw53StorageOK||!navigator.onLine)return;
+ if(!supabaseClient||guestOpeningBusy||hw53Session||!hw53QR||!hw53StorageOK||!navigator.onLine)return;
  guestOpeningBusy=true;guestOpeningError=false;$("#guestOpenAsk").disabled=true;
  try{
   const lines=Object.values(cart).map(item=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
@@ -1507,7 +1533,7 @@ function hw53OrderHold(e){
  return "";
 }
 $("#hw53RetrySend").onclick=async()=>{
- if(!pendingOrderDraft||orderSubmitting||!hw53StorageOK)return;
+ if(!supabaseClient||!pendingOrderDraft||orderSubmitting||!hw53StorageOK)return;
  const d=pendingOrderDraft;orderSubmitting=true;renderModeValidation();
  try{await hw53SendPersisted(d);cart={};$("#ordf").reset();rCart();if(!hw53Session)void hw53Join()}
  catch(e){
@@ -1575,9 +1601,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeCustomizer();op(0)}});
 
 const V=["home","menu","borsa","prenota","info"];
 function route(){let h=location.hash.slice(1);if(!V.includes(h))h="home";$$(".v").forEach(e=>e.classList.toggle("on",e.id=="v-"+h));$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+h));scrollTo(0,0)}
-addEventListener("hashchange",route);if(hw53QR&&!location.hash)location.hash="menu";route();rMenu();rB();loadMenuModifiers();hw53RenderTable();hw53RenderRecent();void hw53Join();void hw53Poll();setInterval(hw53Poll,6000);
+addEventListener("hashchange",route);if((hw53QR||(!supabaseClient&&hw53HasTableLink))&&!location.hash)location.hash="menu";route();rMenu();rB();loadMenuModifiers();hw53RenderTable();hw53RenderRecent();void hw53Join();void hw53Poll();setInterval(hw53Poll,6000);
 addEventListener("focus",()=>loadMenuModifiers());document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMenuModifiers()});
-supabaseClient.channel("homelywood-customer-prices")
+supabaseClient?.channel("homelywood-customer-prices")
  .on("postgres_changes",{event:"*",schema:"public",table:"products"},schedulePriceRefresh)
  .on("postgres_changes",{event:"*",schema:"public",table:"categories"},schedulePriceRefresh)
  .subscribe();
