@@ -60,6 +60,17 @@ body{padding-bottom:30px}.mgr-main{width:min(100% - 32px,1120px);margin:30px aut
 .mgr-log-filters input[aria-invalid=true]{border-color:#ff9e84}
 .mgr-log-filters button{justify-self:start;grid-column:1/-1}
 @media(max-width:600px){.mgr-log-filters label:has(select){grid-column:1/-1}}
+
+.mgr-closure-panel{padding:10px 14px;margin:12px 0;border:1px solid var(--ln);border-radius:8px}
+.mgr-closure-panel summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
+.mgr-closure-tools label{min-width:0;display:grid;gap:4px}
+.mgr-closure-tools input,.mgr-closure-tools select{box-sizing:border-box;width:100%;min-width:0;color-scheme:dark;font-size:16px}
+.mgr-closure-list{list-style:none;padding:0;display:grid;gap:4px}
+.mgr-closure-list li{display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:8px;padding:9px 0;border-top:1px solid var(--ln);overflow-wrap:anywhere}
+.mgr-closure-list time{color:var(--mt)}
+.mgr-closure-linked{color:var(--mt);margin-left:.3em}
+.mgr-closure-test{color:var(--go);margin-left:.3em}
+@media(max-width:600px){.mgr-closure-list li{grid-template-columns:1fr}.mgr-closure-tools label{width:100%}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet"><link rel="stylesheet" href="./assets/operations-design.css">
 <style>
 
@@ -207,6 +218,17 @@ body.hw-manager{--tx:var(--hw-text);--mt:var(--hw-muted);--go:var(--hw-gold);--l
 <section id="staffSection" class="mgr-card mgr-hidden">
 <div class="mgr-topline"><h2>GESTIONE RUOLI STAFF</h2><a class="mgr-create-btn" href="./staff-access.html" style="text-decoration:none">＋ CREA ACCOUNT STAFF</a></div>
 <p class="mgr-intro">Solo Admin può assegnare o revocare il permesso Manager. Il ruolo operativo della persona non viene modificato.</p>
+<details class="mgr-closure-panel" id="staffClosures">
+ <summary>Chiusure tavoli</summary>
+ <p class="mgr-intro">Chi ha chiuso ogni tavolo in Homelywood, con data e ora italiana. Le prove sono in una vista separata.</p>
+ <div class="mgr-tools mgr-closure-tools">
+  <label>Giorno <input id="staffClosureDay" type="date" min="2000-01-01" max="2100-12-31"></label>
+  <label>Tipo <select id="staffClosureType"><option value="normal">Chiusure ordinarie</option><option value="test">Solo prove TEST</option></select></label>
+  <button class="mgr-logout" type="button" id="staffClosureRefresh">Aggiorna</button>
+ </div>
+ <p class="mgr-footnote" id="staffClosureStatus" role="status" aria-live="polite"></p>
+ <ul class="mgr-closure-list" id="staffClosureRows" aria-label="Chiusure tavoli"></ul>
+</details>
 <div class="mgr-table-wrap"><table class="mgr-table"><thead><tr><th>MEMBRO STAFF</th><th>RUOLO OPERATIVO</th><th>ACCOUNT</th><th>MANAGER</th><th>AREE AUTORIZZATE</th><th>ATTIVITÀ</th></tr></thead><tbody id="staffBody"></tbody></table></div>
 <p class="mgr-footnote">I privilegi delle aree sono indipendenti dal ruolo operativo. Ogni modifica viene registrata nello storico.</p>
 </section>
@@ -403,6 +425,46 @@ async function openStaffDetail(id){
  }
 }
 $("staffBody").addEventListener("click",e=>{const b=e.target.closest("[data-staff-detail]");if(b)openStaffDetail(b.dataset.staffDetail)});
+let staffClosureEpoch=0;
+async function loadStaffClosures(){
+ const epoch=++staffClosureEpoch, status=$("staffClosureStatus"), rows=$("staffClosureRows");
+ const day=$("staffClosureDay"), kind=$("staffClosureType").value;
+ if(!$("staffClosures").open)return;
+ rows.replaceChildren();
+ if(!day.checkValidity()){status.textContent="Scegli una data valida.";return}
+ status.textContent="Caricamento…";
+ try{
+  const {data,error}=await sb.rpc("admin_list_table_closures",{p_day:day.value||null,p_kind:kind});
+  if(epoch!==staffClosureEpoch)return;
+  if(error||!Array.isArray(data))throw error||new Error("Invalid response");
+  for(const entry of data){
+   const li=document.createElement("li"), when=document.createElement("time");
+   const title=document.createElement("strong"), operator=document.createElement("span");
+   title.textContent=entry.table_label;
+   operator.textContent=entry.operator_name;
+   const at=new Date(entry.closed_at);
+   if(Number.isFinite(at.getTime())){when.dateTime=at.toISOString();when.textContent=staffLogTime.format(at)}
+   if(entry.is_test){
+    const tag=document.createElement("small");tag.className="mgr-closure-test";tag.textContent="TEST";title.append(" ",tag);
+   }
+   if(entry.is_grouped){
+    const tag=document.createElement("small");tag.className="mgr-closure-linked";tag.textContent="Conto unito";title.append(" ",tag);
+   }
+   li.append(title,operator,when);rows.append(li);
+  }
+  status.textContent=!data.length?(kind==="test"?"Nessuna prova TEST registrata.":"Nessuna chiusura ordinaria registrata."):
+   data.length===200?"Mostrate le 200 chiusure più recenti. Usa il giorno per restringere il risultato.":`${data.length} ${data.length===1?"chiusura registrata":"chiusure registrate"}`;
+ }catch(error){
+  if(epoch===staffClosureEpoch)status.textContent="Impossibile caricare le chiusure. Verifica l’accesso e riprova.";
+ }
+}
+$("staffClosures").addEventListener("toggle",()=>{
+ if($("staffClosures").open)void loadStaffClosures();
+ else{++staffClosureEpoch;$("staffClosureRows").replaceChildren();$("staffClosureStatus").textContent=""}
+});
+$("staffClosureRefresh").addEventListener("click",loadStaffClosures);
+$("staffClosureDay").addEventListener("change",loadStaffClosures);
+$("staffClosureType").addEventListener("change",loadStaffClosures);
 function closeStaffDetail(){
  ++staffDetailEpoch;
  $("staffDetailModal").classList.add("mgr-hidden");
