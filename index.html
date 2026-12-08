@@ -1423,6 +1423,7 @@ async function hwPeopleRefresh(){
    const safe=hwPeopleAccept(data);
    if(!safe)throw Error("Invalid table response");
    hwPeopleState=safe;hwPeopleMode="available";
+   if(safe.requests.some(r=>r.status==="approved"))void hwBillQrRead(session,device);
   }catch(e){
    if(hw53Session!==session||hw53Device!==device)return;
    hwPeopleState=null;
@@ -1434,6 +1435,26 @@ async function hwPeopleRefresh(){
   }
  })();
  return task.promise;
+}
+let hwBillQr=null;
+async function hwBillQrRead(session,device,send=false){
+ let current=hwBillQr;
+ if(!current||current.session!==session||current.device!==device){
+  current={session,device,state:null,busy:false,error:false,unsupported:false};hwBillQr=current;
+ }
+ if(current.busy||current.unsupported)return;
+ current.busy=true;
+ if(send){current.error=false;hwPeopleRender();}
+ try{
+  const {data,error}=await supabaseClient.rpc("hw_bill_request_qr",{p_access:session.access,p_device:device,p_send:send});
+  if(error)throw error;
+  if(!["available","pending","delivered","unavailable"].includes(data))throw Error("Invalid bill request response");
+  current.state=data;
+  if(send||data==="pending"||data==="delivered")current.error=false;
+ }catch(error){
+  if(error?.code==="PGRST202"||error?.code==="42883")current.unsupported=true;
+  else if(send)current.error=true;
+ }finally{current.busy=false;if(hw53Session===session&&hw53Device===device&&hwBillQr===current)hwPeopleRender();}
 }
 function hwPeopleRender(){
  const state=hwPeopleState;
@@ -1450,6 +1471,19 @@ function hwPeopleRender(){
   line(hw53Tr("I tuoi ordini approvati","Your approved orders"),state.ownApproved==null?null:eu(state.ownApproved/100));
   line(hw53Tr("Totale approvato del tavolo","Approved table total"),state.tableApproved==null?null:eu(state.tableApproved/100));
   line(hw53Tr("Partecipanti del tavolo","Table participants"),state.tableNames.join(" · "));
+  const bill=hwBillQr;
+  if(bill?.session===hw53Session&&bill.device===hw53Device&&!bill.unsupported&&state.requests.some(r=>r.status==="approved")){
+   if(bill.state==="available"){
+    const button=document.createElement("button");button.type="button";button.className="btn";button.style.minHeight="44px";
+    button.disabled=bill.busy;button.textContent=bill.busy?hw53Tr("Attendi…","Please wait…"):hw53Tr(bill.error?"Riprova richiesta conto":"Chiedi il conto",bill.error?"Retry bill request":"Ask for the bill");
+    button.onclick=()=>void hwBillQrRead(bill.session,bill.device,true);children.push(button);
+   }
+   if(bill.state==="pending"||bill.state==="delivered"||bill.error){
+    const status=document.createElement("p");status.setAttribute("role","status");
+    status.textContent=bill.state==="delivered"?hw53Tr("Conto consegnato.","Bill brought to your table."):bill.state==="pending"?hw53Tr("Richiesta inviata alla Sala.","Request sent to staff."):hw53Tr("Invio non confermato. Puoi riprovare.","Request not confirmed. You can try again.");
+    children.push(status);
+   }
+  }
   host.replaceChildren(...children);host.hidden=false;
  }
 }
