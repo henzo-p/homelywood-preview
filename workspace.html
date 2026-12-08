@@ -137,6 +137,7 @@ const AREAS={
  cash:{title:"CASSA",description:"Conti tavolo e registrazione incassi.",href:"./cash-preview.html",ready:true},
  waiter:{title:"SALA",description:"Tavoli, servizio, ordini e prenotazioni.",href:"./area-sala-live-preview.html",ready:true},
  delivery:{title:"DELIVERY",description:"Consegne assegnate, percorsi e aggiornamento delle tappe.",href:null,ready:false},
+ tv:{title:"REGIA TV",description:"Playlist, promozioni e palinsesto. Accesso separato alla regia.",href:"https://tv.homelywood.app/control",ready:true},
  community:{title:"COMMUNITY",description:"Clienti, profili e iniziative Homelywood.",href:null,ready:false}
 };
 const $=id=>document.getElementById(id);
@@ -161,12 +162,12 @@ async function init(){
  if(profileError)throw profileError;
  if(!profile||profile.active!==true){showMessage("Profilo non attivo o non disponibile. Contatta un Admin.");return;}
  $("accountLabel").textContent=(session.user.email||"Account staff")+" · "+String(profile.role||"STAFF").toUpperCase();
- const checks=await Promise.all(Object.keys(AREAS).filter(key=>!["catalog","menu"].includes(key)).map(async key=>{
+ const checks=await Promise.all(Object.keys(AREAS).filter(key=>!["catalog","menu","tv"].includes(key)).map(async key=>{
   const {data,error}=await db.rpc("staff_has_area_access",{p_area_key:key});
   if(error)throw error;
   return data===true?key:null;
  }));
- const keys=checks.filter(Boolean);if(profile.is_admin||profile.is_manager||profile.role==="manager")keys.unshift("catalog");keys.push("menu");renderAreas(keys);
+ const keys=checks.filter(Boolean);if(profile.is_admin||profile.is_manager||profile.role==="manager")keys.unshift("catalog");if(profile.is_admin===true||profile.is_manager===true||profile.role==="manager")keys.push("tv");keys.push("menu");renderAreas(keys);
 }
 $("logout").addEventListener("click",async()=>{
  $("logout").disabled=true;
