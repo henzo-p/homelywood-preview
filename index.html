@@ -1440,17 +1440,17 @@ let hwBillQr=null;
 async function hwBillQrRead(session,device,send=false){
  let current=hwBillQr;
  if(!current||current.session!==session||current.device!==device){
-  current={session,device,state:null,busy:false,error:false,unsupported:false};hwBillQr=current;
+  current={session,device,state:null,revision:null,busy:false,error:false,unsupported:false};hwBillQr=current;
  }
  if(current.busy||current.unsupported)return;
  current.busy=true;
  if(send){current.error=false;hwPeopleRender();}
  try{
-  const {data,error}=await supabaseClient.rpc("hw_bill_request_qr",{p_access:session.access,p_device:device,p_send:send});
+  const {data,error}=await supabaseClient.rpc("hw_bill_request_qr_v2",{p_access:session.access,p_device:device,p_send:send,p_revision:send?current.revision:null});
   if(error)throw error;
-  if(!["available","pending","delivered","unavailable"].includes(data))throw Error("Invalid bill request response");
-  current.state=data;
-  if(send||data==="pending"||data==="delivered")current.error=false;
+  if(!["available","pending","delivered","unavailable"].includes(data?.status))throw Error("Invalid bill request response");
+  current.state=data.status;current.revision=typeof data.revision==="string"?data.revision:null;
+  if(send||data.status==="pending"||data.status==="delivered")current.error=false;
  }catch(error){
   if(error?.code==="PGRST202"||error?.code==="42883")current.unsupported=true;
   else if(send)current.error=true;
@@ -1475,7 +1475,7 @@ function hwPeopleRender(){
   if(bill?.session===hw53Session&&bill.device===hw53Device&&!bill.unsupported&&state.requests.some(r=>r.status==="approved")){
    if(bill.state==="available"){
     const button=document.createElement("button");button.type="button";button.className="btn";button.style.minHeight="44px";
-    button.disabled=bill.busy;button.textContent=bill.busy?hw53Tr("Attendi…","Please wait…"):hw53Tr(bill.error?"Riprova richiesta conto":"Chiedi il conto",bill.error?"Retry bill request":"Ask for the bill");
+    button.disabled=bill.busy;button.textContent=bill.busy?hw53Tr("Attendi…","Please wait…"):hw53Tr(bill.error?"Riprova richiesta conto":bill.revision?"Chiedi il conto aggiornato":"Chiedi il conto",bill.error?"Retry bill request":bill.revision?"Ask for the updated bill":"Ask for the bill");
     button.onclick=()=>void hwBillQrRead(bill.session,bill.device,true);children.push(button);
    }
    if(bill.state==="pending"||bill.state==="delivered"||bill.error){

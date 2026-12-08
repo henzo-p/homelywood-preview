@@ -1037,25 +1037,26 @@ async function refreshOpenRequests(){
 }
 
 
-let billRequestRows=[],billRequestRead=false,billRequestCurrent=false,billRequestSupported=true;
+let billRequestRows=[],billRequestRead=false,billRequestCurrent=false,billRequestSupported=true,billRequestEpoch=0;
 async function refreshBillRequests(){
  if(!authorized||billRequestRead||activitySaving||!billRequestSupported||!navigator.onLine)return;
- billRequestRead=true;
+ const epoch=++billRequestEpoch;billRequestRead=true;
  try{
   const {data,error}=await sb.rpc('hw_bill_requests_sala');
   if(error||!Array.isArray(data))throw error||Error('Bill request list unavailable');
-  billRequestRows=data;
-  billRequestCurrent=true;
+  if(epoch!==billRequestEpoch)return;
+  billRequestRows=data;billRequestCurrent=true;
  }catch(error){
+  if(epoch!==billRequestEpoch)return;
   billRequestCurrent=false;
   if(error?.code==='PGRST202'||error?.code==='42883')billRequestSupported=false;
- }finally{billRequestRead=false;renderActivity();}
+ }finally{if(epoch===billRequestEpoch){billRequestRead=false;renderActivity();}}
 }
 async function confirmBillDelivered(row){
- if(!canEdit||activityBlocked()||!billRequestCurrent||billRequestRead||!navigator.onLine)return;
- activitySaving=true;activityError='';renderActivity();
+ if(!canEdit||activityBlocked()||!billRequestCurrent||!navigator.onLine)return;
+ billRequestEpoch++;billRequestRead=false;activitySaving=true;activityError='';renderActivity();
  try{
-  const {data,error}=await sb.rpc('hw_bill_request_delivered',{p_session:row.session_id});
+  const {data,error}=await sb.rpc('hw_bill_request_delivered_v2',{p_session:row.session_id,p_requested_at:row.requested_at});
   if(error||data!==true)throw error||Error('Not confirmed');
   billRequestRows=billRequestRows.filter(r=>r.session_id!==row.session_id);
  }catch{activityError='Consegna del conto non confermata. Aggiorno le attività.';}
@@ -1085,7 +1086,7 @@ function activityRows(){
    open:()=>openActivityTarget($('transferInbox').querySelector('[data-activity-transfer="'+CSS.escape(r.id)+'"]')||$('transferInbox'))};
  }):[];
  const bills=billRequestCurrent&&navigator.onLine?billRequestRows.map(r=>({
-  key:['bill',r.session_id],title:'Conto richiesto',detail:'Tavolo '+r.table_number,date:r.requested_at,
+  key:['bill',r.session_id,r.requested_at],title:'Conto richiesto',detail:'Tavolo '+r.table_number,date:r.requested_at,
   open:()=>{if(!activityBlocked()&&sessions.get(String(r.table_number))?.id===r.session_id
     &&selectTable(String(r.table_number),{scroll:false}))openActivityTarget($('paymentInfo'));},
   confirmLabel:'Conto consegnato',confirm:canEdit?()=>confirmBillDelivered(r):null
