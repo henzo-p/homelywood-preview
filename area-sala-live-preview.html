@@ -123,6 +123,10 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 #salaQuickActions[hidden],#salaSendStatus[hidden],#salaSendStatus button[hidden]{display:none}.sala-quick-actions{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}.sala-quick-actions .btn{min-height:44px;text-align:left}.sala-submit-status{margin:0 0 10px}.sala-submit-status button{margin-top:5px}.sala-submit-status strong{display:block}.sala-submit-status p{margin:.25rem 0}.sala-activity-row:has(.sala-person-approval){flex-wrap:wrap}.sala-person-approval{flex:1 1 100%;gap:5px}.sala-person-approval .btn{min-height:44px}#salaActivityButton{position:relative}
 #salaActivityButton[hidden],#salaActivityBadge[hidden]{display:none!important}
 #salaActivityButton svg{width:20px;height:20px}
+#salaActivityButton[data-bill-pending]{border-color:#ffbf55!important;background:#3a280e!important;color:#ffe0a2!important}
+#salaActivityButton[data-bill-pending] svg{display:none!important}
+#salaBillBell{font:800 11px/1 system-ui;letter-spacing:.01em}
+.sala-sr-status{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sala-activity-badge{position:absolute;top:-3px;right:-3px;background:var(--go,#ffb400);color:#171717;border-radius:20px;min-width:16px;padding:1px 4px;font:700 11px/1.35 system-ui}
 #salaActivityDialog{box-sizing:border-box;width:min(92vw,420px);max-height:80vh;overflow:auto;border:1px solid var(--line,#444);border-radius:14px;background:var(--bg,#161616);color:var(--text,#eee);padding:16px}
 #salaActivityDialog::backdrop{background:#0009}
@@ -153,7 +157,8 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 .hw-sala #products .product small{font-size:12px}
 </style>
 </head><body class="hw-ops hw-sala"><main class="app">
-<header class="top"><div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · AREA SALA</small></span></div><div class="actions"><a class="btn" href="./workspace.html">Workspace</a><a class="btn" href="./account.html">Account</a><span id="who" class="pill"></span><button type="button" class="hwn-icon" id="salaActivityButton" aria-label="Attività Sala" aria-haspopup="dialog" aria-controls="salaActivityDialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="sala-activity-badge" id="salaActivityBadge" aria-hidden="true" hidden></span></button><button class="btn" id="logout" hidden>Esci</button></div></header>
+<header class="top"><div class="brand"><img src="./assets/logo-header.png" alt=""><span>HOMELYWOOD <small>THE MOUNTAIN STAGE · AREA SALA</small></span></div><div class="actions"><a class="btn" href="./workspace.html">Workspace</a><a class="btn" href="./account.html">Account</a><span id="who" class="pill"></span><button type="button" class="hwn-icon" id="salaActivityButton" aria-label="Attività Sala" aria-haspopup="dialog" aria-controls="salaActivityDialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="salaBillBell" aria-hidden="true" hidden>Conto</span><span class="sala-activity-badge" id="salaActivityBadge" aria-hidden="true" hidden></span></button><button class="btn" id="logout" hidden>Esci</button></div></header>
+<span id="salaBillAnnouncement" class="sala-sr-status" role="status" aria-live="polite"></span>
 <div id="msg" class="notice" role="status">Connessione staging…</div>
 <div id="salaLayout" hidden><section id="salaSendStatus" class="notice sala-submit-status" hidden aria-labelledby="salaSendTitle"><strong id="salaSendTitle" role="status"></strong><p id="salaSendDetail"></p><button class="btn" type="button" id="salaSendVerify" hidden>Verifica esito</button> <button class="btn" type="button" id="salaSendRetry" hidden>Riprova lo stesso invio</button></section><div class="scanbar"><button class="btn primary" id="scan">▦ Scansiona QR tavolo</button><button class="btn" id="manual">Numero tavolo</button><button class="btn" id="refresh">Aggiorna tavoli e menu</button></div>
 <details class="panel" id="salaOrders"><summary>Comande</summary><p class="muted" id="salaOrdersStatus" role="status"></p><div id="salaOrdersRows"></div><button class="btn" type="button" id="salaOrdersRefresh">Aggiorna comande</button></details>
@@ -1115,7 +1120,12 @@ function renderActivity(){
  const badge=stale?'!':String(total);
  activityBadge.hidden=!stale&&!total;
  if(activityBadge.textContent!==badge)activityBadge.textContent=badge;
- const label=stale?'Attività Sala · dati da aggiornare':'Attività Sala · '+total+' da svolgere';
+ const billCount=rows.filter(row=>row.confirmLabel==='Conto consegnato').length;
+ const billLabel=billCount===1?'1 conto richiesto':billCount?billCount+' conti richiesti':'';
+ activityButton.toggleAttribute('data-bill-pending',billCount>0);
+ $('salaBillBell').hidden=billCount===0;
+ if($('salaBillAnnouncement').textContent!==billLabel)$('salaBillAnnouncement').textContent=billLabel;
+ const label='Attività Sala'+(billLabel?' · '+billLabel:'')+(stale?' · dati da aggiornare':' · '+total+' da svolgere');
  if(activityButton.getAttribute('aria-label')!==label)activityButton.setAttribute('aria-label',label);
  if(!activityDialog.open)return;
  const status=activityError||(stale?'Dati da aggiornare.':rows.some(r=>r.peopleRequest)?'Approva solo dopo aver verificato la presenza al tavolo.':'');
