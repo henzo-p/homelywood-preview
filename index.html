@@ -760,7 +760,9 @@ const APPROVED_MENU_BACCO_CODES=Object.freeze({"CLASSIC FRY N DIP":9037,"CRUNCHY
 const knownMenuCodes=new WeakMap();
 let publicationLoaded=false;
 const WINGS_BACCO_SIZE_CODES=[2215,2216,2217];
-const WINGS_STYLE_CODES=new Set([3401,3402]);
+const WINGS_STYLE_CODES=new Set([3402,3401]);
+const WINGS_STYLE_LABELS=new Map([[3402,"MEXICO STYLE"],[3401,"BUFFALO STYLE"]]);
+let verifiedWingsReady=false;
 // Keep menu content and displayed prices; block unverified format mapping.
 const HW53_UNVERIFIED_WINGS=new Set([9054,2215,2216,2217]);
 let menuModifiersReady=false,menuLoad=null,menuRefreshTimer=null,cartPriceRevision=0,cartPricesChanged=false,orderSubmitting=false;
@@ -821,6 +823,16 @@ function applyCatalogSnapshot(snapshot){
  catalogEN.clear();
  for(const p of products)for(const o of p.options||[])if(o.label_en)catalogEN.set(Number(o.code),o.label_en);
  pricedWingsCodes=new Set(WINGS_BACCO_SIZE_CODES.filter(code=>effectiveProductPrice(productByCode.get(code))!==null));
+ // This checkout remains off unless all portions and all three style rules come from the same authoritative snapshot.
+ verifiedWingsReady=WINGS_BACCO_SIZE_CODES.every((code,i)=>{
+  const p=productByCode.get(code),category=categoryById.get(p?.category_id);
+  const opts=p?.options;
+  return isPublishedMenuProduct(p,category)&&resolveOrderModes(p,category).dine_in===true
+   &&priceInCents(effectiveProductPrice(p))===[800,1250,1650][i]&&Array.isArray(opts)&&opts.length===2
+   &&[...WINGS_STYLE_CODES].every(c=>opts.some(o=>Number(o.code)===c&&Number(o.price)===0));
+ });
+ if(verifiedWingsReady)HW53_UNVERIFIED_WINGS.delete(9054);
+ else HW53_UNVERIFIED_WINGS.add(9054);
  // Keep original section order and item indexes. New categories and products are appended
  // only when explicitly supplied with bilingual commercial metadata, never inferred.
  for(const c of categories){
@@ -870,7 +882,14 @@ function applyCatalogSnapshot(snapshot){
   if(mods.some(o=>!Number.isSafeInteger(o.code)||!Number.isFinite(o.price)||!o.label))throw Error("Variante non valida");
   item[9]=mods;item[10]={name:String(p.name||"").trim(),description:String(p.description||"").trim(),price:p.price==null?null:Number(p.price)};
   const price=effectiveProductPrice(p);
-  if(code===9054&&Array.isArray(item[4])){livePriceOptions.set(item,item[4].map(([label,fallback],i)=>[label,effectiveProductPrice(productByCode.get(WINGS_BACCO_SIZE_CODES[i]))??fallback]))}
+  if(code===9054&&Array.isArray(item[4])){
+   if(verifiedWingsReady){
+    item[2]="Alette di pollo speziate e dorate. CLASSIC di default, con MEXICO STYLE o BUFFALO STYLE a scelta.";
+    item[3]="Seasoned, golden chicken wings. CLASSIC by default, with optional MEXICO STYLE or BUFFALO STYLE.";
+    item[9]=[...WINGS_STYLE_LABELS].map(([code,label])=>({code,label,label_en:label,price:0}));
+    livePriceOptions.set(item,[[6,2215],[10,2216],[14,2217]].map(([n,k])=>[n+" "+(lang==="en"?"pcs":"pz"),effectiveProductPrice(productByCode.get(k))]));
+   }
+  }
   else if(price!==null&&Array.isArray(item[4])&&DOUBLE_BURGER_PRODUCTS.has(code)){
     const double=mods.find(v=>v.code===3521);
     livePriceOptions.set(item,item[4].filter(([label])=>!normalizeProductName(label).replace(/\s/g,"").includes("350G")||double).map(([label])=>[label,(priceInCents(price)+priceInCents(normalizeProductName(label).replace(/\s/g,"").includes("350G")?double.price:0))/100]));
@@ -973,7 +992,9 @@ function frozenLabel(value){return esc(value).replace(/\*/g,'<span class="hw-fro
 function renderItem(x,catIdx,itemIdx,isBeer){
  const commercialEnglishName=["Burger di Pollo","I Tegami dello Chef","Le Specialità"].includes(x[7]),mainName=x.catalogText?(lang==="it"?x[0]:x[1]):commercialEnglishName?x[1]:(lang==="it"?x[0]:x[1]),hasDifferentName=x[0]!==x[1],englishSecondaryName=MENU_EN_SECONDARY_NAMES[x[1]]||"",secName=x.catalogText?(lang==="it"?x.catalogText.subtitle_it:x.catalogText.subtitle_en):!hasDifferentName?"":lang==="it"?x[1]:englishSecondaryName,desc=lang==="it"?x[2]:x[3],alg=String(x[5]||"").trim(),tags=x[6],mods=x[9]||[];
  const hideGenericAllergenNotice=[1500,1600,1950,2100,2900].some(code=>catalogCategoryMap.get(code)===M[catIdx]);
- const allergenMarkup=hideGenericAllergenNotice&&!alg?"":alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
+ const verifiedWingsCard=Number(x[8])===9054&&verifiedWingsReady;
+ const wingsNotice=lang==="en"?"Classic and Buffalo: contain gluten and mustard. Mexico: contains wheat (gluten). Shared frying oil: possible cross-contact with crustaceans and other allergens. Select a portion for full details.":"Classic e Buffalo: contengono glutine e senape. Mexico: contiene frumento (glutine). Olio condiviso: possibile contatto con crostacei e altri allergeni. Seleziona un formato per i dettagli.";
+ const allergenMarkup=verifiedWingsCard?'<div class="meta"><span class="alg">'+esc(wingsNotice)+'</span></div>':hideGenericAllergenNotice&&!alg?"":alg?'<div class="meta"><span class="alg">'+(lang==="it"?"Allergeni: ":"Allergens: ")+esc(alg)+'</span></div>':'<div class="meta"><span class="alg pending">'+(lang==="it"?"Allergeni: informazioni da verificare con lo staff":"Allergens: details to be confirmed with our staff")+"</span></div>";
  if(x.staffOnly)return '<div class="row"><div><div class="nm">'+frozenLabel(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'<small class="ds"><br>'+(lang==="en"?"Order with staff":"Ordina al personale")+'</small></div></div>';
  if(!supabaseClient||isBeer||(needsDineInFlag(M[catIdx],x)&&(!menuModifiersReady||x.orderModes?.dine_in!==true)))return '<div class="row"><div><div class="nm">'+frozenLabel(mainName)+'</div><div class="ds">'+esc(desc)+'</div>'+allergenMarkup+'</div><div class="pr">'+eu(priceOptions(x)[0][1])+'</div></div>';
  const variants=priceOptions(x);
@@ -1113,10 +1134,17 @@ function renderCustomizer(){
  $("#customizer-description").textContent=lang==="it"?item[2]:item[3];
   $("#customizer .customizer-kicker").textContent=lang==="en"?"HOMELYWOOD · CUSTOMISE":"HOMELYWOOD · PERSONALIZZA";
   $("#customizer .customizer-base span").textContent=lang==="en"?"Base price":"Prezzo base";
-  $("#customizer .customizer-scroll > h3").textContent=lang==="en"?"Ingredients, extras & changes":"Ingredienti, aggiunte e modifiche";
+  const wings=Number(item[8])===9054;
+  $("#customizer .customizer-scroll > h3").textContent=wings?(lang==="en"?"Preparation":"Preparazione"):(lang==="en"?"Ingredients, extras & changes":"Ingredienti, aggiunte e modifiche");
   const plusCount=window.hwPlusLimit.count(mods.filter(v=>customizerSelected.has(Number(v.code))));
  $("#customizer .customizer-help").textContent=(lang==="en"?"Extras (+): ":"Aggiunte (+): ")+plusCount+"/3 · "+(plusCount>=3?(lang==="en"?"Deselect an extra to choose another.":"Deseleziona un'aggiunta per sceglierne un'altra."):(lang==="en"?"Other changes are not counted.":"Le altre modifiche non contano."));
- $("#customizer-add").disabled=plusCount>3;
+ if(wings){
+   const mexico=customizerSelected.has(3402);
+   const preparation=lang==="en"?(mexico?"Mexico Style: contains wheat (gluten). May contain traces of soy, celery, mustard and milk.":"Contains gluten and mustard. May contain traces of eggs, soy, milk and celery."):(mexico?"Mexico Style: contiene frumento (glutine). Può contenere tracce di soia, sedano, senape e latte.":"Contiene glutine e senape. Può contenere tracce di uova, soia, latte e sedano.");
+   const fryer=lang==="en"?"Fried in oil shared with other foods, including prawn gyoza. Cross-contact with crustaceans and other allergens is possible. If you have an allergy, tell our staff before ordering.":"Fritto in olio condiviso con altri prodotti, inclusi i ravioli ai gamberi. Possibile contatto con crostacei e altri allergeni. Se hai un’allergia, avvisa il personale prima di ordinare.";
+   $("#customizer .customizer-help").textContent=(lang==="en"?"Classic by default. ":"Classic di default. ")+preparation+" "+fryer;
+ }
+ $("#customizer-add").disabled=plusCount>3||wings&&mods.filter(v=>customizerSelected.has(Number(v.code))).length>1;
   $("#customizer .customizer-quantity > span").textContent=lang==="en"?"Quantity":"Quantità";
   $("#customizer .customizer-total > span").textContent=lang==="en"?"Total":"Totale";
   $$("[data-customizer-close]").forEach(b=>b.setAttribute("aria-label",lang==="en"?"Close":"Chiudi"));
@@ -1126,7 +1154,7 @@ function renderCustomizer(){
  const variantHost=$("#customizer-variants");
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(variantDisplayLabel(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)),lang))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
  else{variantHost.hidden=true;variantHost.innerHTML=""}
- $("#customizer-options").innerHTML=(mods.length?'<h3>'+(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes")+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'" '+(!selected&&window.hwPlusLimit.isPlus(v)&&plusCount>=3?'disabled aria-disabled="true" style="opacity:.45"':'')+'><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
+ $("#customizer-options").innerHTML=(mods.length?'<h3>'+(wings?(lang==="it"?"Preparazione facoltativa":"Optional style"):(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes"))+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'" '+(!selected&&window.hwPlusLimit.isPlus(v)&&plusCount>=3?'disabled aria-disabled="true" style="opacity:.45"':'')+'><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
 function openCustomizer(key,variantIndex=0,editCartKey=null){
@@ -1144,7 +1172,7 @@ function addCustomizedToCart(){
  const selected=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))),selectedCodes=selected.map(v=>Number(v.code));
  if(!window.hwPlusLimit.valid(selected)){renderCustomizer();return;}
  const isClassicWings=Number(item[8])===9054;
- if(isClassicWings&&!selectedCodes.some(code=>WINGS_STYLE_CODES.has(code))){const help=$("#customizer .customizer-help");if(help)help.textContent=lang==="en"?"Choose one preparation style before adding this item.":"Scegli una sola preparazione prima di aggiungere il prodotto.";return;}
+ if(isClassicWings&&(selectedCodes.length>1||selectedCodes.some(code=>!WINGS_STYLE_CODES.has(code)))){const help=$("#customizer .customizer-help");if(help)help.textContent=lang==="en"?"Choose one preparation style before adding this item.":"Scegli una sola preparazione prima di aggiungere il prodotto.";return;}
  const isDoubleSize=isDoubleBurgerSize(item,variant);
  const doubleMod=(item[9]||[]).find(v=>Number(v.code)===3521);
  if(isDoubleSize&&doubleMod&&!selectedCodes.includes(3521))selected.push({...doubleMod,display_label:"Formato 350g"});
@@ -1590,7 +1618,7 @@ $("#ordf").onsubmit=async e=>{
  try{
   if(!await loadMenuModifiers()||revision!==cartPriceRevision||!Object.keys(cart).length||session!==hw53Session||unavailableCartItems("dine_in").length){$("#ordok").textContent=hw53Tr("Verifica prezzi e disponibilità prima di inviare.","Review prices and availability before submitting.");return}
   const entries=Object.entries(cart);
-  if(entries.some(([,item])=>HW53_UNVERIFIED_WINGS.has(Number(item.productCode))||HW53_UNVERIFIED_WINGS.has(Number(item.baccoProductCode)))){$("#ordok").textContent=hw53Tr("Prezzo alette non verificabile.","Wings price cannot be verified.");return}
+  if(entries.some(([,item])=>HW53_UNVERIFIED_WINGS.has(Number(item.productCode))||(HW53_UNVERIFIED_WINGS.has(Number(item.baccoProductCode))&&!(verifiedWingsReady&&Number(item.productCode)===9054&&WINGS_BACCO_SIZE_CODES[Number(item.variantIndex)]===Number(item.baccoProductCode))))){$("#ordok").textContent=hw53Tr("Prezzo alette non verificabile.","Wings price cannot be verified.");return}
   const total=entries.reduce((sum,[,item])=>sum+priceInCents(item.p)*item.q,0)/100;
   const items=entries.map(([,item])=>({bacco_product_code:item.baccoProductCode||item.productCode,selected_options:(item.selectedOptions||[]).map(o=>({bacco_code:Number(o.bacco_code)})),quantity:item.q,unit_price:Number(item.p.toFixed(2)),line_total:priceInCents(item.p)*item.q/100}));
   const note=form.elements.o.value.trim();const order={order_type:"dine_in",total:Number(total.toFixed(2)),order_alias:name,notes:note||null};
@@ -1617,7 +1645,7 @@ addEventListener("click",e=>{
  else if(d.optionalGin){openOptionalGin(d.optionalGin)}
  else if(d.customize){const parts=d.customize.split(".");openCustomizer(parts[0]+"."+parts[1],Number(parts[2])||0)}
  else if(d.editCart){const item=cart[d.editCart];if(item)openCustomizer(item.sourceKey,item.variantIndex,d.editCart)}
- else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);if(!activeCustomization)return;const [a,b]=activeCustomization.split(".").map(Number),mods=visibleCustomOptions(M[a].i[b]),chosen=mods.filter(v=>customizerSelected.has(Number(v.code))),option=mods.find(v=>Number(v.code)===code);if(!option||(!customizerSelected.has(code)&&!window.hwPlusLimit.canAdd(chosen,option)))return;if(WINGS_STYLE_CODES.has(code)){if(!customizerSelected.has(code)){WINGS_STYLE_CODES.forEach(other=>customizerSelected.delete(other));customizerSelected.add(code)}}else{customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code)}renderCustomizer()}
+ else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);if(!activeCustomization)return;const [a,b]=activeCustomization.split(".").map(Number),mods=visibleCustomOptions(M[a].i[b]),chosen=mods.filter(v=>customizerSelected.has(Number(v.code))),option=mods.find(v=>Number(v.code)===code);if(!option||(!customizerSelected.has(code)&&!window.hwPlusLimit.canAdd(chosen,option)))return;if(WINGS_STYLE_CODES.has(code)){if(customizerSelected.has(code))customizerSelected.delete(code);else{WINGS_STYLE_CODES.forEach(other=>customizerSelected.delete(other));customizerSelected.add(code)}}else{customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code)}renderCustomizer()}
  else if(d.customizerVariant!==undefined){activeVariantIndex=Number(d.customizerVariant)||0;renderCustomizer()}
  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
  else if(d.add){add(d.add)}
