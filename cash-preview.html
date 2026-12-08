@@ -672,7 +672,9 @@ function renderManualDetail(detail){
  for(const item of detail.lines){
   const block=document.createElement('div');block.className='hw-card';host.append(block);
   text('strong',item.quantity+' × '+item.product_name+' · '+eur(item.line_cents),block);
-  text('p','Cod. '+(item.bacco_code??'non disponibile')+' · Base '+eur(item.base_cents)+' / pz · Comanda #'+item.order_number,block);
+  const code=Number(item.bacco_code);
+  const baccoLabel=Number.isSafeInteger(code)&&code<0?'Nessun codice Bacco associato':'Cod. '+(item.bacco_code??'non disponibile');
+  text('p',baccoLabel+' · Base '+eur(item.base_cents)+' / pz · Comanda #'+item.order_number,block);
   const owners=cashItemOwners(item,detail.bill.people);
   text('p',owners,block);
   for(const opt of item.options||[])text('p',(opt.label||'Variante')+' · Cod. '+(opt.bacco_code??'—')+' · '+eur(Math.round(Number(opt.price??opt.price_delta??0)*100))+' / pz',block);
