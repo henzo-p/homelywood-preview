@@ -2,7 +2,8 @@
 <link rel="stylesheet" href="./assets/navigation.css">
 <script src="./assets/navigation.js" data-page="waiter"></script>
 <script src="./assets/jsqr-1.4.0.js"></script><script src="./assets/table-qr-scanner.js"></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Homelywood · Area Sala</title><style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="./sala-push.webmanifest">
+<title>Homelywood · Area Sala</title><style>
 :root{color-scheme:dark;--bg:#11140f;--panel:#1b2018;--panel2:#242b20;--line:#394332;--text:#f4f1e8;--muted:#a9b19f;--lime:#c8df8a;--amber:#f0b75b;--red:#ed8a79;--green:#9dcf9a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 Inter,system-ui,-apple-system,sans-serif}button,input{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.heading h2{font-size:18px;margin:0}.muted{color:var(--muted)}.tables{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.table{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 10px;text-align:left;min-height:100px;color:var(--text)}.table.active{outline:2px solid var(--lime);border-color:var(--lime)}.table b{font-size:21px;display:block}.table span{display:block;font-size:12px;color:var(--muted);margin-top:5px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px}.dot.busy{background:var(--amber)}.dot.paid{background:#75b9df}.tools{display:flex;gap:8px;margin:12px 0}.tools input{min-width:0;flex:1;background:#10130f;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px}.chips{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.chip,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 12px;white-space:nowrap}.chip.on{background:var(--lime);color:#182012;border-color:var(--lime);font-weight:800}.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.product{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);min-height:62px}.product strong{color:var(--lime);white-space:nowrap}.summary{margin-top:15px;border-top:1px solid var(--line);padding-top:13px}.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0}.line button{border:0;background:none;color:var(--red);font-size:18px}.total{font-size:22px;font-weight:900}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--lime);color:#182012;border-color:var(--lime);font-weight:900}.notice{background:#302719;border:1px solid #73572d;color:#f6d69e;border-radius:12px;padding:11px;font-size:13px;margin:12px 0}.success{color:var(--green)}.full{width:100%}.hidden{display:none}.foot{font-size:12px;color:var(--muted);margin-top:16px}.modalback{position:fixed;inset:0;background:#0009;display:grid;place-items:end center;padding:14px}.modal{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}.modal h3{margin-top:0}.modal p{color:var(--muted)}.modal .actions button{flex:1}.scanbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.scanbar .btn{flex:1}.people{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.peoplegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.person{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}.person b{display:block;color:var(--lime);margin-bottom:4px}.person small{color:var(--muted)}.camera{width:100%;border-radius:14px;background:#000;max-height:55vh}.scaninput{width:100%;background:#10130f;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:8px}
 @media(max-width:760px){.app{padding:12px}.layout{grid-template-columns:1fr}.top{align-items:flex-start}.tables{grid-template-columns:repeat(3,minmax(0,1fr))}.table{min-height:88px;padding:10px 8px}.table b{font-size:19px}.panel{padding:13px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.foot{padding-bottom:12px}}
@@ -171,7 +172,12 @@ body.hw-sala{padding-bottom:env(safe-area-inset-bottom,0px);background:#111;--sa
 <label id="salaCategoryField">Categoria <select id="salaCategorySelect"></select></label>
 <div id="salaCategoryShortcuts" class="sala-smart-views" aria-label="Categorie rapide"></div></div><div class="chips" id="salaQuickDrinks"></div><div id="products" class="products"></div>
 <div class="summary"><div class="heading"><h2>Riepilogo</h2><span class="muted" id="itemCount">0 articoli</span><button class="btn" type="button" id="salaBackToCatalog">Torna alle categorie</button></div><p id="salaDraftStatus" class="muted" role="status" hidden></p><div id="cart"></div><textarea class="field" id="notes" placeholder="Note per la cucina"></textarea><div class="line total"><span>Totale bozza</span><span id="total">€ 0,00</span></div><div id="splitSummary"></div><div class="actions"><button class="btn primary" id="send">Invia comanda</button><button class="btn" id="clear">Svuota bozza</button><button class="btn" id="showClose">Riepilogo conto</button></div><div class="actions"><button class="btn full" id="transfer" disabled>Richiedi passaggio tavolo</button></div><p class="foot" id="feedback" role="status"></p></div></div></section></div></div><p class="foot">STAGING · Pagamenti in sola lettura. Apertura e coperti condivisi; attribuzioni individuali in bozza locale; invio comande tramite RPC esistente. Nessuna stampa Bacco.</p><div id="variantModal" class="modalback" hidden><section class="modal"><div class="row"><h2 id="variantTitle">Configura prodotto</h2><button class="btn" id="variantClose">Chiudi</button></div><p class="muted" id="variantHint">Seleziona le opzioni Bacco compatibili.</p><div id="variantList"></div><label class="field" id="salaGinMixerField" hidden>Tonica facoltativa <select id="salaGinMixer"><option value="">Solo gin</option></select></label><div class="line total" style="margin-top:12px"><span>Prezzo unitario</span><span id="variantTotal">€ 0,00</span></div><div class="actions"><button class="btn primary" id="variantAdd">Aggiungi al conto</button></div></section></div></main><div id="modalRoot"></div>
-<dialog id="salaActivityDialog" aria-labelledby="salaActivityTitle"><div class="heading"><h2 id="salaActivityTitle">Attività Sala</h2><button class="btn" id="closeSalaActivity" type="button" aria-label="Chiudi attività">Chiudi</button></div><p class="muted" id="salaActivityStatus" role="status"></p><section id="guestOpenInbox" aria-label="Richieste di apertura"></section><div id="salaActivityRows"></div></dialog>
+<dialog id="salaActivityDialog" aria-labelledby="salaActivityTitle"><div class="heading"><h2 id="salaActivityTitle">Attività Sala</h2><button class="btn" id="closeSalaActivity" type="button" aria-label="Chiudi attività">Chiudi</button></div><p class="muted" id="salaActivityStatus" role="status"></p><section id="guestOpenInbox" aria-label="Richieste di apertura"></section><details id="salaPushSettings" hidden><summary>Notifiche sul telefono</summary>
+<p>Ricevi solo l’avviso «Conto richiesto», anche con Sala chiusa sul telefono.</p>
+<p data-push-status role="status">Verifica delle impostazioni…</p>
+<button type="button" class="btn" data-push-on hidden>Attiva su questo telefono</button>
+<button type="button" class="btn" data-push-off hidden>Disattiva</button>
+</details><div id="salaActivityRows"></div></dialog>
 <script type="module">
 import { mountGroupPanel } from "./assets/hw-group-panel.mjs";
 let groupPanel;
@@ -1226,7 +1232,48 @@ window.addEventListener('offline',renderSalaReceipt);
 document.addEventListener('visibilitychange',refreshActivity);
 
 
-start().catch(e=>{authorized=false;canCreate=false;$('salaLayout').hidden=true;$('msg').textContent=e.message||'Accesso non disponibile'});
+// Pilot configuration and scoped push worker are absent on the current deployment.
+async function loadSalaPushConfig(){
+ try {
+  const r=await fetch('./api/sala-push-config',{cache:'no-store',signal:AbortSignal.timeout(2500)});
+  if(r.ok)return await r.json();
+ } catch {}
+ return null;
+}
+async function initSalaPushSettings(){
+ const host=$('salaPushSettings'), config=await loadSalaPushConfig();
+ if(!authorized||!config?.enabled||!host)return;
+ host.hidden=false;
+ host.addEventListener('toggle',async()=>{
+  if(!host.open)return;
+  if(host.hwPushPanel){void host.hwPushPanel.refresh();return;}
+  if(host.hwPushLoading)return;
+  host.hwPushLoading=true;
+  const message=host.querySelector('[data-push-status]');
+  try{
+   const iPhoneMode=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+   const androidChrome=/Android/.test(navigator.userAgent)&&/Chrome\//.test(navigator.userAgent)&&!/SamsungBrowser|EdgA|OPR/.test(navigator.userAgent);
+   const mayEnroll=iPhoneMode||(config.androidEnabled===true&&androidChrome);
+
+   const compatible=!!(mayEnroll&&isSecureContext&&'serviceWorker' in navigator&&'Notification' in window);
+   if(!compatible){message.textContent='Su iPhone, apri Sala dall’icona sulla schermata Home. Per Android, usa Chrome quando abilitato.';return;}
+   const {bindPushPanel}=await import('./assets/sala-push-panel.mjs');
+   const name='hw.sala.push.device.v1';
+   let id=localStorage.getItem(name);if(!id){id=crypto.randomUUID();localStorage.setItem(name,id);}
+   const registration=await navigator.serviceWorker.register('./sala-push-sw.js',{scope:'/area-sala-live-preview.html',updateViaCache:'none'});
+   if(!registration.active) await navigator.serviceWorker.ready;
+   if(!registration?.active||!registration.pushManager){message.textContent='La prova push non è pronta su questo telefono.';return;}
+   host.hwPushPanel=bindPushPanel(host,{registration,vapidKey:config.publicKey,deviceId:id,rpc:async (device,action,subscription)=>{
+    const {data,error}=await sb.rpc('hw_sala_push_device',{p_device:device,p_action:action,p_subscription:subscription??null});
+    if(error||!data?.state)throw Error('Impostazioni non disponibili');
+    return data;
+   }});
+   await host.hwPushPanel.refresh();
+  }catch{message.textContent='Non è stato possibile aprire le impostazioni push.';}
+  finally{host.hwPushLoading=false;}
+ });
+}
+start().then(()=>{void initSalaPushSettings().catch(()=>{});}).catch(e=>{authorized=false;canCreate=false;$('salaLayout').hidden=true;$('msg').textContent=e.message||'Accesso non disponibile'});
 </script></body></html>
 
 
