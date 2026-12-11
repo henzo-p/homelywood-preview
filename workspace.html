@@ -86,6 +86,7 @@ body.hw-workspace{padding:0;background:#111;--navw:216px;--headH:76px}
 .hw-workspace .area:has(.pending)::before,.hw-workspace .area:has(.pending) h2::before{filter:grayscale(1);opacity:.55}
 .hw-workspace .area:has(.pending) h2,.hw-workspace .area:has(.pending) p{color:#aaa}
 .hw-workspace .area .pending{border-color:#555;background:#292929;color:#c0c0c0;font-size:17px;text-align:left;white-space:normal}
+.hw-workspace .area#workspaceReservations{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20stroke%3D%22%23f2a900%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2211%22%20y%3D%2216%22%20width%3D%2242%22%20height%3D%2238%22%20rx%3D%225%22%2F%3E%3Cpath%20d%3D%22M11%2027h42M22%2011v11m20-11v11M21%2036h5m8%200h5m-18%208h5m8%200h5%22%2F%3E%3C%2Fsvg%3E")}
 .hw-workspace .empty,.hw-workspace .msg{grid-column:1/-1}
 .hw-workspace footer{margin-top:24px}
 @media(min-width:1450px){.hw-workspace .vl-main{padding:40px 48px}.hw-workspace .area{min-height:220px;padding:24px}}
@@ -153,6 +154,19 @@ function renderAreas(keys){
   return '<article class="area"><div class="tag">AREA AUTORIZZATA</div><h2>'+escapeHtml(area.title)+'</h2><p>'+escapeHtml(area.description)+'</p>'+action+'</article>';
  }).join("");
 }
+async function showReservations(profile){
+ let allowed=profile.is_admin===true||profile.is_manager===true;
+ if(!allowed){
+  const {data,error}=await db.rpc("staff_has_operation_access",{p_area_key:"waiter",p_operation_key:"manage_reservations"});
+  allowed=!error&&data===true;
+ }
+ if(!allowed||$("workspaceReservations"))return;
+ const host=$("areas");
+ const sala=Array.from(host.querySelectorAll(".area")).find(card=>card.querySelector('a[href="./area-sala-live-preview.html"]'));
+ const card='<article class="area" id="workspaceReservations"><div class="tag">AREA AUTORIZZATA</div><h2>PRENOTAZIONI</h2><p>Richieste dal sito, conferme e storico.</p><a href="./prenotazioni.html" aria-label="Apri Prenotazioni">ENTRA NELL’AREA <span aria-hidden="true">→</span></a></article>';
+ if(sala)sala.insertAdjacentHTML("afterend",card);
+ else host.insertAdjacentHTML("beforeend",card);
+}
 async function init(){
  const {data:{session},error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -167,6 +181,7 @@ async function init(){
   return data===true?key:null;
  }));
  const keys=checks.filter(Boolean);if(profile.is_admin||profile.is_manager||profile.role==="manager")keys.unshift("catalog");keys.push("menu");renderAreas(keys);
+ void showReservations(profile).catch(()=>{});
 }
 $("logout").addEventListener("click",async()=>{
  $("logout").disabled=true;
