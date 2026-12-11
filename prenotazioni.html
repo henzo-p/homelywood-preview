@@ -4,24 +4,63 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>Prenotazioni · Homelywood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&amp;family=Bebas+Neue&amp;display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#181716;--panel:#23211f;--border:#47413b;--fg:#fff5e9;--muted:#cfc2b4;--accent:#ff9b50;--green:#afe1c4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.48 system-ui,sans-serif}
-a{color:inherit}button{font:inherit}button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
-[hidden]{display:none!important}.frame{max-width:66rem;margin:auto;padding:0 clamp(16px,4vw,36px)}header{border-bottom:1px solid var(--border);background:#201c18}
-header>.frame{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:13px}.brand{font-weight:950;letter-spacing:.065em}.kicker{color:var(--accent);font-size:.875rem;text-transform:uppercase;font-weight:850;letter-spacing:.12em;margin:0}
-main{padding-block:27px 48px!important}.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-h1,h2,p{margin:0}h1{font-family:"Bebas Neue","Arial Narrow",system-ui,sans-serif;font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.05em;line-height:1.04;margin:5px 0 7px}.muted{color:var(--muted)}
-.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{margin:17px 0 12px}.btn{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid var(--border);border-radius:8px;background:#302a23;color:var(--fg);font-weight:700;text-decoration:none}.btn:hover:not(:disabled){border-color:var(--accent)}.btn[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:#201209}.btn:disabled{opacity:.55;cursor:not-allowed}
-.stack{display:grid;gap:10px;margin-top:12px}.card{padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}.card.pending{border-left:4px solid var(--accent)}
-.cardhead{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}.card h2{font-size:1.12rem;overflow-wrap:anywhere}.meta{color:var(--muted);margin:2px 0 12px}.badge{display:inline-block;font-size:.875rem;font-weight:850;color:#201209;background:#dccfc0;border-radius:20px;padding:3px 9px}.pending .badge{background:#ffbc83}.confirmed .badge{background:var(--green)}
-.status{min-height:1.45em;margin-top:8px;overflow-wrap:anywhere}.demo{border:1px solid #a96936;color:#ffd9b8;background:#3a261c;padding:10px 12px;border-radius:8px;margin-bottom:16px}.small{font-size:.9rem}.phone{display:inline-block;margin-bottom:10px}.note{overflow-wrap:anywhere;white-space:pre-wrap}.modal{color:var(--fg);background:var(--panel);border:1px solid var(--border);border-radius:12px;width:min(34rem,calc(100% - 28px));padding:20px}.modal::backdrop{background:#0009}.modal h2{font-size:1.35rem;margin-bottom:8px}.modal .actions{margin-top:16px}
+:root {
+ color-scheme:dark;--bg:#101010;--panel:#191919;--raised:#232323;--line:#393733;--gold-line:#66501f;
+ --text:#f4f4ef;--muted:#bcbcb3;--gold:#f2a900;--green:#8dff5a;--danger:#ff7d95;
+ --display:"Bebas Neue",Impact,"Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif;
+ --radius:14px;--control:9px;--space:clamp(12px,2.4vw,32px);--shadow:0 10px 24px #0002;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 86% 0,#35260f55,transparent 36%),var(--bg);color:var(--text);font:1rem/1.45 var(--body)}
+a{color:inherit}button{font:inherit}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.frame{max-width:1120px;margin:auto;padding-inline:var(--space)}
+header{border-bottom:1px solid var(--gold-line);background:#121212}
+header>.frame{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:77px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand img{width:42px;height:42px;object-fit:contain;flex:none}
+.brand strong{display:block;color:var(--text);font:400 1.65rem/.97 var(--display);letter-spacing:.04em}
+.brand small{display:block;color:var(--muted);font:700 .77rem/1.3 var(--body);letter-spacing:.075em;text-transform:uppercase;margin-top:3px}
+main{padding-block:20px 48px!important}
+h1,h2,p{margin:0}
+.head{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:12px 25px;flex-wrap:wrap;padding:clamp(16px,3vw,26px);border:1px solid #6b5126;border-radius:var(--radius);background:linear-gradient(110deg,#35280f,#1c1c1c 75%);box-shadow:var(--shadow)}
+.head::after{position:absolute;z-index:-1;content:"";inset:0 12px 0 auto;width:170px;max-width:40%;pointer-events:none;opacity:.17;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none' stroke='%23f2a900' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='14' y='22' width='68' height='61' rx='8'/%3E%3Cpath d='M14 39h68M30 14v16m36-16v16M28 52h4m15 0h4m15 0h4M28 64h4m15 0h4m15 0h4'/%3E%3C/svg%3E") right center/contain no-repeat}
+.kicker{color:var(--gold);font:800 .85rem/1.25 var(--body);text-transform:uppercase;letter-spacing:.11em}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.04;letter-spacing:.035em}
+h1{font-size:clamp(2.35rem,6.8vw,3.8rem);margin:5px 0 5px}
+.muted{color:var(--muted)}
+.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{margin:15px 0 9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:var(--control);background:var(--raised);color:var(--text);font:400 1.2rem/1.05 var(--display);letter-spacing:.035em;text-decoration:none;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.btn[aria-pressed=true],.btn.primary{background:var(--gold);border-color:var(--gold);color:#17120a}
+.btn[aria-pressed=true]:hover,.btn.primary:hover:not(:disabled){background:#ffbf35;color:#17120a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stack{display:grid;gap:10px;margin-top:12px}
+.card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#222,#191919);box-shadow:var(--shadow)}
+.card.pending{border-left:3px solid var(--gold)}
+.cardhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:start}
+.card h2{font-size:1.65rem;overflow-wrap:anywhere}
+.meta{color:var(--muted);margin:4px 0 11px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:.88rem;line-height:1.2;font-weight:700;color:var(--muted);background:#242424;border:1px solid #484848;border-radius:8px;padding:5px 8px;white-space:nowrap}
+.pending .badge{color:#ffdc92;border-color:#805b09;background:#30250f}
+.confirmed .badge{color:#c1f8a8;border-color:#4b6d3c;background:#253120}
+.rejected .badge,.cancelled .badge{color:#ffd2da;border-color:#73424d;background:#352329}
+.status{margin-top:8px;overflow-wrap:anywhere}.status:empty{display:none}
+.demo{border:1px solid #805b09;color:#ffdc92;background:#30250f;padding:9px 12px;border-radius:var(--control);margin-bottom:14px;font-size:.9rem}
+.small{font-size:.92rem}.phone{display:inline-flex;margin:10px 0 8px}
+.note{overflow-wrap:anywhere;white-space:pre-wrap;margin:4px 0}
+.modal{color:var(--text);background:var(--panel);border:1px solid var(--gold-line);border-radius:var(--radius);width:min(34rem,calc(100% - 28px));max-height:calc(100% - 28px);padding:20px;box-shadow:0 14px 44px #0008}
+.modal::backdrop{background:#000b}.modal h2{font-size:1.9rem;margin-bottom:8px}.modal .actions{margin-top:16px}
 @media(min-width:740px){.stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:365px){header>.frame{min-height:68px}.brand img{width:36px;height:36px}.brand strong{font-size:1.5rem}.brand small{font-size:.7rem}.tabs{gap:6px}.tabs .btn{font-size:1.07rem;padding-inline:9px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="frame"><div class="brand">HOMELYWOOD</div><a class="btn" id="back" href="./area-sala-live-preview.html">Area Sala</a></div></header>
+<header><div class="frame"><div class="brand"><img src="./assets/logo-header.png" alt="" width="42" height="42"><div><strong>HOMELYWOOD</strong><small>Homelywood Digital</small></div></div><a class="btn" id="back" href="./area-sala-live-preview.html">Area Sala</a></div></header>
 <main class="frame">
 <p class="demo" id="demo" hidden>Anteprima privata · Dati inventati. Le azioni non inviano messaggi e non modificano le prenotazioni del locale.</p>
 <div class="head"><div><p class="kicker">Area Sala</p><h1>Prenotazioni</h1><p class="muted">Controlla le richieste dal sito e decidi quali confermare.</p></div><button id="refresh" type="button" class="btn" hidden>Aggiorna</button></div>
