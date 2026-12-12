@@ -174,8 +174,9 @@
     <div class="w">
       <h1 class="ct">PRENOTA UN <b>TAVOLO</b></h1>
       <form id="resf">
-        <label>Data<input type="date" name="d" required="" min="2026-11-23"></label>
-        <label>Ora<select name="h" id="rh"><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option></select></label>
+        <label>Data della serata<input type="date" name="d" required="" aria-describedby="resHoursHint"></label>
+        <label>Ora<select name="h" id="rh" required aria-describedby="resHoursHint"><optgroup id="resEvening" label="Sera"><option value="19:30">19:30</option><option value="20:00">20:00</option><option value="20:30">20:30</option><option value="21:00">21:00</option><option value="21:30">21:30</option><option value="22:00">22:00</option><option value="22:30">22:30</option><option value="23:00">23:00</option><option value="23:30">23:30</option></optgroup><optgroup id="resAfterMidnight" label="Giorno successivo"><option value="00:00">00:00</option></optgroup></select></label>
+        <p id="resHoursHint" class="note">Orari prenotabili: 19:30–00:00. Le 00:00 sono la mezzanotte alla fine della serata selezionata.</p>
         <label>Persone<select name="p"><option value="1">1 persona</option><option value="2">2 persone</option><option value="3">3 persone</option><option value="4">4 persone</option><option value="5">5 persone</option><option value="6">6 persone</option><option value="7">7 persone</option><option value="8">8 persone</option><option value="9">9 persone</option><option value="10">10 persone</option><option value="11">11 persone</option><option value="12">12 persone</option></select></label>
         <label>Nome<input name="n" required="" autocomplete="name"></label>
         <label>Telefono<input name="t" type="tel" required="" autocomplete="tel"></label>
@@ -467,6 +468,11 @@ const applyLang = (lang) => {
     resfLabels[5].firstChild.textContent = langData.prenotaLabels.note;
   }
   
+  const resHoursLang=lang==="en";
+  if(resfLabels[0])resfLabels[0].firstChild.textContent=resHoursLang?"Evening date":"Data della serata";
+  $("#resEvening").label=resHoursLang?"Evening":"Sera";
+  $("#resAfterMidnight").label=resHoursLang?"Next day":"Giorno successivo";
+  $("#resHoursHint").textContent=resHoursLang?"Booking hours: 19:30–00:00. 00:00 is midnight at the end of the selected evening.":"Orari prenotabili: 19:30–00:00. Le 00:00 sono la mezzanotte alla fine della serata selezionata.";
   const partySelect=document.querySelector('#resf select[name="p"]');
   if(partySelect)Array.from(partySelect.options).forEach((option,index)=>{option.textContent=lang==="en"?(index===0?"1 guest":(index+1)+" guests"):(index===0?"1 persona":(index+1)+" persone")});
   const resfSubmit = document.querySelector('#resf button[type="submit"]');
@@ -1287,31 +1293,62 @@ function todayOpeningHours(language,date=new Date()){
 }
 $("#hoy").textContent=todayOpeningHours("it");
 $$('#hrs .row b').forEach(hours=>{hours.textContent=openingHours});
-const slots=(a,z)=>{let o="";for(let m=a*60;m<=z*60;m+=30){o+=`<option>${String(Math.floor(m/60)).padStart(2,"0")}:${m%60?"30":"00"}</option>`}return o};
-$("#rh").innerHTML=slots(12,21.5);
+const reservationSlots=new Set(["19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:30","00:00"]);
+const reservationClock=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function reservationLocalNow(){
+ const p=Object.fromEntries(reservationClock.formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return {date:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute};
+}
+function shiftReservationDate(value,days){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const date=new Date(value+"T12:00:00Z");
+ if(!Number.isFinite(date.valueOf())||date.toISOString().slice(0,10)!==value)return null;
+ date.setUTCDate(date.getUTCDate()+days);
+ return date.toISOString().slice(0,10);
+}
+function actualReservationDate(evening,time){
+ return reservationSlots.has(time)?shiftReservationDate(evening,time==="00:00"?1:0):null;
+}
+function reservationTimeIsFuture(date,time,now){
+ return !!date&&(date>now.date||date===now.date&&time>now.time);
+}
+function refreshBookingTimes(){
+ const dateInput=$("#resf [name=d]"),select=$("#rh"),now=reservationLocalNow();
+ dateInput.min=now.date;
+ for(const o of select.options)o.disabled=!!dateInput.value&&!reservationTimeIsFuture(actualReservationDate(dateInput.value,o.value),o.value,now);
+ if(select.selectedOptions[0]?.disabled||!select.value)select.value=Array.from(select.options).find(o=>!o.disabled)?.value??"";
+}
 $("[name=p]").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} ${i?"persone":"persona"}</option>`).join("");
-$("[name=d]").min=new Date().toISOString().slice(0,10);
+$("#resf [name=d]").addEventListener("change",refreshBookingTimes);
+addEventListener("focus",refreshBookingTimes);
+refreshBookingTimes();
 
 const code=p=>p+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 $("#resf").onsubmit=async e=>{
   e.preventDefault();
   if(!supabaseClient){$("#resok").textContent=lang==="en"?"Online reservations unavailable. Please contact our staff.":"Prenotazioni online non disponibili. Contatta il personale.";return;}
   const form=e.target, f=Object.fromEntries(new FormData(form));
+  const reservationDate=actualReservationDate(f.d||"",f.h);
+  if(!reservationTimeIsFuture(reservationDate,f.h,reservationLocalNow())){
+    $("#resok").textContent=lang==="en"?"Choose an available future time between 19:30 and 00:00.":"Scegli un orario futuro tra le 19:30 e le 00:00.";
+    refreshBookingTimes();return;
+  }
   const submit=form.querySelector('button[type="submit"]');
   submit.disabled=true; submit.textContent=lang==="en"?"SENDING…":"INVIO IN CORSO…";
   try{
     const {error}=await supabaseClient.from("reservations").insert({
       customer_name:f.n.trim(),
       customer_phone:f.t.trim(),
-      reservation_date:f.d,
+      reservation_date:reservationDate,
       reservation_time:f.h,
       party_size:Number(f.p),
       notes:f.o||null,
       language:lang||"it"
     });
     if(error) throw error;
-    $("#resok").innerHTML=lang==="en" ? '<div class="ok"><h2>RESERVATION REQUEST SENT</h2><p>'+esc(f.n)+' · '+f.p+' '+(Number(f.p)===1?"guest":"guests")+' · '+esc(f.d)+' at '+esc(f.h)+'. Your reservation is awaiting staff confirmation. We will contact you at '+esc(f.t)+'.</p></div>' : '<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(f.d)+' alle '+esc(f.h)+'. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
+    $("#resok").innerHTML=lang==="en" ? '<div class="ok"><h2>RESERVATION REQUEST SENT</h2><p>'+esc(f.n)+' · '+f.p+' '+(Number(f.p)===1?"guest":"guests")+' · '+esc(reservationDate)+' at '+esc(f.h)+'. Your reservation is awaiting staff confirmation. We will contact you at '+esc(f.t)+'.</p></div>' : '<div class="ok"><h2>RICHIESTA INVIATA</h2><p>'+esc(f.n)+', '+f.p+' persone il '+esc(reservationDate)+' alle '+esc(f.h)+'. La prenotazione è in attesa di conferma dello staff. Ti contatteremo al '+esc(f.t)+'.</p></div>';
     form.reset();
+    refreshBookingTimes();
   }catch(err){
     console.error("Errore invio prenotazione:", {
       message: err?.message,
