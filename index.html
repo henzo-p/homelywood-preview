@@ -822,6 +822,25 @@ const catalogOriginalCategory=new WeakMap(M.map(c=>[c,{t:c.t,en:c.en,s:c.s,sen:c
 const catalogOriginalItem=new WeakMap(M.flatMap(c=>c.i.map(x=>[x,[...x.slice(0,8)]])));
 const catalogCategoryMap=new Map(CATEGORY_CODES_BY_INDEX.flatMap((code,i)=>code!=null&&M[i]&& !M[i].nb?[[code,M[i]]]:[]));
 function restoreCatalogText(item){const old=catalogOriginalItem.get(item);if(old)for(let i=0;i<8;i++)item[i]=old[i];item.catalogText=null;}
+// Customer copy for published rows without a commercial translation.
+const customerCopy = new Map([
+ [9102,["Waffle belga caldo","Warm Belgian Waffle","Waffle con zucchero a velo, panna e topping a scelta tra Nutella, sciroppo d’acero e frutti di bosco.","Waffle with icing sugar, whipped cream and your choice of Nutella, maple syrup or mixed berries."]],
+ [9103,["Churros spagnoli caldi","Warm Spanish Churros","Churros con zucchero e salsa a scelta tra Nutella e caramello salato.","Sugar-coated churros with your choice of Nutella or salted caramel."]],
+ [9104,["Semifreddo all’amarena e mandorle caramellate","Sour Cherry & Caramelized Almond Semifreddo","Semifreddo alla vaniglia con cuore all’amarena e mandorle caramellate.","Vanilla semifreddo with a sour cherry centre and a caramelized almond coating."]],
+ [9105,["Brownie caldo al cioccolato e gelato alla vaniglia","Warm Chocolate Brownie & Vanilla Ice Cream","Brownie caldo al cioccolato con gelato alla vaniglia.","Warm chocolate brownie served with vanilla ice cream."]],
+ [9106,["Tortino caldo al pistacchio","Pistachio Lava Soufflé","Tortino caldo con cuore cremoso al pistacchio.","Warm cake with a creamy pistachio centre."]],
+ [9107,["UFO Sweet Burger","UFO Sweet Burger","Brioche calda sigillata alla piastra con gelato alla vaniglia e topping a scelta tra Nutella, caramello salato e frutti di bosco.","Warm griddled brioche filled with vanilla ice cream and topped with your choice of Nutella, salted caramel or mixed berries."]],
+ ...["Homelywood Party Bucket","Homelywood Chicken Lover Bucket"].map((name,i)=>[i?9055:9049,[name,name,"Ideale da condividere in due.","Ideal for two to share."]])
+]);
+function publicCopy(row,defaults=[]){
+ const t=row.text||{}, name=row.display_name?.trim(), base=row.name?.trim();
+ const it=t.name_it?.trim()||name||defaults[0]||t.name_en?.trim()||base;
+ if(!it)return null;
+ return {...t,name_it:it,name_en:t.name_en?.trim()||name||defaults[1]||it,
+ subtitle_it:t.subtitle_it||"",subtitle_en:t.subtitle_en||"",
+ description_it:t.description_it||row.display_description||defaults[2]||"",
+ description_en:t.description_en||row.display_description||defaults[3]||""};
+}
 function applyCatalogSnapshot(snapshot){
  const products=snapshot.products||[],categories=snapshot.categories||[];
  if(!Array.isArray(products)||!Array.isArray(categories))throw Error("Catalogo non valido");
@@ -840,9 +859,14 @@ function applyCatalogSnapshot(snapshot){
  if(verifiedWingsReady)HW53_UNVERIFIED_WINGS.delete(9054);
  else HW53_UNVERIFIED_WINGS.add(9054);
  // Keep original section order and item indexes. New categories and products are appended
- // only when explicitly supplied with bilingual commercial metadata, never inferred.
- for(const c of categories){
+ // from the public catalog. Never expose raw internal descriptions.
+ for(let c of categories){
   let target=catalogCategoryMap.get(c.bacco_code);
+  if(!target && (!c.active || !products.some(p=>p.category_id===c.id && p.available)))continue;
+  if(!target||target.catalogNew||c.text){
+   const defaults=c.bacco_code===3100?["Dolci","Desserts"]:[];
+   c={...c,text:publicCopy(c,defaults)};
+  }
   if(!target&&c.text?.name_it&&c.text?.name_en){target={t:c.text.name_it,en:c.text.name_en,s:c.text.subtitle_it||"",sen:c.text.subtitle_en||"",nw:0,i:[],catalogNew:true};M.push(target);catalogCategoryMap.set(c.bacco_code,target);}
   if(!target)continue;
   const orig=catalogOriginalCategory.get(target);
@@ -865,7 +889,8 @@ function applyCatalogSnapshot(snapshot){
   if(p){knownMenuCodes.set(item,Number(p.bacco_code));mappedCodes.add(Number(p.bacco_code))}
  }
  for(const p of products){
-  const code=Number(p.bacco_code),c=categoryById.get(p.category_id),t=p.text;
+  const code=Number(p.bacco_code),c=categoryById.get(p.category_id),t=publicCopy(p,customerCopy.get(code));
+  if(!Number.isSafeInteger(code)||code<=0||!isPublishedMenuProduct(p,c))continue;
   if(mappedCodes.has(code)||HW53_UNVERIFIED_WINGS.has(code)||!c||!t?.name_it||!t?.name_en)continue;
   const target=catalogCategoryMap.get(c.bacco_code);if(!target||target.nb)continue;
   const item=[t.name_it,t.name_en,t.description_it,t.description_en,effectiveProductPrice(p),(t.allergens||[]).join(", "),[],""];
@@ -883,7 +908,15 @@ function applyCatalogSnapshot(snapshot){
   const code=Number(p.bacco_code);
   item[8]=code;item[11]=isPublishedMenuProduct(p,categoryById.get(p.category_id));mapped++;
   if(!item[11]){unavailable++;return}
-  if(p.text){item.catalogText=p.text;item[0]=p.text.name_it;item[1]=p.text.name_en;item[2]=p.text.description_it;item[3]=p.text.description_en;item[5]=(p.text.allergens||[]).join(", ");}
+  if(item.catalogNew||p.text){
+   const copy=publicCopy(p,item.catalogNew?customerCopy.get(code):catalogOriginalItem.get(item));
+   if(copy){
+    item.catalogText=copy;
+    item[0]=copy.name_it;item[1]=copy.name_en;
+    item[2]=copy.description_it;item[3]=copy.description_en;
+    if(copy.allergens)item[5]=copy.allergens.join(", ");
+   }
+  }
   const mods=(p.options||[]).map(o=>({code:Number(o.code),label:o.label,label_en:o.label_en,price:Number(o.price)}));
   if(mods.some(o=>!Number.isSafeInteger(o.code)||!Number.isFinite(o.price)||!o.label))throw Error("Variante non valida");
   item[9]=mods;item[10]={name:String(p.name||"").trim(),description:String(p.description||"").trim(),price:p.price==null?null:Number(p.price)};
