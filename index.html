@@ -1047,7 +1047,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
 }
 // Keep cart and customization indices stable when grouping the customer menu.
 function customerMenuOrder(){
- const drinks=[1500,1600,2900,1950,2100].map(code=>catalogCategoryMap.get(code));
+ const drinks=[1500,1600,1950,2900,2100].map(code=>catalogCategoryMap.get(code));
  return M.map((c,i)=>({c,i})).sort((a,b)=>drinks.indexOf(a.c)-drinks.indexOf(b.c));
 }
 function categoryLabel(value){return esc(String(value).replace(/^\s*\d+\.\s+/,"").replace(/\*/g,"").trim());}
