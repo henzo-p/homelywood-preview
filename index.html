@@ -123,8 +123,8 @@
       <div class="toolbar">
         <input type="search" id="msearch" class="search" placeholder="Cerca piatto o ingrediente (es. Angus, Carbonara, Guinness, Falafel...)">
               </div>
-      <div class="chips" id="chips"><button class="chip on" data-cat="0">1. Patatine e Contorni</button><button class="chip" data-cat="1">2. Antipasti e Sfizi</button><button class="chip" data-cat="2">3. Angolo del Pollo</button><button class="chip" data-cat="3">4. Le Nostre Salse</button><button class="chip" data-cat="4">5. Le Piadine</button><button class="chip" data-cat="5">6. I Wrap</button><button class="chip" data-cat="6">7. Burritos Gratinati<span class="nw-dot">NEW</span></button><button class="chip" data-cat="7">8. Pasta &amp; Forno<span class="nw-dot">NEW</span></button><button class="chip" data-cat="8">9. I Nostri Burger</button><button class="chip" data-cat="9">10. Le Pizze</button><button class="chip" data-cat="10">11. I Secondi Piatti</button><button class="chip" data-cat="11">12. La Griglia Churrasco</button><button class="chip" data-cat="12">Birre</button></div>
-      <div id="mi"><h2 class="ct">1. Patatine e Contorni</h2><span class="sub">Patatine croccanti e sfizi da intingere</span><div class="row">
+      <div class="chips" id="chips"><button class="chip on" data-cat="0">Patatine e Contorni</button><button class="chip" data-cat="1">Antipasti e Sfizi</button><button class="chip" data-cat="2">Angolo del Pollo</button><button class="chip" data-cat="3">Le Nostre Salse</button><button class="chip" data-cat="4">Le Piadine</button><button class="chip" data-cat="5">I Wrap</button><button class="chip" data-cat="6">Burritos Gratinati<span class="nw-dot">NEW</span></button><button class="chip" data-cat="7">Pasta &amp; Forno<span class="nw-dot">NEW</span></button><button class="chip" data-cat="8">I Nostri Burger</button><button class="chip" data-cat="9">Le Pizze</button><button class="chip" data-cat="10">I Secondi Piatti</button><button class="chip" data-cat="11">La Griglia Churrasco</button><button class="chip" data-cat="12">Birre</button></div>
+      <div id="mi"><h2 class="ct">Patatine e Contorni</h2><span class="sub">Patatine croccanti e sfizi da intingere</span><div class="row">
     <div>
       <div class="nm">Patatine Fry'n'Dip Classiche<span class="hw-frozen-mark">*</span><span class="tag veg">V</span><span class="nm-sec">Classic Fry'n'Dip<span class="hw-frozen-mark">*</span></span></div>
       <div class="ds">Croccanti patatine con buccia dal taglio a barchetta ideali da intingere, servite in tegame di ferro</div>
@@ -867,7 +867,7 @@ function applyCatalogSnapshot(snapshot){
    const defaults=c.bacco_code===3100?["Dolci","Desserts"]:[];
    c={...c,text:publicCopy(c,defaults)};
   }
-  if(!target&&c.text?.name_it&&c.text?.name_en){target={t:c.text.name_it,en:c.text.name_en,s:c.text.subtitle_it||"",sen:c.text.subtitle_en||"",nw:0,i:[],catalogNew:true};M.push(target);catalogCategoryMap.set(c.bacco_code,target);}
+  if(!target&&c.text?.name_it&&c.text?.name_en){target={t:c.text.name_it,en:c.text.name_en,s:c.text.subtitle_it||"",sen:c.text.subtitle_en||"",nw:Number(c.bacco_code)===3100,i:[],catalogNew:true};M.push(target);catalogCategoryMap.set(c.bacco_code,target);}
   if(!target)continue;
   const orig=catalogOriginalCategory.get(target);
   if(orig)Object.assign(target,orig);
@@ -1045,7 +1045,7 @@ function renderItem(x,catIdx,itemIdx,isBeer){
   return '<div class="vr"><span>'+(v[0]?esc(variantDisplayLabel(v[0],lang))+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(lang==="en"?x[1]:x[0])+(lang==="en"?" to cart":" al carrello")+'">+</button></div>';
  }).join("")+'</div></div>';
 }
-function categoryLabel(value){return esc(String(value).replace(/\*/g,"").trim());}
+function categoryLabel(value){return esc(String(value).replace(/^\s*\d+\.\s+/,"").replace(/\*/g,"").trim());}
 function rMenu(){
   $("#chips").innerHTML=M.map((c,i)=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${categoryLabel(lang==="it"?c.t:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
   if(qStr.trim()){
