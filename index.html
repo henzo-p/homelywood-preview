@@ -1045,14 +1045,20 @@ function renderItem(x,catIdx,itemIdx,isBeer){
   return '<div class="vr"><span>'+(v[0]?esc(variantDisplayLabel(v[0],lang))+" ":"")+eu(Number(v[1])||0)+'</span><button class="add" '+action+' '+disabled+' aria-label="'+label+esc(lang==="en"?x[1]:x[0])+(lang==="en"?" to cart":" al carrello")+'">+</button></div>';
  }).join("")+'</div></div>';
 }
+// Keep cart and customization indices stable when grouping the customer menu.
+function customerMenuOrder(){
+ const drinks=new Set([1600,1500,2900,1950,2100].map(code=>catalogCategoryMap.get(code)));
+ return M.map((c,i)=>({c,i})).sort((a,b)=>Number(drinks.has(a.c))-Number(drinks.has(b.c)));
+}
 function categoryLabel(value){return esc(String(value).replace(/^\s*\d+\.\s+/,"").replace(/\*/g,"").trim());}
 function rMenu(){
-  $("#chips").innerHTML=M.map((c,i)=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${categoryLabel(lang==="it"?c.t:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
+  const orderedMenu=customerMenuOrder();
+  $("#chips").innerHTML=orderedMenu.map(({c,i})=>`<button class="chip${i===cat && !qStr?" on":""}" data-cat="${i}">${categoryLabel(lang==="it"?c.t:c.en)}${c.nw?'<span class="nw-dot">NEW</span>':""}</button>`).join("");
   if(qStr.trim()){
     const q=qStr.trim().toLowerCase();
     let html=`<h2 class="ct">${lang==="it"?"RISULTATI RICERCA":"SEARCH RESULTS"}</h2><span class="sub">${lang==="it"?"Filtro attivo:":"Active filter:"} "${esc(qStr.trim())}"</span>`;
     let count=0;
-    M.forEach((c,ci)=>{
+    orderedMenu.forEach(({c,i:ci})=>{
       c.i.forEach((x,ji)=>{
         if(!isVisibleMenuItem(x)||(c.liveDraft&&!x.staffOnly&&(!(supabaseClient?menuModifiersReady:publicationLoaded)||x.orderModes?.dine_in!==true)))return;
         const hay=(x[0]+" "+x[1]+" "+x[2]+" "+x[3]+" "+x[7]).toLowerCase();
