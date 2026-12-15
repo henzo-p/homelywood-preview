@@ -824,12 +824,12 @@ const catalogCategoryMap=new Map(CATEGORY_CODES_BY_INDEX.flatMap((code,i)=>code!
 function restoreCatalogText(item){const old=catalogOriginalItem.get(item);if(old)for(let i=0;i<8;i++)item[i]=old[i];item.catalogText=null;}
 // Customer copy for published rows without a commercial translation.
 const customerCopy = new Map([
- [9102,["Waffle belga caldo","Warm Belgian Waffle","Waffle con zucchero a velo, panna e topping a scelta tra Nutella, sciroppo d’acero e frutti di bosco.","Waffle with icing sugar, whipped cream and your choice of Nutella, maple syrup or mixed berries."]],
- [9103,["Churros spagnoli caldi","Warm Spanish Churros","Churros con zucchero e salsa a scelta tra Nutella e caramello salato.","Sugar-coated churros with your choice of Nutella or salted caramel."]],
+ [9102,["Waffle belga caldo","Warm Belgian Waffle","Waffle con zucchero a velo, panna e topping a scelta tra Nutella, caramello e frutti di bosco.","Waffle with icing sugar, whipped cream and your choice of Nutella, caramel or mixed berries."]],
+ [9103,["Churros spagnoli caldi","Warm Spanish Churros","Churros caldi ricoperti di zucchero, con topping a scelta tra Nutella, caramello e frutti di bosco.","Sugar-coated churros with your choice of Nutella, caramel or mixed berries."]],
  [9104,["Semifreddo all’amarena e mandorle caramellate","Sour Cherry & Caramelized Almond Semifreddo","Semifreddo alla vaniglia con cuore all’amarena e mandorle caramellate.","Vanilla semifreddo with a sour cherry centre and a caramelized almond coating."]],
  [9105,["Brownie caldo al cioccolato e gelato alla vaniglia","Warm Chocolate Brownie & Vanilla Ice Cream","Brownie caldo al cioccolato con gelato alla vaniglia.","Warm chocolate brownie served with vanilla ice cream."]],
  [9106,["Tortino caldo al pistacchio","Pistachio Lava Soufflé","Tortino caldo con cuore cremoso al pistacchio.","Warm cake with a creamy pistachio centre."]],
- [9107,["UFO Sweet Burger","UFO Sweet Burger","Brioche calda sigillata alla piastra con gelato alla vaniglia e topping a scelta tra Nutella, caramello salato e frutti di bosco.","Warm griddled brioche filled with vanilla ice cream and topped with your choice of Nutella, salted caramel or mixed berries."]],
+ [9107,["UFO Sweet Burger","UFO Sweet Burger","Brioche calda sigillata alla piastra con gelato alla vaniglia e topping a scelta tra Nutella, caramello e frutti di bosco.","Warm griddled brioche filled with vanilla ice cream and topped with your choice of Nutella, caramel or mixed berries."]],
  ...["Homelywood Party Bucket","Homelywood Chicken Lover Bucket"].map((name,i)=>[i?9055:9049,[name,name,"Ideale da condividere in due.","Ideal for two to share."]])
 ]);
 function publicCopy(row,defaults=[]){
@@ -1171,6 +1171,16 @@ function customizationPrice(){
  const extras=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))).reduce((sum,v)=>sum+(Number(v.price)||0),0);
  return Math.max(0,priceInCents(base)+priceInCents(extras))/100;
 }
+const dessertToppings=new Set([9024,9025,9026]);
+function dessertItem(item){return !!item && catalogCategoryMap.get(3100)?.i.includes(item)}
+function validToppings(item,codes){
+ return !dessertItem(item)||codes.filter(c=>dessertToppings.has(Number(c))).length<=1;
+}
+function toggleTopping(selection,code){
+ const remove=selection.has(code);
+ dessertToppings.forEach(value=>selection.delete(value));
+ if(!remove)selection.add(code);
+}
 function renderCustomizer(){
  if(!activeCustomization)return;
  const[a,b]=activeCustomization.split(".").map(Number),item=M[a]?.i[b];if(!item)return;
@@ -1183,6 +1193,8 @@ function renderCustomizer(){
   $("#customizer .customizer-scroll > h3").textContent=wings?(lang==="en"?"Preparation":"Preparazione"):(lang==="en"?"Ingredients, extras & changes":"Ingredienti, aggiunte e modifiche");
   const plusCount=window.hwPlusLimit.count(mods.filter(v=>customizerSelected.has(Number(v.code))));
  $("#customizer .customizer-help").textContent=(lang==="en"?"Extras (+): ":"Aggiunte (+): ")+plusCount+"/3 · "+(plusCount>=3?(lang==="en"?"Deselect an extra to choose another.":"Deseleziona un'aggiunta per sceglierne un'altra."):(lang==="en"?"Other changes are not counted.":"Le altre modifiche non contano."));
+ const dessert= dessertItem(item)&&mods.some(v=>dessertToppings.has(Number(v.code)));
+ if(dessert)$("#customizer .customizer-help").textContent=lang==="en"?"Choose up to one free topping. Tap again to remove it.":"Scegli un solo topping gratuito. Toccalo di nuovo per rimuoverlo.";
  if(wings){
    const mexico=customizerSelected.has(3402);
    const preparation=lang==="en"?(mexico?"Mexico Style: contains wheat (gluten). May contain traces of soy, celery, mustard and milk.":"Contains gluten and mustard. May contain traces of eggs, soy, milk and celery."):(mexico?"Mexico Style: contiene frumento (glutine). Può contenere tracce di soia, sedano, senape e latte.":"Contiene glutine e senape. Può contenere tracce di uova, soia, latte e sedano.");
@@ -1199,7 +1211,7 @@ function renderCustomizer(){
  const variantHost=$("#customizer-variants");
  if(options.length>1){variantHost.hidden=false;variantHost.innerHTML='<h3>'+ (lang==="it"?"Formato":"Size") +'</h3><div class="customizer-variant-list">'+options.map((v,index)=>{const selected=index===activeVariantIndex;return '<button type="button" class="customizer-variant'+(selected?' selected':'')+'" data-customizer-variant="'+index+'" aria-pressed="'+selected+'"><span>'+esc(variantDisplayLabel(v[0]||(lang==="en"?"Option "+(index+1):"Opzione "+(index+1)),lang))+'</span><strong>'+eu(Number(v[1])||0)+'</strong></button>'}).join("")+'</div>'}
  else{variantHost.hidden=true;variantHost.innerHTML=""}
- $("#customizer-options").innerHTML=(mods.length?'<h3>'+(wings?(lang==="it"?"Preparazione facoltativa":"Optional style"):(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes"))+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'" '+(!selected&&window.hwPlusLimit.isPlus(v)&&plusCount>=3?'disabled aria-disabled="true" style="opacity:.45"':'')+'><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
+ $("#customizer-options").innerHTML=(mods.length?'<h3>'+(dessert?(lang==="it"?"Topping facoltativo":"Optional topping"):wings?(lang==="it"?"Preparazione facoltativa":"Optional style"):(lang==="it"?"Ingredienti, aggiunte e modifiche":"Ingredients, extras & changes"))+'</h3>':"")+mods.map(v=>{const selected=customizerSelected.has(Number(v.code)),delta=Number(v.price)||0,price=delta>0?"+"+eu(delta):delta<0?eu(delta):"";return '<button type="button" class="customizer-option'+(selected?' selected':'')+'" data-toggle-mod="'+v.code+'" aria-pressed="'+selected+'" '+(!selected&&window.hwPlusLimit.isPlus(v)&&plusCount>=3?'disabled aria-disabled="true" style="opacity:.45"':'')+'><span class="customizer-check">'+(selected?'✓':'')+'</span><span class="customizer-option-name">'+esc(variationDisplayLabel(v,lang))+'</span><strong>'+price+'</strong></button>'}).join("");
  $("#customizer-total").textContent=eu(customizationPrice()*customizerQty);
 }
 function openCustomizer(key,variantIndex=0,editCartKey=null){
@@ -1215,7 +1227,7 @@ function addCustomizedToCart(){
  const[a,b]=activeCustomization.split(".").map(Number),item=M[a].i[b];if(!item||!hasOrderableCatalogCode(item)||item[11]===false||HW53_UNVERIFIED_WINGS.has(Number(item[8]))){closeCustomizer();return;}
  const options=priceOptions(item),variant=options[activeVariantIndex]||options[0];
  const selected=visibleCustomOptions(item).filter(v=>customizerSelected.has(Number(v.code))),selectedCodes=selected.map(v=>Number(v.code));
- if(!window.hwPlusLimit.valid(selected)){renderCustomizer();return;}
+ if(!validToppings(item,selectedCodes)||!window.hwPlusLimit.valid(selected)){renderCustomizer();return;}
  const isClassicWings=Number(item[8])===9054;
  if(isClassicWings&&(selectedCodes.length>1||selectedCodes.some(code=>!WINGS_STYLE_CODES.has(code)))){const help=$("#customizer .customizer-help");if(help)help.textContent=lang==="en"?"Choose one preparation style before adding this item.":"Scegli una sola preparazione prima di aggiungere il prodotto.";return;}
  const isDoubleSize=isDoubleBurgerSize(item,variant);
@@ -1260,7 +1272,7 @@ function selectedOrderMode(){return "dine_in"}
 function unavailableCartItems(mode){
  return Object.entries(cart).filter(([,line])=>{
   const [category,index]=line.sourceKey.split(".").map(Number),item=M[category]?.i[index];
-  return !menuModifiersReady||!mode||!item||item[8]!==line.productCode||HW53_UNVERIFIED_WINGS.has(Number(item[8]))||item.orderModes?.[mode]!==true||!priceOptions(item)[line.variantIndex]||!window.hwPlusLimit.valid((item[9]||[]).filter(v=>(line.selectedOptions||[]).some(o=>Number(o.bacco_code)===Number(v.code))))||(line.selectedOptions||[]).some(o=>!(item[9]||[]).some(v=>v.code===Number(o.bacco_code)));
+  return !menuModifiersReady||!mode||!item||item[8]!==line.productCode||HW53_UNVERIFIED_WINGS.has(Number(item[8]))||item.orderModes?.[mode]!==true||!priceOptions(item)[line.variantIndex]||!validToppings(item,(line.selectedOptions||[]).map(o=>o.bacco_code))||!window.hwPlusLimit.valid((item[9]||[]).filter(v=>(line.selectedOptions||[]).some(o=>Number(o.bacco_code)===Number(v.code))))||(line.selectedOptions||[]).some(o=>!(item[9]||[]).some(v=>v.code===Number(o.bacco_code)));
  });
 }
 function renderModeValidation(){
@@ -1721,7 +1733,7 @@ addEventListener("click",e=>{
  else if(d.optionalGin){openOptionalGin(d.optionalGin)}
  else if(d.customize){const parts=d.customize.split(".");openCustomizer(parts[0]+"."+parts[1],Number(parts[2])||0)}
  else if(d.editCart){const item=cart[d.editCart];if(item)openCustomizer(item.sourceKey,item.variantIndex,d.editCart)}
- else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);if(!activeCustomization)return;const [a,b]=activeCustomization.split(".").map(Number),mods=visibleCustomOptions(M[a].i[b]),chosen=mods.filter(v=>customizerSelected.has(Number(v.code))),option=mods.find(v=>Number(v.code)===code);if(!option||(!customizerSelected.has(code)&&!window.hwPlusLimit.canAdd(chosen,option)))return;if(WINGS_STYLE_CODES.has(code)){if(customizerSelected.has(code))customizerSelected.delete(code);else{WINGS_STYLE_CODES.forEach(other=>customizerSelected.delete(other));customizerSelected.add(code)}}else{customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code)}renderCustomizer()}
+ else if(d.toggleMod!==undefined){const code=Number(d.toggleMod);if(!activeCustomization)return;const [a,b]=activeCustomization.split(".").map(Number),mods=visibleCustomOptions(M[a].i[b]),chosen=mods.filter(v=>customizerSelected.has(Number(v.code))),option=mods.find(v=>Number(v.code)===code);if(!option||(!customizerSelected.has(code)&&!window.hwPlusLimit.canAdd(chosen,option)))return;if(dessertItem(M[a].i[b])&&dessertToppings.has(code)){toggleTopping(customizerSelected,code)}else if(WINGS_STYLE_CODES.has(code)){if(customizerSelected.has(code))customizerSelected.delete(code);else{WINGS_STYLE_CODES.forEach(other=>customizerSelected.delete(other));customizerSelected.add(code)}}else{customizerSelected.has(code)?customizerSelected.delete(code):customizerSelected.add(code)}renderCustomizer()}
  else if(d.customizerVariant!==undefined){activeVariantIndex=Number(d.customizerVariant)||0;renderCustomizer()}
  else if(d.customizerQty){customizerQty=Math.max(1,Math.min(20,customizerQty+Number(d.customizerQty)));renderCustomizer()}
  else if(d.add){add(d.add)}
